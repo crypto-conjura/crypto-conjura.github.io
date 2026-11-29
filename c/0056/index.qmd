@@ -9,7 +9,7 @@ topics: [presampling, quantum-random-oracle-model, random-oracle-model, quantum-
 model: qrom
 form: lower-bound
 assumption_class: unconditional
-category: research-open
+category: research-solved
 revision: 1
 status:
   statement_informal: ai
@@ -19,10 +19,12 @@ status:
   proof_review: ai
   proof_formal: open
 difficulty:
-  reach: barrier
+  reach: adaptation
   by: ai
-  note: "The Boolean influence bound now gives the binary-alphabet case. Controlling the dependence of the decision-tree approximation on the alphabet remains open."
-status_summary: "The binary-alphabet case follows from Turturean's influence theorem. A single family of mixtures works for every query count. The stated bound for general alphabets remains open."
+  note: "Sampling two values per coordinate transfers the Boolean antipodal inequality to product spaces."
+status_summary: >-
+  The proof gives $O(2^S T P^{-1/12})$ for every finite alphabet,
+  with one family of mixtures for all query budgets.
 status_updated: 2026-11-29
 lean:
   mode: none
@@ -30,7 +32,8 @@ sources:
   - {cite: "Guo, Li, Liu, Zhang, Unifying Presampling via Concentration Bounds, IACR ePrint 2020/1589; TCC 2021, LNCS 13042, pp. 177-208", url: "https://eprint.iacr.org/2020/1589"}
   - {cite: "Coretti, Dodis, Guo, Steinberger, Random Oracles and Non-Uniformity, EUROCRYPT 2018, Part I, LNCS 10820, pp. 227-258", url: "https://eprint.iacr.org/2017/937"}
   - {cite: "Aaronson, Ambainis, The Need for Structure in Quantum Speedups, ITCS 2011, pp. 338-352", url: "https://arxiv.org/abs/0911.0996"}
-  - {cite: "David Turturean, A proof of the Aaronson-Ambainis conjecture, arXiv:2611.09773v1, Theorem 1.1", url: "https://arxiv.org/abs/2611.09773"}
+  - {cite: "David Turturean, A proof of the Aaronson-Ambainis conjecture, arXiv:2611.09773v1, Theorem 4.3, Lemma 6.3 and Sections 6–8", url: "https://arxiv.org/abs/2611.09773"}
+  - {cite: "Agarwal and Ben-David, Oracle Separations for the Quantum-Classical Polynomial Hierarchy, arXiv:2410.19062, Theorem 1.7", url: "https://arxiv.org/abs/2410.19062"}
 statement_sha: "7a44351f4115236117f586cf20c11dce1c9278f2cbebdff4738c0cb2a670852e"
 status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
@@ -47,8 +50,8 @@ status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-le
 
 Presampling replaces an oracle correlated with classical advice by a
 mixture of oracles that are fixed on a small number of coordinates and
-uniform elsewhere. The binary-alphabet case with quantum queries follows
-from the Boolean influence theorem and a minimax argument.
+uniform elsewhere. The proof below gives classical presampling against
+quantum queries for every finite alphabet.
 
 ::: {.panel-tabset}
 
@@ -75,36 +78,43 @@ Here $C$ is a universal constant and $h : \mathbb{N} \to \mathbb{R}^{+}$ can be 
 
 ## Proof
 
-[View proof PDF](pdf/binary-proof.pdf) · [LaTeX source](latex/binary-proof.tex)
+[View proof PDF](pdf/presampling-proof.pdf) · [LaTeX source](latex/presampling-proof.tex)
 
-For $M=2^b$, there is one family of mixtures with acceptance gap at most
-$A\,2^S T(b^7/P)^{1/13}$ for an absolute constant $A$. At $M=2$ this has
-the form in the Statement tab, with $C=1/13$.
+For every alphabet size $M$ and every $P\ge1$, there is one family of
+mixtures with acceptance gap at most $A\,2^S T P^{-1/12}$ for an
+absolute constant $A$. This gives the registered bound with $C=1/12$.
+When $M=1$ the gap is zero.
 
-Fix a query bound $Q$. Acceptance under a fixed advice value is a bounded
-polynomial of bit degree at most $2bQ$. Turturean's influence bound gives a
-depth-$P$ decision tree whose leaf means approximate the polynomial under
-uniform bits. A leaf touches at most $P$ word coordinates. Sampling its
-uniform distribution is a mixture of sources fixing at most $P$ words.
-For each test, choose leaf weights using the true conditional oracle given
-each advice value. Finite-dimensional minimax gives one family of mixtures
-that works for all bounded test polynomials of that degree. Choosing
-$Q=\lfloor(P/b^7)^{1/13}\rfloor$ covers all smaller query budgets with this
-family. For larger budgets the claimed bound is at least one.
-[Influence bound, Turturean, Theorem 1.1](https://arxiv.org/html/2611.09773v1).
+Sample two independent values for each coordinate and view the choices as
+a Boolean cube. Two antipodes then give independent product inputs and a
+cube edge resamples one coordinate. Averaging Turturean's antipodal
+inequality over these pairs gives a product-space inequality. The
+Chebyshev packing argument gives rows of cost $O(d^2)$ for bounded
+functions of coordinate degree $d$. Together these give an influential
+word, with a bound independent of $M$.
+[Turturean, Theorem 4.3 and Sections 6–8](https://arxiv.org/html/2611.09773v1).
+
+A quantum acceptance probability for $Q$ queries has coordinate degree
+at most $2Q$. Querying influential words gives a depth-$P$ tree with
+expected absolute error $O((Q^7/P)^{1/5})$ from its leaf averages. Each
+leaf fixes at most $P$ words. For each test, weight the leaves by their
+true conditional law given the advice. Minimax produces one family for
+all tests of query budget $Q=\lfloor P^{1/12}\rfloor$. For larger budgets
+the stated error bound is at least one.
 
 ## Discussion
 
 Guo, Li, Liu and Zhang's Theorem 4 proves that the presampling conjecture
-implies the Aaronson–Ambainis simulation statement. Turturean proves the
-Boolean influence conjecture in November 2026. The argument above uses it
-to obtain a common family in the binary-alphabet case. For growing
-alphabets, the factor from the bit degree is larger than the logarithmic
-factor in the conjecture.
+implies the Aaronson–Ambainis simulation statement. The proof here uses
+the Boolean antipodal theorem from Turturean's November 2026 proof to
+derive the product-space influence bound needed for the reverse
+application. The dependence on the advice length remains exponential,
+as allowed by Conjecture 4.
+[Source conjecture and barrier](https://eprint.iacr.org/2020/1589).
 
 ## Open obligations
 
-- [ ] Extend the result to arbitrary oracle alphabets with the stated dependence on $\log M$.
-- [ ] Formalize the bounded-degree argument and its minimax step.
+- [ ] Independently review the product-space extension and the presampling proof.
+- [ ] Formalize the argument, including the tree approximation and minimax step.
 
 :::

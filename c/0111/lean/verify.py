@@ -90,6 +90,36 @@ def common_information_certificate():
     print("Verified 5 mean share + 2 mean recovery-share deficit >= 8 H(S).")
 
 
+def joint_recovery_certificate():
+    total = Counter()
+    add_entropy(total, 255, 103)
+    add_entropy(total, 254, -103)
+    add_sample_slack(total, 1)
+    for a, b, given, weight in [
+        (4, 8, 3, 43), (32, 64, 21, 16), (16, 32, 9, 16), (2, 4, 1, 87),
+        (4, 8, 1, 16), (4, 8, 19, 16), (16, 64, 175, 22), (1, 4, 0, 103),
+        (4, 16, 11, 21), (8, 64, 183, 81), (4, 32, 3, 44), (4, 64, 11, 50),
+    ]:
+        add_cmi(total, a, b, given, weight)
+
+    a, b, c, d, t = 64, 32, 4, 16, 11
+    # Add 28(q - F) and keep the 28 units of the auxiliary penalty separate.
+    add_cmi(total, a, b, t, -28)
+    add_cmi(total, a, b, d | t, 28)
+    add_cmi(total, a, c, t, 28)
+    add_cmi(total, b, SECRET, c | t, 28)
+    add_cmi(total, a, d, c | SECRET | t, 56)
+    if {mask: weight for mask, weight in total.items() if weight} != {1: 103, SECRET: -162}:
+        raise ValueError("The joint recovery certificate does not expand to its claimed bound.")
+    for start in range(7):
+        for sign in (1, -1):
+            a, c, d = ((start + sign * i) % 7 for i in (6, 2, 4))
+            context = {(start + sign * i) % 7 for i in (0, 1, 3)}
+            if (c in {4, 6} and 5 not in context) or (c == 5 and {a, d} & {4, 6}):
+                raise ValueError("Unexpected observation in the nonlinear example.")
+    print("Verified 103 mean share + 28 mean joint-view penalty >= 162 H(S).")
+
+
 def main():
     total = Counter()
     add_entropy(total, 255, 33)
@@ -108,6 +138,7 @@ def main():
     print("Weighted entropy inequalities reduce to 33 h(1) - 50 H(S).")
     finite_alphabet_certificate()
     common_information_certificate()
+    joint_recovery_certificate()
 
 
 if __name__ == "__main__":

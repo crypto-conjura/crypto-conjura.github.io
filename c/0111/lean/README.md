@@ -14,6 +14,7 @@ The access test uses addition modulo seven, including wraparound runs.
 
 | CopyRigidity.lean | Retains both four-sample slack terms and checks the zero-variance lemma. |
 | ReplicaDiagonal.lean | Checks the likelihood-ratio estimate and the algebraic finite-alphabet bound. |
+| JointRecoveryCertificate.lean | Checks the arithmetic of the copy estimate and the coefficient sum for the bound with common information between a joint view and a single share. |
 
 A dealer for any finite scheme induces a finite joint distribution by choosing
 the secret uniformly and running the dealer. One can take the sample space
@@ -35,7 +36,7 @@ From this directory, with the pinned Lean toolchain available:
 lake exe cache get
 lake build
 lake env leanchecker -v Proof
-lake env leanchecker -v CopyRigidity ReplicaDiagonal
+lake env leanchecker -v CopyRigidity ReplicaDiagonal JointRecoveryCertificate
 python3 -I verify.py
 ~~~
 

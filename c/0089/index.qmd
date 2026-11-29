@@ -22,8 +22,11 @@ difficulty:
   reach: barrier
   by: ai
   note: "The three primitives this would lower-bound have resisted super-linear bounds for thirty years, and the source is explicit that its hypothesis is 'an (ambitious) target'. The hypothesis is strictly harder than each of them individually, since it implies all three at once. Against that: the model is elementary -- no assumption, no computational bound, three message lengths to add up -- and the source shows the classical counting arguments do transfer, so there is a floor to build from. The barrier grade is for the target, not for the difficulty of understanding it."
-status_summary: "Posed as Hypothesis 1.2 and offered both as a working hypothesis and as an ambitious target. Theorem 1.3 proves it implies super-polynomial lower bounds on sd-PIR, general secret sharing and fully-decomposable randomized encodings -- for none of which a super-linear lower bound is currently known. The source adapts counting-based arguments to the model but does not reach the best-known bound for any primitive."
-status_updated: 2026-08-27
+status_summary: >-
+  With constant prover reply length and verifier query entropy sublinear in
+  the input length on every false claim, the advice must be exponentially
+  long. The unrestricted hypothesis remains open.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -118,16 +121,23 @@ $\Omega(n/\log n)$.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial proof PDF](pdf/query-entropy.pdf) · [LaTeX source](latex/query-entropy.tex) · [Lean counting lemmas](lean/AdviceCounting.lean) · [Exact checks](verify.py)
 
-Open, and the source predicts nothing about which way it goes.
+**Lower bound for concentrated verifier queries.** Suppose the advice has
+length at most $A$, the prover has at most $2^c$ possible replies, and for
+each false claim the verifier's query has probability at least $7/8$ on
+some set of at most $M$ values. Then
+$$
+(A+1)(cM+3)\ge 2^n/8 .
+$$
+The sets may vary with the function and input, and the verifier may use
+private coins. Sublinear query entropy on every false claim and constant
+$c$ force advice of length at least $2^{n-o(n)}$.
 
-**What is proved toward it.** Simple counting-based lower bounds adapt to the AVP
-model, re-deriving in a unified way several bounds previously proved separately
-for each primitive. The source records the limitation without softening it:
-"Unfortunately, we do not get the best-known lower bounds for any of the above
-primitives." So the model is confirmed to support the classical arguments, and
-confirmed not yet to improve on them.
+The proof adapts Applebaum and Nir's sampled-advice counting method.
+It bounds false positives by counting reply rules on the high-mass
+query set for each false claim. The decoder uses only the verifier and
+the sampled advice. [Applebaum and Nir, Theorem 4.3, Corollary 4.5, and Section 4.5](https://eprint.iacr.org/2023/1378)
 
 **Why a unified model might help at all.** Each of the three primitives induces
 *different* additional properties on the resulting AVP, which is what lets the
@@ -141,10 +151,6 @@ predicates at polynomial total communication. That would be at least as
 interesting as a proof: by Theorem 1.3's transforms it would be a genuinely new
 protocol in a model that generalizes three well-studied primitives, and it would
 close off the route rather than the questions.
-
-**Checked against the literature, 2026-08-27.** No resolution found, and no
-super-linear lower bound for any of the three primitives. Targeted check, not an
-exhaustive sweep of the communication-complexity literature.
 
 ## Discussion
 

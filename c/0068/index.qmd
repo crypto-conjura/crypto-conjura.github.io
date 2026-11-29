@@ -23,13 +23,10 @@ difficulty:
   by: ai
   note: "The source names the construction it believes works -- Reed-Muller PIR in both layers of its own inner-outer paradigm -- and its Theorem 6.5 says only that the additive inner layers are excluded, which Reed-Muller is not. So the positive direction is an analysis of a named composition rather than a search for a construction, which is adaptation rather than a new idea. The negative direction is harder: it would mean extending Theorem 6.5 past additive inner PIR, and the source flags the Reed-Muller instantiation as the case its bound says nothing about."
 status_summary: >-
-  Settled in three neighbouring corners: $O(n^\gamma)$ communication with inverse-polynomial
-  error and polynomially many queries; polylogarithmic communication with $n^{O(\log n)}$
-  queries; and negligible error with $O(n/\log n)$ communication. The
-  polylogarithmic-and-negligible corner with polynomially many queries is open, and is ruled
-  out for inner-outer constructions with an additive inner layer by the source's own Theorem
-  6.5.
-status_updated: 2026-08-25
+  With a fixed number of anonymous messages per client and sublinear download,
+  the statistical error is at least inverse-polynomial at polynomially many
+  clients. The general polylogarithmic communication question remains open.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -120,9 +117,21 @@ clients.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial proof PDF](pdf/histograms.pdf) · [LaTeX source](latex/histograms.tex) · [Lean lemmas](lean/HistogramBound.lean) · [Exact checks](verify.py)
 
-Open, with the positive direction better signposted than the negative one.
+**Fixed-message lower bound.** Let each of the $C$ clients send $k$
+anonymous messages. For each query multiset, suppose the server's
+tuple of replies takes at most $2^L$ values over $n$-bit databases,
+with $L\le n$. Every perfectly correct scheme in the statement
+satisfies
+$$
+\varepsilon\ge\frac{1-L/n}{(3k)^k C^{k-1}}.
+$$
+Perfect correctness requires two one-client query histogram laws
+to have total variation distance at least $1-L/n$. A truncated
+generating-function argument transfers this to the shuffled histograms,
+uniformly in the message alphabet. In particular, a fixed $k$, sublinear
+download, and polynomially many clients imply inverse-polynomial error.
 
 **Toward the construction.** The source's inner–outer paradigm composes two
 standard multi-server PIR schemes: the outer scheme's sub-queries are spread
@@ -136,18 +145,12 @@ budget — the source counts anonymous messages separately from communication
 precisely because sending $s$ one-bit messages is not the same as one $s$-bit
 message.
 
-**Toward the lower bound.** Theorem 6.5 rules out negligible error for
-inner–outer constructions $\mathsf{ShPIR}(\Phi, \Psi)$ in which $\Psi$ is a
-constant-server *additive* PIR and the client count together with the numbers
-$K_\Phi, K_\Psi$ of possible sub-query vectors are all polynomially bounded. A
-refutation would have to push that argument past additive inner layers — and
-the source explicitly flags instantiating the inner PIR with Reed–Muller as
-"an interesting open problem to consider", because its bound says nothing
-there.
-
-**Checked against the literature, 2026-08-25.** No proof, refutation or
-improvement found in the months since the ePrint. Targeted check, not an
-exhaustive sweep.
+**Earlier lower bound.** Theorem 6.5 of Ishai, Kelkar, Lee and Ma
+covers inner–outer constructions with constant-server additive inner PIR
+and polynomially bounded query-vector spaces and client count. The
+histogram bound uses the total number of anonymous messages and also
+applies to nonlinear schemes. Its denominator can be superpolynomial
+when $k$ grows. [Ishai, Kelkar, Lee and Ma, Theorem 13 in the published version](https://doi.org/10.4230/LIPIcs.ITC.2024.6)
 
 ## Discussion
 
@@ -180,7 +183,7 @@ one of them.
 
 - [ ] Prove that instantiating both layers of the inner–outer paradigm with Reed–Muller PIR gives polylogarithmic per-query communication with negligible error at polynomially many queries — the source's own conjectured route.
 - [ ] Or exhibit any single-server shuffle-model PIR with polylogarithmic per-query communication, negligible error and polynomially many honest queries.
-- [ ] Or extend Theorem 6.5 beyond constant-server additive inner PIR, ruling the target out.
+- [ ] Strengthen the lower bounds to cover growing message counts in the conjectured regime.
 - [ ] Settle the same question for imperfect shufflers, in the source's Appendix B sense.
 - [ ] Formalize the statement in Lean; nothing here has been formalized.
 

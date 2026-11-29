@@ -1,0 +1,122 @@
+\documentclass{aicr-conjecture}
+
+\runninghead{PRIVACY AND THE ZERO-OUTPUT SUPPORT}
+\newcommand{\TV}{\mathop{\mathrm{TV}}}
+\newcommand{\supp}{\mathop{\mathrm{supp}}}
+
+\begin{document}
+
+\cjkicker{AICR \textperiodcentered{} PROOF ADDENDUM}
+\cjtitle{A Privacy Lower Bound for OR Encodings with Coset Zero Support}
+\cjsubtitle{Perfect correctness forces a constant loss of privacy in this class}
+\cjstatus{Written proof of the OR bound. Lean checks the normed-algebra
+rounding lemma and the averaging step.}
+
+\paragraph{Claim.}
+Consider a perfectly correct, two-party additive randomized encoding for
+\(\mathrm{OR}\) over a finite abelian group. The parties use independent
+local randomness conditional on any public parameters. Suppose the support
+of the sum for input \((0,0)\) is a coset of a subgroup for a fraction \(p\)
+of the public parameter distribution. Every output-only simulator has
+worst-case total variation error at least \(p/192\). In the fixed-group
+setting with coset support, take \(p=1\). The claim permits arbitrary
+probabilities within the zero-output support and arbitrary real encoding
+probabilities for input \(1\).
+
+\paragraph{Reduce to a single point.}
+Fix public parameters with zero-output support \(w+K\). Fix one supported
+zero encoding \(a_0,b_0\) for each party. Independence means every pair of
+supported zero encodings has sum in \(w+K\). Keeping \(b_0\) fixed gives
+that all Alice's zero encodings belong to \(a_0+K\), and keeping \(a_0\)
+fixed gives the analogous fact for Bob. Subtract the two offsets and
+project to \(G/K\). The quotient sends both zero encodings to \(0\).
+Perfect correctness ensures that every output-\(1\) sum avoids \(w+K\)
+before projection, hence avoids \(0\) afterward. Total variation between
+any two sum laws can only decrease. Write \(\mu,\nu\) for the two
+quotient input-\(1\) laws. The three output-\(1\) laws are
+\(\mu,\nu,\mu*\nu\), and \((\mu*\nu)(0)=0\).
+
+\newpage
+\paragraph{Round an approximate convolution idempotent.}
+Use the sum norm \(\|u\|_1=\sum_x |u(x)|\) on real signed measures and
+write \(1\) for the point mass at \(0\). This is a complete commutative
+normed algebra under convolution, with \(\|1\|_1=1\) and
+\(\|uv\|_1\le\|u\|_1\|v\|_1\). Suppose
+\(\|\mu^2-\mu\|_1\le1/24\).
+Set \(a_0=\mu\), \(a_{j+1}=a_j^2(3-2a_j)\) and
+\(e_j=\|a_j^2-a_j\|_1\). For \(x=a_j\), let \(d=x^2-x\). If
+\(y=x^2(3-2x)\), the polynomial identities are
+\[
+y-x=(1-2x)d,\qquad y^2-y=d^2(4d-3).
+\]
+Thus \(e_{j+1}\le e_j^2(3+4e_j)\le e_j/7\) as long as
+\(e_j\le1/24\). If \(\|a_j-\mu\|_1\le1/6\), then
+\(\|a_j\|_1\le7/6\) and \(\|a_{j+1}-a_j\|_1\le(10/3)e_j\).
+The sum of these step bounds is at most
+\((10/3)(7/6)(1/24)=35/216<1/6\).
+Induction gives the premise of the step bound at all stages. The
+sequence is Cauchy and its limit \(b\) satisfies \(b^2=b\) and
+\(\|b-\mu\|_1\le1/6\). The mass of every iterate and of \(b\) is \(1\).
+
+\paragraph{Identify the rounding.}
+For each character \(\chi\), \(\widehat b(\chi)\) is \(0\) or \(1\)
+and \(|\widehat b(\chi)-\widehat\mu(\chi)|\le1/6\).
+If \(\widehat b(\chi)=\widehat b(\psi)=1\), then both
+\(\mathbb E_\mu |1-\chi|^2\) and \(\mathbb E_\mu |1-\psi|^2\) are at
+most \(1/3\). Since
+\(|1-\chi\overline\psi|^2\le2|1-\chi|^2+2|1-\psi|^2\),
+we get \(\mathrm{Re}\,\widehat\mu(\chi\overline\psi)\ge1/3\).
+The \(1/6\) distance forces \(\widehat b(\chi\overline\psi)=1\).
+The set of characters with coefficient \(1\) contains the trivial
+character and is closed under quotients, so it is a subgroup.
+Fourier inversion shows that \(b\) is uniform on its annihilator.
+Indeed, the sum of characters in this subgroup is its size on the
+annihilator and vanishes elsewhere.
+
+\newpage
+\paragraph{Force a collision.}
+Suppose \(\TV(\mu,\nu)+\TV(\mu,\mu*\nu)\le1/48\). Convolution with
+\(\mu\) is an \(\ell^1\) contraction, so
+\[
+\|\mu^2-\mu\|_1
+\le\|\mu-\nu\|_1+\|\mu*\nu-\mu\|_1\le1/24.
+\]
+The rounding gives \(b\) uniform on a subgroup with
+\(\|\mu-b\|_1\le1/6\) and \(\|\nu-b\|_1\le5/24\).
+Consequently \(\supp\mu\) and \(-\supp\nu\) have \(b\)-mass at least
+\(5/6\) and \(19/24\), respectively. Inversion preserves \(b\), so
+these sets intersect. The intersection makes \((\mu*\nu)(0)>0\),
+contradicting correctness. Each public parameter with coset support
+therefore contributes more than \(1/48\) to the fixed-parameter sum
+of the two TV comparisons before projection.
+
+The real joint views have the same marginal on the public
+parameters. Each joint TV comparison equals the average of its
+conditional comparisons. If the simulator error is \(\delta\), both
+joint comparisons are at most \(2\delta\) by comparing each real
+view to the common simulator for output \(1\). Hence
+\(4\delta\ge p/48\).
+
+\paragraph{Earlier bounds.}
+Ishai, Kushilevitz, and Alon Yerushalmi's Theorem 3 gives a lower
+bound of order \(1/\log |G|\) with deterministic zero encodings.
+Their Theorem 5 gives a constant with the additional assumption of
+uniform input-\(1\) encodings. Here coset zero support permits random
+zero encodings and the convolution argument permits arbitrary
+input-\(1\) laws. Bitansky, Erabelli, Garg, and Ishai give perfectly
+correct encodings at arbitrary privacy error for general finite
+functions. The support restriction above specifies a class those
+constructions must leave if the error is below \(1/192\).
+
+\begin{thebibliography}{9}
+\bibitem{iky} Y. Ishai, E. Kushilevitz, and S. Alon Yerushalmi.
+\emph{On Perfect Additive Randomized Encodings}. TCC 2026,
+Theorems 3 and 5.
+\url{https://doi.org/10.1007/978-3-032-43588-0_4}
+\bibitem{begi} N. Bitansky, S. Erabelli, R. Garg, and Y. Ishai.
+\emph{Shuffling is Universal}. November 17, 2026 revision,
+Appendix B and Theorem 5.3.
+\url{https://eprint.iacr.org/2025/1442}
+\end{thebibliography}
+
+\end{document}

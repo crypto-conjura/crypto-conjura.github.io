@@ -15,15 +15,19 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: adaptation
   by: ai
-  note: "The source writes out the whole intended analysis and reduces it to two unproved facts about meeting times of random walks on Z^2 plus one modelling assumption -- that the walk's steps are independent. The algorithm's loop-breaking rule is what violates it, and the source says the fix it would want, a walk monotone along one axis, is one it does not know how to design at this performance. So the route is visible and blocked at a named place, which is what separates this from a problem with no route at all."
-status_summary: "Open, and asserted rather than asked: the source prints the algorithm, conjectures the error rate, reports experiments consistent with it, states it could not analyse it, and leaves settling it to future work. The matching lower bound is the source's own theorem, so a proof would close the two-dimensional case exactly."
-status_updated: 2026-08-23
+  note: "The independent comparison and the actual stage have very different query-path laws. A path intersection can also be followed by separation."
+status_summary: >-
+  The repaired and independent query paths have total variation distance
+  tending to one at the first walk scale. The independent displacement
+  bound holds, and two repaired walks can meet and then separate. The
+  conjectured error rate of the full algorithm remains open.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -31,13 +35,13 @@ sources:
   - {cite: "Boyle, Dinur, Gilboa, Ishai, Keller, Klein, Locality-Preserving Hashing for Shifts with Connections to Cryptography, IACR ePrint 2022/028; ITCS 2022, LIPIcs 215, art. 27", url: "https://eprint.iacr.org/2022/028"}
   - {cite: "Dinur, Keller, Klein, An Optimal Distributed Discrete Log Protocol with Applications to Homomorphic Secret Sharing, CRYPTO 2018, Part III, pp. 213-242", url: "https://eprint.iacr.org/2018/731"}
 statement_sha: "23e6dcfc2b013d7c72f7a60bc974d5f4599e447b44cb8ab6794123434ec6cf97"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -74,38 +78,43 @@ $$\delta \ \le \ \frac{c(d)}{d}.$$
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proof note](pdf/meeting.pdf) · [LaTeX source](latex/meeting.tex) · [Exact small-case replay](verify.py)
 
-Open, with the intended proof written out in the source and one named gap in it.
+**The path laws differ.** Let $r$ be the number of queries, $L$ the
+step width and $K=2L+1$. The actual stage queries distinct positions.
+In an independent comparison path, any zero step repeats a position,
+so the total variation distance of the query-path laws is at least
+$1-(1-K^{-2})^{r-1}$. This tends to one at
+$L=\lfloor r^{1/4}\rfloor$. For an injectively labeled array and
+uniform random step maps, the distance is exactly the independent
+walk's probability of a repeated position.
 
-**The analysis the source would like to run.** Assume each $\textsc{rw-stage}$ behaves like a random walk on $\mathbb{Z}^{2}$ with independent steps uniform in $\{-L,\dots,L\}$ per axis, and that once the two parties' walks collide they stay collided. Then, granting two facts about such walks that the source states and does not prove — writing $T$ for the meeting time of two walks started at $\ell_{1}$ distance $D$, that $\mathbb{E}[\min(d',T)] = O(\sqrt{d'}(L + D/L))$, and that the expected displacement after $d'$ steps is $O(L\sqrt{d'})$ — the stages fail with probability $O(d'^{-1/2}), O(d'^{-1/4}), O(d'^{-1/8}), \dots$, and the product over the $\lg\lg d$ stages is $2^{O(I)}/d' = \widetilde{O}(1/d)$. The geometric step sizes are chosen exactly so that each stage's starting distance and step size line up to give the next halving of the exponent.
+**Meeting need not be permanent.** Two starts can reach the same
+position at the second query. If their shared next move revisits one
+walk's starting point, that walk repairs while the other continues.
+The note gives an explicit three-query example with distinct outputs.
 
-**The gap, named by the source.** The steps are not independent: "In practice we cannot guarantee independence, since the random walk occasionally runs into loops." A walk whose step at each point is a deterministic function of the symbol read there must revisit a point eventually, and lines 8–15 of $\textsc{rw-stage}$ are the canonical rule for breaking out — jump back to the minimum-valued point of the loop, then increment $j$ until fresh. That rule is what both parties must agree on for the scheme to work at all, and it is what correlates the steps. The source names the fix it would want and cannot have: "If the algorithm would make monotone queries along (at least) one axis (as the one-dimensional algorithm), then it would avoid loops and its analysis would be much simpler. Unfortunately, we do not know how to design such an algorithm with similar performance."
-
-**So there are three ways in.** Prove the two random-walk facts and then handle the loop-correlation directly, presumably by showing the loop-breaking rule perturbs the meeting-time estimates by at most a polylogarithmic factor. Or find a coupling that compares the real walk to the idealized one. Or design the monotone algorithm the source wants, which would settle the *existence* question at $\widetilde{O}(1/d)$ and leave this page's statement about $\textsc{Random-Walk-Hash}$ formally open but uninteresting.
-
-**Refuting it is a different kind of work.** The lower bound already forbids anything below $\Omega(1/d)$, so a refutation cannot come from a better general lower bound — it must be a lower bound on *this* algorithm, showing that the loop-breaking rule or the inter-stage correlation costs a power of $d$. The source's experiments are evidence against that, but the paper does not report their scale, which is worth establishing before trusting the direction.
-
-**Why anyone outside sublinear algorithms should care.** The source proves a two-way connection, in the generic group model, between LPHS and the *distributed discrete logarithm* problem: two parties holding $v$ and $g \cdot v$ must non-interactively output shares differing by the known amount. DDL is the share-conversion step that group-based homomorphic secret sharing is built on, and its error probability is the dominant cost. The two-dimensional case is what packed HSS needs, so the conjecture is a statement about how cheaply several HSS instances can share one conversion.
-
-**Checked against the literature, 2026-08-23.** No proof, refutation or improvement found in the four and a half years since the ePrint. Searches for follow-up work on multidimensional LPHS and on DDL with preprocessing return the source, its ITCS proceedings version, and the 2022 line on DDL with preprocessing, none of which addresses the algorithm. The one-dimensional case remains as the source describes it. **This is a targeted check, not an exhaustive sweep, and four years of silence in a niche area is weak evidence either way.**
+**Independent walks.** The expected Manhattan displacement after
+$r$ independent steps is at most $2\sqrt{rL(L+1)/3}$. A point
+probability bound also gives $O((1+\log r)/K^2)$ for collision at
+equal query times from distinct starts.
 
 ## Discussion
 
-**The unusual thing about this conjecture is how little is missing.** The algorithm is printed and implementable in a few dozen lines; the target is proved to be optimal; the intended proof is sketched in full; the failure of the sketch is identified precisely, at a specific loop-breaking rule in a specific procedure. Most open problems on this site are missing an idea. This one is missing a lemma about random walks that break their own loops, and the reason nobody has supplied it is presumably that the required care is high and the payoff is one constant in a niche primitive — which is exactly the sort of thing worth writing down and leaving out for someone.
-
-**What the conjecture is not.** It is not the source's "main question", which is optimal parameters for $k$-dimensional LPHS at general $k$: that has no committed value, since the source's $\Omega(d^{-2/k})$ lower bound is not claimed to be optimal for $k \ge 3$, and it is recorded on the [hub](/p/multidimensional-lphs/) as a direction rather than a statement. The $k = 2$ case is the one the source commits to.
-
-**What a reviewer should be suspicious of, in order.** First, the transcription of the three algorithms, and in particular the last step size, which is $\sqrt{d'/2}$ and not $\sqrt{d'}/2$ — the PDF's text layer flattens the radical, and reading it from there gives the wrong algorithm. Second, the "large enough $n$ and $b$" hypotheses, which the source's statement omits and its neighbouring lemmas supply in three different forms. Third, the claim that the two random-walk facts plus independence suffice: the source says the analysis "would follow from the following two claims", and that phrase is doing work — it should be checked that nothing else is being assumed silently.
+Section 4.1.4 of [Boyle et al.](https://arxiv.org/abs/2201.03041)
+defines meeting by intersection of the ranges, allowing different
+query times. The equal-time estimate addresses a different event.
+The path-law estimate concerns the whole list of queries. The
+distribution of the selected minimum and the error rate of the
+full algorithm remain open.
 
 ## Open obligations
 
-- [ ] Pin down the hypotheses on $n$ and $b$ under which the conjecture is meant to hold.
-- [ ] Prove the two random-walk facts the source states without proof — meeting time and expected displacement for bounded-step walks on $\mathbb{Z}^{2}$ — as a self-contained step.
-- [ ] Quantify what the loop-breaking rule costs, either by a coupling to the idealized walk or by a direct estimate on the number of loops encountered.
-- [ ] Reproduce the source's experiments, and record their scale; the paper does not.
-- [ ] Ask whether a monotone-along-one-axis two-dimensional algorithm with the same performance exists, which would settle the existence question and reduce this page to a curiosity about one algorithm.
-- [ ] Prove or refute the statement.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [x] Prove the independent-walk displacement bound.
+- [x] Quantify the difference in query-path laws caused by loop repair.
+- [ ] Bound the meeting time for independent walks when the two query indices can differ.
+- [ ] Control recovery of synchronization and the minimum selected by the repaired paths.
+- [ ] Prove or refute the conjectured error rate of Algorithm 8.
+- [ ] Formalize the statement in Lean.
 
 :::

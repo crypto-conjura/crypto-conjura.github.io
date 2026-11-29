@@ -120,6 +120,35 @@ def joint_recovery_certificate():
     print("Verified 103 mean share + 28 mean joint-view penalty >= 162 H(S).")
 
 
+def residual_dependence_certificate():
+    a, b, c, d, t = 64, 32, 4, 16, 11
+    # Each row lists its two arguments, conditioning mask, and weights
+    # for p = 1 and p = 2, respectively.
+    rows = [
+        (2, 1, 212, 2, 0), (2, 1, 208, 4, 8), (2, 1, 200, 2, 0),
+        (2, 1, 160, 6, 8), (2, 1, 112, 4, 8), (2, 1, 100, 2, 0),
+        (4, 1, 250, 2, 4), (4, 1, 248, 2, 8), (4, 1, 194, 4, 8),
+        (4, 1, 128, 6, 8), (4, 1, 98, 2, 4), (8, 1, 246, 8, 12),
+        (8, 1, 160, 4, 8), (8, 1, 128, 4, 8), (8, 1, 70, 0, 4),
+    ]
+    for p in (1, 2):
+        total = Counter()
+        add_entropy(total, 255, 6 * p + 4)
+        add_entropy(total, 254, -(6 * p + 4))
+        for x, y, given, *weights in rows:
+            add_cmi(total, x, y, given, weights[p - 1])
+        expected = Counter({1: 6 * p + 4, SECRET: -8 * (p + 1)})
+        add_cmi(expected, b, a | d, t, -4 * p)
+        add_cmi(expected, b, a, t, 4)
+        add_cmi(expected, b, d, t, 4)
+        for x, y, given in [(a, c, t), (a, d, c | SECRET | t), (b, SECRET, c | t)]:
+            add_cmi(expected, x, y, given, -4 * (2 - p))
+        total.subtract(expected)
+        if any(total.values()):
+            raise ValueError(f"The residual dependence certificate fails at p = {p}.")
+    print("Verified the two Shannon certificates for the residual dependence bound.")
+
+
 def main():
     total = Counter()
     add_entropy(total, 255, 33)
@@ -139,6 +168,7 @@ def main():
     finite_alphabet_certificate()
     common_information_certificate()
     joint_recovery_certificate()
+    residual_dependence_certificate()
 
 
 if __name__ == "__main__":

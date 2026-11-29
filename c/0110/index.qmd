@@ -1,0 +1,112 @@
+---
+id: "0110"
+problem: consecutive-secret-sharing
+title: "Rate $5/8$ Secret Sharing for Five Consecutive Participants on a Seven-Person Circle"
+pagetitle: "Rate 5/8 secret sharing for five consecutive participants on a seven-person circle"
+short_title: "Rate $5/8$ on the Seven-Person Circle"
+areas: [secret-sharing, information-theoretic]
+topics: [linear-secret-sharing]
+model: standard
+form: lower-bound
+assumption_class: unconditional
+category: research-solved
+revision: 1
+status:
+  statement_informal: ai
+  statement_formal: ai
+  statement_match: ai
+  proof_informal: ai
+  proof_review: ai
+  proof_formal: ai
+difficulty:
+  reach: adaptation
+  by: ai
+  note: "Linear duality suggests constructing an encoder on the complementary cycle graph. The challenge is to fit five secret coordinates into eight symbols per participant."
+status_summary: >-
+  A linear scheme over $\mathbb F_{101}$ proves $c(5,7)\le 8/5$, improving the $13/8$ upper bound of Herranz and Sáez.
+status_updated: 2026-11-28
+relations: []
+lean:
+  mode: in-repo
+  path: lean/Statement.lean
+  decl: CircleSharing.EightForFive
+  toolchain: "leanprover/lean4:v4.36.0"
+sources:
+  - {cite: "Javier Herranz and Germán Sáez, (k, n)-Consecutive access structures, Designs, Codes and Cryptography 93 (2025), 3543–3563, §4.3", url: "https://doi.org/10.1007/s10623-025-01651-7"}
+statement_sha: "68c6bf5a1752a530ac8595cd5f0cc0f82af89bc6299448635227867147979b6a"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, AI-formalized, AI-matched against the informal statement. Proof: machine-checked (AI-formalized). Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-3' stroke-dasharray='5,3'/><circle cx='16' cy='16' r='8' class='cj-disc-4'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>✓</text></svg></a>"
+---
+
+<!-- status:start -->
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, AI-formalized, AI-matched against the informal statement. Proof: machine-checked (AI-formalized). Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-3' stroke-dasharray='5,3'/><circle cx='16' cy='16' r='8' class='cj-disc-4'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>✓</text></svg></a>
+
+*Statement: AI-written, AI-formalized, AI-matched against the informal statement. Proof: machine-checked (AI-formalized).*
+<!-- status:end -->
+
+<!-- topics:start -->
+<div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/linear-secret-sharing/">Linear Secret Sharing</a></div>
+<!-- topics:end -->
+
+::: {.panel-tabset}
+
+## Statement
+
+[Statement PDF](pdf/main.pdf) · [LaTeX source](latex/main.tex) · [Lean statement](lean/html/#file-Statement)
+
+Seat seven participants around a circle. A coalition is qualified if it
+contains five consecutive seats, counting across the boundary from seat 6
+back to seat 0. For example, $\{5,6,0,1,2\}$ qualifies, while
+$\{0,1,2,4,5\}$ must learn nothing.
+
+There exists a perfect linear secret-sharing scheme over $\mathbb F_{101}$
+with five secret symbols and eight symbols per participant. Every qualified
+coalition reconstructs every secret for every choice of dealer randomness.
+For every other coalition, the distribution of its shares is identical for
+every pair of secrets.
+
+The achievable information rate is therefore at least $5/8$. In the
+notation of Herranz and Sáez, the infimum of the largest share size divided
+by the secret size satisfies $c(5,7)\le 8/5$.
+
+### Sources
+
+Herranz and Sáez define the circle access structure and give
+$c(5,7)\le 13/8$ in the paragraph following Theorem 9.
+[*$(k,n)$-Consecutive access structures*, §4.3 (2025)](https://doi.org/10.1007/s10623-025-01651-7).
+
+## Proof
+
+[Proof PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean proof](lean/html/#file-Proof) · [Encoder and certificates](lean/html/#file-CircleConstructionData)
+
+The dealer appends 38 independent uniform field elements to the five-symbol
+secret and multiplies by the supplied $56\times43$ matrix. Participant $i$
+receives rows $8i$ through $8i+7$ of the product.
+
+For each of the seven minimal runs, five linear combinations of its rows
+recover the five secret coordinates. For each of the fourteen maximal
+forbidden sets, five vectors in the kernel of its rows project to the five
+secret basis vectors. Given any two secrets, adding the corresponding linear
+combination of kernel vectors carries the first secret to the second and
+preserves every share visible to the set. Subtracting it gives the inverse,
+so each observation has the same number of preimages under both secrets.
+Reconstruction passes to supersets, and privacy passes to subsets.
+
+Lean verifies the coefficient identities and the resulting bijections.
+An independent rank check reads only the encoder and tests all 128 coalitions.
+[Replay instructions](lean/README.md) · [Rank check](lean/verify.py).
+
+## Discussion
+
+The size comparison uses the same field alphabet for both secret and shares.
+The improvement in the share-to-secret ratio is $13/8-8/5=1/40$. The
+construction gives an upper bound on the optimum. Determining the optimum
+requires a matching lower bound.
+
+Sarvesh Kapre directed the investigation. OpenAI Codex developed the
+construction and formal proof.
+
+## Open obligations
+
+- [ ] Obtain human review of the correspondence between the formal statement and the circle access structure of Herranz and Sáez.
+
+:::

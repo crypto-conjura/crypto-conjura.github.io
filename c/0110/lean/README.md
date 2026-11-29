@@ -17,6 +17,12 @@ minimal qualified sets, and translations for fourteen maximal forbidden sets.
 Each hexadecimal integer encodes one row. Coefficient j is the seven-bit digit
 at offset 7j, starting at the least significant end.
 
+`WeightRigidity.lean` proves constant dealer weights from injective joint
+maps, private-view mass factorization, and view periods spanning the dealer
+group. `binary_matrix.txt` has the companion binary encoder, one 43-bit
+row per hexadecimal line. `verify.py` checks its access rule and the
+injectivity and spanning hypotheses over the binary field.
+
 From this directory:
 
 ```sh

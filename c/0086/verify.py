@@ -71,13 +71,43 @@ def check_column_mixture(size, add, mul, coefficients):
     flip = (1 - (1 - theta)**2) / 2
     assert actual[0] <= 1 - flip
     assert all(actual[z] <= flip for z in range(1, size))
+    return actual
 
 
 for x, y in product(range(1, 4), repeat=2):
     check_column_mixture(4, lambda a, b: (a + b) % 4,
                          lambda a, b: (a * b) % 4, (x, y))
 for x, y in [(1, 2), (2, 4), (3, 9), (9, 15), (15, 15)]:
-    check_column_mixture(16, int.__xor__, multiply_f2_matrices, (x, y))
+    actual = check_column_mixture(16, int.__xor__, multiply_f2_matrices, (x, y))
+    active = 1 - Fraction(2, 3)**2
+    # The smallest nonzero right ideals of the 2x2 matrix ring have four elements.
+    assert actual[0] <= 1 - 3 * active / 4
+    assert all(actual[z] <= active / 4 for z in range(1, 16))
+assert min(len({multiply_f2_matrices(x, y) for y in range(16)})
+           for x in range(1, 16)) == 4
+
+# Check the exact projected indicator law on one smallest matrix ideal.
+smallest_ideal = {multiply_f2_matrices(1, y) for y in range(16)}
+theta = Fraction(1, 3)
+column_mass = {v: theta / 4 + (1 - theta if v == 0 else 0) for v in smallest_ideal}
+paths = Counter()
+for increments in product(sorted(smallest_ideal), repeat=6):
+    state = 0
+    path = []
+    mass = Fraction(1)
+    for increment in increments:
+        state ^= increment
+        path.append(int(state != 0))
+        mass *= column_mass[increment]
+    paths[tuple(path)] += mass
+expected_weight_and_runs = Counter()
+for path, mass in paths.items():
+    if not (path[0] or path[-1]):
+        expected_weight_and_runs[sum(path), count_runs(path)] += mass
+a = theta * 3 / 4
+for (m,k), mass in expected_weight_and_runs.items():
+    count = comb(m-1,k-1)*comb(6-m-1,k) if k else 1
+    assert mass == count * (a*a/3)**k * (1-a)**(6-m-k) * (1-a/3)**(m-k)
 print("Exact column laws and transition bounds checked on Z/4Z and matrix rings.")
 
 for n in (100_000, 1_000_000, 100_000_000, 10_000_000_000):

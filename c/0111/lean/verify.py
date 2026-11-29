@@ -65,6 +65,31 @@ def finite_alphabet_certificate():
     print("Verified 231 (alpha + beta) + 5 gap >= 14 H(S).")
 
 
+def common_information_certificate():
+    total = Counter()
+    add_entropy(total, 255, 5)
+    add_entropy(total, 191, -5)
+    for a, b, given, weight in [
+        (2, 1, 212, 1), (2, 1, 200, 1), (2, 1, 196, 1), (2, 1, 160, 4),
+        (2, 1, 100, 3), (4, 1, 250, 1), (4, 1, 248, 1), (4, 1, 162, 1),
+        (4, 1, 128, 5), (8, 1, 246, 4), (8, 1, 224, 1), (8, 1, 196, 1),
+        (8, 1, 132, 1), (8, 1, 112, 1),
+    ]:
+        add_cmi(total, a, b, given, weight)
+
+    a, b, c, d, t = 64, 32, 4, 16, 11
+    expected = Counter({1: 5, SECRET: -8})
+    add_cmi(expected, a, b, t, 2)
+    add_cmi(expected, a, b, d | t, -2)
+    add_cmi(expected, a, c, t, -2)
+    add_cmi(expected, b, SECRET, c | t, -2)
+    add_cmi(expected, a, d, c | SECRET | t, -2)
+    total.subtract(expected)
+    if any(total.values()):
+        raise ValueError("The common-information certificate does not expand to its claimed bound.")
+    print("Verified 5 mean share + 2 mean recovery-share deficit >= 8 H(S).")
+
+
 def main():
     total = Counter()
     add_entropy(total, 255, 33)
@@ -82,6 +107,7 @@ def main():
         raise ValueError(f"Unexpected reduced coefficients: {result}")
     print("Weighted entropy inequalities reduce to 33 h(1) - 50 H(S).")
     finite_alphabet_certificate()
+    common_information_certificate()
 
 
 if __name__ == "__main__":

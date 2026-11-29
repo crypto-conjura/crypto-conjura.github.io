@@ -1,0 +1,125 @@
+\documentclass{aicr-solution}
+\runninghead{LARGE-FIELD DOT-PRODUCT PROOFS}
+\hypersetup{pdftitle={A sixth-power field bound for large-field dot-product proofs},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF 0070}
+\cjtitle{A sixth-power field bound for large-field dot-product proofs}
+\cjresolves{Circuit satisfiability of size $S$ has a promise dot-product
+proof with perfect completeness, soundness $\varepsilon$, and proof length
+$O(S\log(2S/\varepsilon))$ over every prime field of order
+$P\ge C S^6\log^3(2S/\varepsilon)/\varepsilon^6$ for an absolute constant
+$C$ and $0<\varepsilon<1$.}
+
+\paragraph{Pack a bounded pair of field answers.}
+Let a two-query fully linear PCP over $\mathbb F_P$ accept only answers
+represented in the integer rectangle
+$B=[-b_1,b_1]\times[-b_2,b_2]$, where $b_1,b_2$ are nonnegative
+integers. Write $M=(2b_1+1)(2b_2+1)$ and assume $P\ge M$.
+Let $q_1,q_2$ be the two rows output by the verifier on fixed coins.
+Use one query $q_1+a q_2$, whose answer is
+$L_a(z)=z_1+a z_2$ for the true answer pair $z$ over $\mathbb F_P$.
+
+Draw $\lceil\log_2 P\rceil$ fair bits and reduce the resulting integer
+modulo $P$ to obtain a raw slope. Each residue has probability at most
+$2/P$. If that slope is injective on $B$ modulo $P$, use it as $a$.
+Otherwise use $a_0=2b_1+1$ reduced modulo $P$. This fallback is
+injective: for a difference $d$ of two box points,
+$|d_1+a_0d_2|\le M-1<P$ with the integer value of $a_0$.
+If the sum vanishes modulo $P$, it vanishes as an integer.
+Since $|d_1|<a_0$, this forces $d_2=d_1=0$.
+
+Decode the unique point in $B$ giving the received value under $L_a$
+and apply the old acceptance test to that point. An empty fiber rejects.
+All honest accepting pairs decode correctly, so completeness stays perfect.
+Fix the input and any field-valued proof, then fix the original verifier
+coins. If the true pair $z$ is rejected by the old test, accepting requires
+that the raw slope was replaced or that it maps some old accepting pair
+$y\ne z$ to $L_a(z)$. For fixed distinct $y,z$ there is at most one
+such raw slope: if $y_2=z_2$ there is none, and otherwise the equality
+determines it uniquely. Thus at most $M$ raw slopes cause a collision of
+the second kind.
+
+A raw slope is replaced only if $d_1+a d_2=0$ for a nonzero integer
+vector in $[-2b_1,2b_1]\times[-2b_2,2b_2]$. This vector stays
+nonzero over $\mathbb F_P$ since $P\ge M$.
+Each vector gives at most one root by the same argument. There are fewer
+than $4M$ vectors. The extra acceptance probability is therefore at most
+$10M/P$. This bound holds uniformly over all rejected true answers,
+including those outside $B$. Averaging over the original coins increases
+the original soundness error by at most $10M/P$. The proof vector is
+unchanged. If the first query has conditional hyperplane evasion $\eta$
+given the second query, the packed query is $\eta$-evasive as well:
+the independent slope only translates the right side of the hyperplane test
+for $q_1$ once $q_2$ and the slope are fixed.
+
+\paragraph{Decode in time polynomial in the field bit length.}
+Use integer representatives of $a$ and the received value $c$.
+To count pairs mapping to $c$ with $y\in[L,U]$, sum
+\[
+ \left\lfloor\frac{ay+b_1-c}{P}\right\rfloor
+ -\left\lfloor\frac{ay-b_1-c-1}{P}\right\rfloor
+\]
+over $y=L,\ldots,U$. The summand counts the integers $x$ in the first
+interval with $x\equiv c-ay\pmod P$. Count once at $c=0$ in the
+double rectangle to test injectivity, since the count is one precisely
+when only the zero difference maps to zero. For a good slope, count
+in $B$ to test existence and bisect the second interval to find the
+unique $y$. The interval for $x$ contains at most $P$ integers, so taking the
+unique representative recovers it.
+
+For clarity, the needed floor sum is
+$G(n,m,a,b)=\sum_{i=0}^{n-1}\lfloor(ai+b)/m\rfloor$, with $m>0$.
+Dividing $a,b$ by $m$ first removes their quotients as
+$\lfloor a/m\rfloor n(n-1)/2+\lfloor b/m\rfloor n$.
+With $0\le a,b<m$, write $an+b=mQ+r$ with $0\le r<m$.
+If $Q=0$ the residual sum is zero. Otherwise $a>0$ and
+$G(n,m,a,b)=G(Q,a,m,r)$. To see this, count the contribution of
+each level $j=1,\ldots,Q$ as
+$n-\lceil(mj-b)/a\rceil=\lfloor(m(Q-j)+r)/a\rfloor$.
+This gives the Euclidean algorithm on the moduli. All quantities have
+$O(\log P)$ bits in the rectangle counts, and the bisection uses
+$O(\log P)$ such counts.
+
+\paragraph{Apply the same bounded embedding to circuit satisfiability.}
+Use Corollary B.6, Claim 5.3, and Theorem 5.6 of the journal-version
+manuscript of Bitansky, Harsha, Ishai, Rothblum and Wu~\cite{BHIRW}.
+Use fan-in two NAND gates, with the usual constant-size conversion
+from a fixed finite Boolean basis. Write $s$ for the number of gates
+and $\delta=\varepsilon/4$.
+Choose a prime $p=\Theta(S/\varepsilon)$ of characteristic at least
+five with $(2s+1)/p\le\delta$. Bertrand's postulate supplies such a
+prime. The verifier and prover use $p$ as a public parameter.
+Corollary B.6 gives the two-query square-span-program FLPCP with
+proof length $2s$. Order the answers so the first is the square of
+the second. This gives first-answer evasiveness at most $1/p$.
+The binary expansion of Claim 5.3 gives honest Boolean proofs of
+length $m=O(S\log(2S/\varepsilon))$ with the same soundness. A
+constant number of unused coordinates can pad $\mu=n+m$ to at least 400.
+Set $\gamma=\lceil100\mu p/\delta\rceil$.
+
+Theorem 5.6 gives a bounded promise FLPCP over any prime field with
+$P\ge\mu^2\gamma p^2\delta^{-2}$. It keeps the proof length and
+perfect completeness and has soundness at most $1.01\delta$ against
+arbitrary $\mathbb F_P$ proofs for false Boolean inputs.
+Its accepted answers satisfy $b_1\le\mu p\gamma/2$
+and $b_2\le\mu p/2$, using integer parts if necessary.
+Consequently $M=O(\mu^2p^2\gamma)$. It suffices to choose
+\[
+P\ \ge\ \max\{\mu^2\gamma p^2\delta^{-2},\,20M/\varepsilon\}.
+\]
+The packing adds at most $\varepsilon/2$ to the error, so the total
+error is below $\varepsilon$. The two thresholds are respectively
+$O(S^6\log^3(2S/\varepsilon)/\varepsilon^6)$ and
+$O(S^6\log^3(2S/\varepsilon)/\varepsilon^5)$.
+This preserves the source's underlying FLPCP and bounded embedding.
+The final projection and its decoder replace the packing step
+used in Theorem 5.8. The result proves the requested exponent pair
+$(6,6)$ for ordinary promise soundness.
+
+\begin{thebibliography}{1}\small
+\bibitem{BHIRW} Bitansky, Harsha, Ishai, Rothblum and Wu.
+\emph{Dot-Product Proofs and Their Applications}.
+\href{https://doi.org/10.1137/25M1751505}{SIAM J. Comput. 55(5), 2026}.
+\href{https://www.cs.utexas.edu/~dwu4/papers/DPP.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}

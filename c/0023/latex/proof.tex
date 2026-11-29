@@ -1,0 +1,114 @@
+\documentclass{aicr-solution}
+\runninghead{POLYNOMIAL COMPATIBILITY}
+\hypersetup{pdftitle={Polynomial compatibility for distributions},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} SOLUTION 0023}
+\cjtitle{Polynomial compatibility for distributions}
+\cjresolves{For every finite abelian group, average coordinate influences at
+most $1/(2^{17}d^8)$ suffice for the distributional conjecture, including
+complex-valued functions.}
+
+Let $X$ be uniform on $\mathcal Y^N$. For the two distributions in the
+statement define the real densities
+\[
+u(x)=\mathbb E_{f\gets\mathbf F}|f(x)|^2,\qquad
+v(x)=\mathbb E_{g\gets\mathbf G}|g(x)|^2.
+\]
+Both have mean one. Each has degree at most $2d$ because the support
+of a product of characters lies in the union of the two supports.
+This bound passes to expectations by linearity of the Fourier coefficients
+on the finite domain. The unit norm bounds all evaluations uniformly.
+If the desired intersection is absent, then $u(x)v(x)=0$ everywhere.
+Indeed, if both values are positive at $x$, each distribution has positive
+mass on functions nonzero at $x$ and therefore a support function nonzero
+there.
+
+\paragraph{Separate the two densities.}
+We claim that nonnegative disjointly supported functions $u,v$ of
+coordinate degree at most $m$ on a finite product admit a total
+deterministic decision tree $h$ of depth at most $4m^4$, with values
+$+1$ on $\{u>0\}$ and $-1$ on $\{v>0\}$. This extends the proof
+of Li, Li, Li and Liu~\cite{LL} to finite product alphabets, using
+$u-v$ as the score.
+
+At a node, restrict both functions by the answers already obtained.
+If either restriction is zero, label for the other side, with either
+label allowed if both are zero. Otherwise their positive supports are
+disjoint and both degrees are positive. Choose $x^*$ maximizing
+$|u-v|$. After interchanging the names if necessary, take $u(x^*)>0$.
+Let $M_1,\ldots,M_b$ be a maximal pairwise disjoint family of supports
+of top-degree terms of $v$. Here a term on a support $M$ is the sum of
+the basis products that are nonconstant exactly on $M$. Each top-degree
+term is nonzero by choice. Fixing outside $M_j$ leaves that term
+unchanged in the expansion on $M_j$, since other contributions to it
+would have to come from a strict superset. The restricted $v$ is thus
+nonzero. It vanishes at $x^*$, so we can change only coordinates of
+$M_j$ to obtain a point with $v>0$.
+
+Encode the $b$ disjoint changes by bits $y_1,\ldots,y_b$, using the
+original coordinate values when a bit is zero. Divide the resulting
+$u-v$ by $u(x^*)$. The function $R(y)$ so obtained satisfies
+$|R|\le1$, $R(0)=1$ and $R(e_j)<0$. Each coordinate basis function
+becomes constant or affine in a single bit, so $R$ has degree at most
+$m$. If the bits are independent with success probability $t$, then
+$P(t)=\mathbb E R(y)$ has degree at most $m$ and $|P(t)|\le1$
+on $[0,1]$. At zero,
+\[
+P'(0)=\sum_{j=1}^b\bigl(R(e_j)-1\bigr)\le-b.
+\]
+Markov's polynomial inequality rescaled to $[0,1]$ gives
+$|P'(0)|\le2m^2$, so $b\le2m^2$.
+Query the union of the $M_j$, at most $2m^3$ coordinates.
+This intersects every top-degree support of $v$, so each branch
+either kills $v$ or lowers its degree. The other degree cannot increase.
+At most $2m$ stages are needed. The tree is total because every
+branch where one density vanishes can be labeled.
+
+\paragraph{Bound the average coordinate variation.}
+Write $X^{(i)}$ for $X$ with coordinate $i$ independently resampled,
+and $A_i(w)=\mathbb E|w(X)-w(X^{(i)})|$. Parseval and conditional
+variance give $\mathbb E|f(X)-f(X^{(i)})|^2=2\mathrm{Inf}_i(f)$.
+Also $\mathbb E(|f(X)|+|f(X^{(i)})|)^2\le4$ by unit norm.
+The reverse triangle inequality and Cauchy--Schwarz therefore give
+\[
+A_i(u)\le
+\mathbb E_{f,X,X^{(i)}}\!
+\left[|f(X)-f(X^{(i)})|(|f(X)|+|f(X^{(i)})|)\right]
+\le2\sqrt{2\delta}.
+\]
+The same bound applies to $v$. This uses the mean influence and does
+not require either distribution to contain an individual function
+with all influences small.
+
+\paragraph{Apply the covariance inequality.}
+Take $m=2d$ and use the separator above. Let $r_i$ be the probability
+that $h$ queries coordinate $i$ under the uniform product law. Its
+depth gives $\sum_i r_i\le64d^4$. Since $\mathbb E(u-v)=0$ and
+$h(u-v)=u+v$ pointwise, $\operatorname{Cov}(h,u-v)=2$.
+The real-valued covariance inequality of O'Donnell, Saks, Schramm
+and Servedio~\cite[Section 3.3, Eq.~(6)]{OSSS} gives
+\[
+2\le\sum_i r_i A_i(u-v)
+\le 4\sqrt{2\delta}\cdot64d^4.
+\]
+At $\delta=1/(2^{17}d^8)$ the last expression is one, a contradiction.
+For degree zero the unit-norm functions are nonzero constants.
+This proves the stated existence result.
+
+Kriebel~\cite{K} applies the Boolean separator and covariance argument
+to two individual real polynomials. The distributional step here is
+to separate the \emph{averaged} densities and bound their variation
+using the original distributions' mean influences.
+
+\begin{thebibliography}{9}\small
+\bibitem{LL} Longcheng Li, Qian Li, Xingjian Li, and Qipeng Liu.
+\emph{Impossibility of Perfectly Complete Many-Round Key Agreement in the QROM}.
+Lemma 3.5, \href{https://arxiv.org/abs/2608.03824v1}{arXiv:2608.03824v1}.
+\bibitem{OSSS} Ryan O'Donnell, Michael Saks, Oded Schramm, and Rocco A. Servedio.
+\emph{Every decision tree has an influential variable}.
+FOCS 2005. \href{https://arxiv.org/abs/cs/0508071}{arXiv:cs/0508071}.
+\bibitem{K} Alec Kriebel.
+\emph{Polynomial compatibility on the Boolean cube from disjoint-support separators}.
+2026. \href{https://doi.org/10.5281/zenodo.23443301}{Zenodo 23443301}.
+\end{thebibliography}
+\end{document}

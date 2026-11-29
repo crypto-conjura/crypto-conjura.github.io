@@ -21,8 +21,8 @@ difficulty:
   reach: new-idea
   by: ai
   note: "The only comparable theorem, Peres and Winkler's, holds for Glauber dynamics on a monotone spin system and the source paper states its hypotheses do not cover block ciphers. The informal justification -- deleting mixing can only slow convergence -- is pattern-agnostic, so any argument matching it would prove the stronger universally-quantified variant the source declines to pose."
-status_summary: "Open. The censored side is proved at essentially optimal round count with matching lower bounds; what is missing is the transfer of any such bound to uncensored AES at the same round count."
-status_updated: 2026-08-19
+status_summary: "Open for the general comparison. Ren and Yu give direct pairwise bounds for uncensored AES under independent round keys, including distance below $2^{-128}$ in ten rounds."
+status_updated: 2026-11-29
 relations:
   - {kind: variant-of, target: "0011", note: "Both ask whether an unconditional statistical result about a simplified cipher licenses a conclusion about the real one; this one weakens the cipher's diffusion, c/0011 weakens its independence order."}
 lean:
@@ -32,6 +32,7 @@ sources:
   - {cite: "Liu, Pelecanos, Tessaro, Vaikuntanathan, Layout Graphs, Random Walks and the t-wise Independence of SPN Block Ciphers, CRYPTO 2023, LNCS 14083, pp. 694-726", url: "https://eprint.iacr.org/2024/083"}
   - {cite: "Liu, Tessaro, Vaikuntanathan, The t-wise Independence of Substitution-Permutation Networks, CRYPTO 2021", url: "https://eprint.iacr.org/2021/507"}
   - {cite: "Baigneres, Vaudenay, Proving the security of AES substitution-permutation network, SAC 2005, LNCS 3897, pp. 65-81", url: "https://doi.org/10.1007/11693383_5"}
+  - {cite: "Chongxu Ren and Hongbo Yu, Gram Moments and Pairwise Mixing of AES, Theorem 1, IACR ePrint 2026/2304", url: "https://eprint.iacr.org/2026/2304"}
 revision: 1
 statement_sha: "6f2a2bba06ed795f348e37ca815b38d9e79ce4066ae9fe6a8d06364e2501d369"
 status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
@@ -47,7 +48,11 @@ status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-le
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/block-ciphers/">Block Ciphers</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/pseudorandom-permutations/">Pseudorandom Permutations</a></div>
 <!-- topics:end -->
 
-The line of work proving unconditional statistical guarantees for AES's concrete S-box does not analyse AES. It analyses *censored* AES, in which many of the linear mixing layers are deleted and replaced by the identity, because long runs of key-addition and S-box application with no mixing between them behave like a random walk that can be studied one byte at a time. Everyone expects the mixing layers to help rather than hurt, so the censored cipher should be the harder case and its bound should carry over to full AES at the same round count. This conjecture is exactly that transfer.
+Censored AES skips selected linear mixing layers so that each byte can
+be analyzed through a separate random walk. The conjecture compares
+the worst-case output distance of censored and uncensored AES at the
+same round count. Direct pairwise bounds for uncensored AES already
+cover the original 192-round numerical target.
 
 ::: {.panel-tabset}
 
@@ -85,11 +90,20 @@ Three parts of the quantification are the statement rather than decoration.
 
 View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
 
-Open. Nothing proves any instance of the implication.
+The general comparison remains open.
 
 **The hypothesis side is settled, sharply.** The source paper establishes the censored side at essentially optimal round count: $\Theta(n \log n + n \log(1/\varepsilon))$ rounds of the $\mathsf{INV}$ key-alternating cipher over a field of size $n$ give a permutation $\varepsilon$-close to uniform on the appropriate coset of the alternating group, with matching lower bounds. Combined with the $\mathrm{SPN}^{*}$ analysis of Liu, Pelecanos, Tessaro and Vaikuntanathan this yields, **for $t < 2^{(0.499 - 1/(4k))b}$**, that a $\Theta(b 2^{b} k)$-round censored SPN with $k$ blocks of $b$ bits and the AES S-box is $2^{-\Theta(kb)}$-approximately $t$-wise independent. The concrete instance recorded in that line of work is that $192$-round censored AES is $2^{-128}$-approximately pairwise independent.
 
-**The conclusion side has nothing.** No bound of this shape is known for uncensored AES at any round count, which is the entire reason the censored construction is studied.
+**Direct pairwise bounds.** For every integer $k\ge0$, Ren and Yu's
+Theorem 1 gives worst-case distance less than $2^{-92.19-41k}$ in
+$8+2k$ rounds of uncensored AES with independent uniform round keys.
+In particular, ten rounds suffice for distance $2^{-128}$.
+An additional independently keyed round preserves the uniform
+distribution on distinct pairs and cannot increase total variation.
+Thus the implication at $t=2$ holds for every $r\ge10$ and
+$\varepsilon\ge2^{-128}$. See [c/0090](/c/0090/) for the concrete
+192-round case and prior bounds.
+[Ren and Yu, Theorem 1](https://eprint.iacr.org/2026/2304).
 
 **The nearest analogue does not apply.** Peres and Winkler prove that extra updates cannot delay mixing, which is the right shape. Their hypotheses are Glauber dynamics on a monotone spin system, and the source paper states explicitly that they do not cover block ciphers. The paper reports this as the only comparable censoring theorem and offers no route from it.
 
@@ -97,11 +111,12 @@ Open. Nothing proves any instance of the implication.
 
 ## Discussion
 
-Everything this research programme currently proves about the concrete AES S-box is proved about a cipher nobody uses. The conjecture is the single step that would turn those statements into statements about AES, and it is unusually well isolated: the hypothesis is proved and sharp, the conclusion is precise, and the gap between them contains no other unknowns.
-
-The asymmetry is worth naming. A proof upgrades a sharp body of unconditional results from an artificial construction to the real cipher at no cost in round count. A refutation would be more interesting still, because it would mean that deleting a large fraction of a cipher's diffusion can *help* it reach $t$-wise independence, which contradicts the intuition the whole censoring methodology rests on.
-
-**Checked against the literature, 2026-08-19.** Traced the lineage from Liu, Tessaro, and Vaikuntanathan (CRYPTO 2021) through Liu, Pelecanos, Tessaro, and Vaikuntanathan's "Layout Graphs" (CRYPTO 2023) to the source paper (Jain, Liu, Mizgerd, Pelecanos, Tessaro, and Vaikuntanathan, eprint 2024/1795, now slated for CRYPTO 2026 per Tessaro's own page), fetching Tessaro's and Pelecanos's publication pages directly; no installment tackles uncensored AES, and a superficially similar hit ("Absence of censoring inequalities in random quantum circuits," arXiv 2502.15995) is about spectral gaps of random quantum circuit architectures, unrelated to block ciphers. Verdict: still open, checked with high confidence.
+The direct pairwise bounds supply sufficient round counts for prescribed
+accuracies. The conjecture asks for the comparison at every accuracy
+and all sufficiently large round counts, and includes higher orders of
+independence. A proof at order two would need to compare the two
+worst-case distances, using the same censoring schedule on the
+hypothesis side.
 
 ## Open obligations
 

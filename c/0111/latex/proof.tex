@@ -1,0 +1,152 @@
+\documentclass{aicr-solution}
+\runninghead{THE FIVE-OF-SEVEN CIRCLE LOWER BOUND}
+\hypersetup{pdftitle={A 50/33 lower bound for the five-of-seven circle},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\MI}{\mathrm I}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF 0111}
+\cjtitle{The cost of closing a seven-seat line}
+\cjresolves{Five consecutive seats require larger shares on a circle than
+on a line. The gap is at least $1/66$.}
+
+\paragraph{The comparison.}
+On a line of seven seats the optimal ratio of largest share size to secret
+size is $3/2$ by Herranz and S\'aez, Theorem~6. On a circle we prove that
+every finite perfect scheme has ratio at least $50/33$. The extra wraparound
+runs change which coalitions may recover and which must see a view independent
+of the secret. The proof uses both requirements.
+
+\paragraph{The entropy profile.}
+Let $S$ be uniform on the secret alphabet, and $X_i$ the share in seat $i$.
+Their joint law on secret and share tuples is finite. Write $H(M)$ for the
+entropy of the coordinates in $M$, using bits 0--6 for the seats and bit 7
+for the secret. Perfect reconstruction and privacy give, for every seat mask $M$,
+\[
+ H(M\cup\{S\})=H(M)+
+ \begin{cases}
+ 0,&M\text{ contains a cyclic five-run},\\
+ H(S),&M\text{ contains no such run}.
+ \end{cases}
+\]
+Average the profile over the seven rotations and their reflections, leaving
+the secret fixed. Write $h(M)$ for this average. All access equalities and
+all homogeneous linear inequalities valid for the original laws survive
+averaging. In particular, $h(1)$ is the mean of the seven share entropies
+(here mask 1 selects seat 0), and $h(128)=H(S)$.
+
+\paragraph{Certificate and conclusion.}
+Page~2 proves an information inequality by sampling three further copies of
+one share. Page~3 gives an explicit nonnegative combination of this inequality,
+monotonicity and conditional mutual informations which reduces to
+\[
+ 33h(1)-50H(S)\ge0.
+\]
+Now $h(1)\le\max_i\log|\mathcal X_i|$ and $H(S)=\log|\mathcal S|>0$.
+Division yields the claimed ratio for each scheme, hence also for their
+infimum. Finally $50/33-3/2=1/66$.
+
+\paragraph{Source.}
+J.~Herranz and G.~S\'aez,
+\href{https://doi.org/10.1007/s10623-025-01651-7}{\emph{$(k,n)$-Consecutive access structures}},
+Designs, Codes and Cryptography 93 (2025), Theorem~6 and \S\S5.1, 6.
+
+\newpage
+\cjtitle{The four-sample inequality}
+For finite random variables $A,B,C,D,E$, put
+\[
+ \alpha=\MI(B;D\mid A),\quad \beta=\MI(B;A\mid D),\qquad
+ \rho=\MI(A;C)+\MI(B;E\mid C)+\MI(A;D\mid C,E).
+\]
+We show that
+\[
+ 4\MI(A;B)\ \le\ \MI(A;D)+3\rho+6\alpha+10\beta. \tag{1}
+\]
+Applying (1) at each positive-probability value of $T$ and averaging gives
+the same inequality with a common conditioning tuple $T$.
+
+\paragraph{Conditional copies.}
+Set $B_0=B$. Given $(A,D)$, draw $B_1,B_2,B_3$ independently from the
+conditional law of $B$ and independently of the original variables. For
+$U=(B_1,\ldots,B_i)$ with $1\le i\le3$, the conditional product law gives
+\[
+ \MI(U;D,B,C,E\mid A)\le i\alpha,\qquad
+ \MI(U;A,B,C,E\mid D)\le i\beta.
+\]
+For the first bound, the information on the left is $\MI(U;D\mid A)$.
+Use $\HH(U\mid A)\le i\HH(B\mid A)$ and
+$\HH(U\mid A,D)=i\HH(B\mid A,D)$. Interchange $A$ and $D$ for the second.
+
+\paragraph{Controlling the correlations.}
+The chain rule and nonnegativity give
+\[
+\begin{aligned}
+ \MI(U;B)&\le \MI(U;C)+\MI(U;B\mid C)\\
+ &\le \MI(A;C)+\MI(U;C\mid A)+\MI(B;E\mid C)+\MI(U;B\mid C,E)\\
+ &\le \rho+\MI(U;C\mid A)+\MI(U;B\mid A,C,E)
+                       +\MI(U;A\mid C,D,E)\\
+ &\le \rho+i(\alpha+\beta).
+\end{aligned}
+\]
+For the third line, adjoin $A$ to $B$, then $D$ to $U$ in the resulting
+term $\MI(U;A\mid C,E)$. In the last line the two terms conditioned on $A$
+are together at most $\MI(U;C,E,B,D\mid A)$. The remaining term is at
+most $\MI(U;A,C,E\mid D)$.
+
+\paragraph{Summing.}
+Write $V=(B_0,B_1,B_2,B_3)$. The four samples are exchangeable jointly
+with $A,D$. Expanding $\HH(V)$ and using the bounds just proved gives
+$\HH(V)\ge4\HH(B)-3\rho-6(\alpha+\beta)$. Also
+$\HH(V\mid A)\le4\HH(B\mid A)$. Thus
+\[
+ 4\MI(A;B)-3\rho-6(\alpha+\beta)\le\MI(V;A)
+   \le\MI(D;A)+4\beta,
+\]
+where the upper bound uses $\MI(V;A)\le\MI(D;A)+\MI(V;A\mid D)$ and
+the conditional product law. Rearranging proves (1).
+
+\newpage
+\cjtitle{An integer certificate for the circle}
+Interpret every set below as a binary mask. Thus $128$ denotes the secret,
+and $11$ denotes seats $\{0,1,3\}$. Write $I(a;b\mid k)$ for the linear
+combination $h(a\cup k)+h(b\cup k)-h(a\cup b\cup k)-h(k)$ of the
+averaged profile. Use the conditioned version of (1) at
+\[
+ (A,B,C,D,E,T)=(64,32,4,16,128,11).
+\]
+Let $Q$ denote its right side minus its left side, with $T$ added to
+every conditioning tuple. This term is nonnegative since (1) holds on
+each relabeling of the original law.
+
+\paragraph{The fourteen Shannon terms.}
+Take $33[h(255)-h(254)]$ and add the terms $w I(a;1\mid k)$ in the
+following table.
+\[
+\begin{array}{r|r|r@{\qquad\qquad}r|r|r}
+ a&k&w&a&k&w\\\hline
+ 2&0&17&4&26&9\\
+ 2&8&2&4&248&14\\
+ 2&12&17&4&250&8\\
+ 2&20&16&8&0&16\\
+ 2&84&2&8&22&22\\
+ 4&2&17&8&246&25\\
+ 4&16&14&&&
+\end{array}
+\]
+Each weight is positive. The first difference is nonnegative by
+monotonicity, and the thirteen table rows are nonnegative by submodularity.
+
+\paragraph{Checking cancellation.}
+Add $Q$ to these fourteen terms. For each entropy containing the secret,
+use the access equality on page~1. Replace each seat mask by the least
+integer mask among its rotations and reflections. Collecting coefficients
+gives $+33$ on mask 1, $-50$ on mask 128, and zero on every other mask.
+This proves the certificate used on page~1.
+
+\paragraph{Replay.}
+The companion \texttt{verify.py} performs these expansions using integer
+arithmetic. In Lean, \texttt{fourSamples\_valid} proves (1) for finite laws,
+\texttt{certify\_sym} checks the specified masks, and
+\texttt{circleLowerBound} gives the bound on alphabet sizes. The margin
+above the published line optimum is \texttt{circle\_line\_gap}.
+\end{document}

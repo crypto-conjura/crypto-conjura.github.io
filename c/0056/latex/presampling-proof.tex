@@ -1,0 +1,229 @@
+\documentclass{aicr-solution}
+\runninghead{CLASSICAL PRESAMPLING AGAINST QUANTUM QUERIES}
+\hypersetup{pdftitle={Classical presampling against quantum queries},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF 0056}
+\cjtitle{Classical presampling against quantum queries}
+\cjresolves{Conjecture 4 of Guo, Li, Liu and Zhang holds for every finite alphabet. The bound is independent of alphabet size.}
+
+\section*{Theorem}
+Let \(X\) be uniform on \([M]^N\) and let \(Z=f(X)\in\{0,1\}^S\)
+be arbitrary classical advice. For each integer \(P\ge1\), there is a
+family \((Y_z)_z\) of mixtures of sources fixing at most \(P\)
+coordinates of \([M]^N\). With \(Y_Z\) sampled given \(Z\), every
+\(T\)-query quantum distinguisher has absolute acceptance gap at most
+\[
+ A\,2^S T P^{-1/12}
+\]
+for a universal constant \(A\). The same family works for every \(T\).
+This implies the conjectured bound with \(C=1/12\) for \(M\ge2\).
+When \(M=1\), the gap is zero.
+
+\section*{Rows on a product}
+We use finite product spaces. Write \(X^{(i)}\) for \(X\) with
+coordinate \(i\) independently resampled and \(\Delta(x,y)\) for the
+coordinates on which two points differ. A row at \(x\) for a real
+function \(u\) is a vector \(a^x\ge0\) such that
+\[
+ |u(x)-u(y)|\le \sum_{i\in\Delta(x,y)}a_i^x \qquad\text{for all }y.
+\]
+Its cost is \(\sum_i a_i^x\). Coordinate degree at most \(d\) means
+that \(u\) is a sum of terms each depending on at most \(d\) coordinates.
+We first show that every \([0,1]\)-valued function of coordinate degree
+at most \(d\) has rows of cost \(K=O(d^2)\).
+
+Fix \(x\). By linear programming duality it suffices to bound
+\(\sum_{y\ne x}p_y|u(x)-u(y)|\) for nonnegative \(p_y\) satisfying
+\(\sum_{y:i\in\Delta(x,y)}p_y\le1\) for every \(i\).
+The feasible polytope is bounded and rational, so a maximizing vertex
+has rational coordinates. Write the weights with common denominator
+\(R\ge1\). List each point \(y\ne x\) exactly \(Rp_y\) times as
+\(y^1,\ldots,y^k\), so each coordinate appears among the differences
+of at most \(R\) copies.
+
+Choose \(m=\lceil\pi\sqrt{R}/2\rceil\) and put
+\[
+ q(t)=\frac{1-T_m(1-(1-\cos(\pi/m))t)}2 ,
+\]
+where \(T_m\) is the Chebyshev polynomial of degree \(m\).
+Then \(q(0)=0\), \(q(1)=1\), and \(0\le q(t)\le1\) for
+\(0\le t\le R\), since \(R(1-\cos(\pi/m))\le2\).
+For a bit vector \(z\in\{0,1\}^k\), let
+\(t_i=\sum_{j:y_i^j\ne x_i}z_j\). Independently for each \(i\),
+keep \(x_i\) with probability \(1-q(t_i)\). With the remaining
+probability, choose uniformly from the active copies that differ at
+coordinate \(i\) and use that copy's value. At \(t_i=0\) keep
+\(x_i\) surely. The probability of any other value \(b\) is the
+polynomial
+\[
+ \frac{q(t_i)}{t_i}\sum_{j:y_i^j=b}z_j,
+\]
+using the polynomial quotient of \(q\) by its variable. All the
+coordinate probabilities have degree at most \(m\).
+
+Let \(G(z)\) be the expected value of \(u\) under this product
+distribution. By expanding each term of \(u\) on its coordinates,
+\(G\) has Boolean degree at most \(md\) and range in \([0,1]\).
+Also \(G(0)=u(x)\) and \(G(e_j)=u(y^j)\), where \(e_j\) is the
+unit vector. The Boolean sensitivity bound
+(Turturean, Lemma 6.3) gives
+\[
+ R\sum_y p_y|u(x)-u(y)|
+   =\sum_j|G(0)-G(e_j)|\le 4m^2d^2 .
+\]
+Dividing by \(R\) proves the row bound because \(m^2/R\) is bounded.
+This is the Chebyshev packing argument of Agarwal and Ben-David
+and Turturean with a distribution over the replacement values.
+
+\section*{Transferring the antipodal inequality}
+For a Boolean function \(g\) with rows \(\lambda^x\) on the product,
+let \(X,Y\) be independent draws from the product law. For any positive
+weights \(w_i\), Turturean's Theorem 4.3 gives
+\[
+ \mathbb E\left[
+  \frac{\mathbf 1_{\{g(X)=1,\,g(Y)=0\}}}
+       {\sum_{i\in\Delta(X,Y)} w_i\lambda_i^X\lambda_i^Y}
+ \right]
+ \le \frac12\sum_i
+   \frac{\Pr[g(X)\ne g(X^{(i)})]}{w_i}.
+ \tag{1}
+\]
+Here and below the fraction is zero off the indicated event.
+To transfer the theorem, sample two independent values at each
+coordinate. Hold these pairs fixed and use uniform bits to choose one
+value from each pair. The resulting map from a Boolean cube pulls back
+the rows, setting them to zero on coordinates with identical values.
+Antipodes choose opposite values from every pair. A Boolean edge
+in direction \(i\) switches just the \(i\)-th choice. The theorem
+bounds the sum over oriented antipodes by the weighted count of
+unordered crossing edges. Divide by the number of cube vertices to
+get the factor \(1/2\) on edge disagreement. Averaging over the
+pairs, the antipodes have the law of \((X,Y)\) and the edge has the
+law of \((X,X^{(i)})\). This gives (1), including positivity of the
+denominator on the event.
+
+For a real function \(u\) with rows \(a^x\) of cost at most \(K\),
+put
+\[
+ L_i=\mathbb E|u(X)-u(X^{(i)})|,\quad L_* = \max_i L_i,\quad
+ s(x,y)=\sum_{i\in\Delta(x,y)}w_i a_i^x a_i^y .
+\]
+At a level \(t\) distinct from all values of \(u\), a row for
+\(g_t=\mathbf 1_{\{u>t\}}\) is \(a^x/|u(x)-t|\).
+Use (1) and integrate over \(t\). For \(a>b\),
+\(\int_b^a(a-t)(t-b)\,dt=(a-b)^3/6\); the integral of the
+edge disagreement indicator is the absolute difference. This gives
+\[
+ \mathbb E\left[\frac{\mathbf 1_{\{u(X)>u(Y)\}}
+     (u(X)-u(Y))^3}{s(X,Y)}\right]\le 3\sum_i\frac{L_i}{w_i}.
+ \tag{2}
+\]
+We spell out the moment estimate to keep the dependence on the alphabet
+explicit. For a median \(r\) of \(u(X)\), set
+\(B(x)=(u(x)-r)_+^3\) and \(D(y)=\mathbf 1_{\{u(y)\le r\}}\).
+The numerator in (2) is at least \(B(X)D(Y)\).
+Use Cauchy--Schwarz with the factors
+\(\sqrt{BD/s}\) and \(\sqrt{BDs}\) on \(BD>0\). With
+\(b_i=\mathbb E[B(X)a_i^X]\) and \(c_i=\mathbb E[D(Y)a_i^Y]\),
+independence gives
+\[
+ (\mathbb E B\,\mathbb E D)^2\le
+  3L_*\left(\sum_i 1/w_i\right)\left(\sum_i w_i b_i c_i\right).
+\]
+Take \(w_i=(\sqrt{b_i c_i}+\varepsilon)^{-1}\) and let
+\(\varepsilon\) decrease to zero. The product of the sums is at most
+\((\sum_i\sqrt{b_i c_i})^2\) in the limit, and this is at most
+\(K^2\mathbb EB\,\mathbb ED\). After division, the positive third
+moment about \(r\) is at most \(6K^2L_*\) since
+\(\mathbb ED\ge1/2\). The same argument for \(-u\) bounds the
+negative third moment. The zero-moment cases hold directly. Hence
+\[
+ \operatorname{Var}(u)^{3/2}
+   \le\mathbb E|u(X)-r|^3\le 12 K^2L_* .
+ \tag{3}
+\]
+
+\section*{Squared influence and decision trees}
+Write \(v=\operatorname{Var}(u)>0\),
+\(J_i=\mathbb E[(u(X)-u(X^{(i)}))^2]/2\) and
+\(L=\sum_i L_i\). The row condition gives \(0<L\le K\).
+In the orthogonal product decomposition \(u=\sum_U u_U\),
+each \(u_U\) is centered in every coordinate in \(U\) and
+\(J_i=\sum_{U\ni i}\|u_U\|_2^2\). Let
+\(E=\{i:J_i<vL_i/(2L)\}\), and let \(h\) be \(u\) averaged over
+coordinates in \(E\). The removed variance is at most
+\(\sum_{i\in E}J_i\le v/2\). For \(h\), averaging the rows of
+\(u\) at the same retained coordinate values gives rows of cost
+at most \(K\), and Jensen bounds each absolute increment by the
+corresponding \(L_i\). Applied to \(h\), (3) gives a coordinate
+\(i\notin E\) with \(L_i\ge (v/2)^{3/2}/(12K^2)\).
+Therefore for an absolute \(c>0\),
+\[
+ \max_i J_i\ge c\,v^{5/2}/K^3\ge c'\,v^{5/2}/d^6
+ \tag{4}
+\]
+when \(u\) has coordinate degree at most \(d\ge1\) and values in
+\([0,1]\). The last step uses the row construction above.
+
+A query of coordinate \(i\) decreases the total squared influence
+\(I=\sum_j J_j\), in expectation, by exactly \(J_i\):
+the influence of \(i\) disappears, and for \(j\ne i\) averaging
+the influence after fixing \(i\) gives the old \(J_j\) by the
+resampling definition. Initially \(I\le d\) by the product
+decomposition, since \(u_U=0\) for \(|U|>d\).
+Build a depth-\(P\) decision tree querying a coordinate given by (4)
+at every nonconstant leaf. At a constant leaf no query is needed.
+Write \(v_t\) for the remaining variance at the random leaf after
+\(t\) steps. Expected remaining variance is nonincreasing by
+the law of total variance. Telescoping \(I\) and applying Jensen
+therefore gives
+\[
+ d\ge\frac{c'}{d^6}\sum_{t=0}^{P-1}\mathbb E v_t^{5/2}
+   \ge\frac{c'P}{d^6}(\mathbb E v_P)^{5/2}.
+\]
+With \(g\) the mean on each leaf, Cauchy--Schwarz gives
+\(\mathbb E|u(X)-g(X)|\le (d^7/(c'P))^{1/5}\).
+
+\section*{A single family for all tests and budgets}
+Fix a query bound \(Q\ge1\). At fixed advice, any \(Q\)-query
+quantum acceptance function is a bounded polynomial of coordinate
+degree at most \(d=2Q\). Indeed, each oracle matrix entry depends
+on one oracle coordinate, multiplying by such an entry increases
+coordinate degree by at most one, and final acceptance is quadratic
+in amplitudes. We allow every array \((u_z)_z\) of \([0,1]\)-valued
+functions of that degree, a compact convex set closed under
+coordinatewise complementation.
+
+For a fixed test array, draw a leaf according to its law under
+\(X\mid Z=z\) in the tree for \(u_z\). Then sample uniformly
+from the leaf. Each leaf fixes at most \(P\) coordinates, so the
+resulting conditional law is an allowed mixture. Its acceptance
+is the conditional average of leaf means \(g_z\). Summing over advice,
+the absolute gap is at most
+\[
+ \sum_z \mathbb E\big[\mathbf 1_{\{Z=z\}}|u_z(X)-g_z(X)|\big]
+ \le 2^S\left(\frac{(2Q)^7}{c'P}\right)^{1/5}.
+\]
+The signed gap is affine in each argument on the two compact
+convex sets of tests and families of mixtures. Finite-dimensional
+minimax gives one family with this upper bound for every test.
+Closure under complementation also bounds the opposite sign.
+
+Choose \(Q=\lfloor P^{1/12}\rfloor\). For \(1\le T\le Q\),
+\(Q^{12}\le P\) gives a gap of order \(2^S/Q\), and
+\(Q\ge P^{1/12}/2\) gives the theorem. For \(T>Q\) the stated bound
+with \(A\ge1\) is at least one. At \(T=0\) acceptance depends only
+on the advice, so the gap is zero. \(\square\)
+
+\section*{Sources}
+Guo, Li, Liu and Zhang, \emph{Unifying Presampling via Concentration
+Bounds}, \href{https://eprint.iacr.org/2020/1589}{ePrint 2020/1589},
+Conjecture 4. Turturean, \emph{A proof of the Aaronson--Ambainis
+conjecture}, \href{https://arxiv.org/abs/2611.09773}{arXiv:2611.09773v1},
+Theorem 4.3, Lemma 6.3, and Sections 6--8. The row proof adapts the
+packing construction by Agarwal and Ben-David,
+\emph{Oracle Separations for the Quantum-Classical Polynomial Hierarchy},
+\href{https://arxiv.org/abs/2410.19062}{arXiv:2410.19062}, Theorem 1.7.
+The antipodal inequality is the Boolean input to the product-space
+argument. All subsequent averages use the actual alphabet law.
+\end{document}

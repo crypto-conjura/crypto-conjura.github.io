@@ -65,6 +65,36 @@ def finite_alphabet_certificate():
     print("Verified 231 (alpha + beta) + 5 gap >= 14 H(S).")
 
 
+def conditional_matrix_certificate():
+    # Base and slope of the doubled Shannon remainder for m >= 4.
+    terms = [
+        (2, 224, 8, 3), (2, 212, 8, 2), (2, 200, 8, 2), (2, 192, 8, 3),
+        (2, 144, 12, 3), (2, 100, 4, 1), (4, 250, 4, 1), (4, 200, 4, 1),
+        (4, 128, 8, 3), (4, 98, 8, 3), (8, 246, 16, 5), (8, 128, 12, 3),
+    ]
+    a, b, c, d, e, t = 64, 32, 4, 16, SECRET, 11
+    # All reduced coefficients are polynomials of degree at most two in m.
+    for m in (4, 5, 6):
+        total = Counter()
+        add_entropy(total, 255, 20 + 6 * (m - 4))
+        add_entropy(total, 254, -(20 + 6 * (m - 4)))
+        for x, given, start, slope in terms:
+            add_cmi(total, x, 1, given, start + (m - 4) * slope)
+        for left, right, given, weight in [
+            (a, d, t, 4), (a, c, t, 4 * (m - 1)), (b, e, c | t, 4 * (m - 1)),
+            (a, d, c | e | t, 4 * (m - 1)), (b, d, a | t, 2 * m * (m - 1)),
+            (b, a, d | t, 2 * m * (m + 1)), (a, b, t, -4 * m),
+        ]:
+            add_cmi(total, left, right, given, weight)
+        expected = Counter({1: 2 * (3 * m - 2), SECRET: -2 * (5 * m - 4)})
+        add_cmi(expected, b, d, a | t, m * (2 * m - 1))
+        add_cmi(expected, b, a, d | t, m * (2 * m - 1))
+        total.subtract(expected)
+        if any(total.values()):
+            raise ValueError(f"The conditional-matrix certificate fails at m = {m}.")
+    print("Verified the polynomial coefficient identity for every sample count m >= 4.")
+
+
 def common_information_certificate():
     total = Counter()
     add_entropy(total, 255, 5)
@@ -216,6 +246,7 @@ def main():
         raise ValueError(f"Unexpected reduced coefficients: {result}")
     print("Weighted entropy inequalities reduce to 33 h(1) - 50 H(S).")
     finite_alphabet_certificate()
+    conditional_matrix_certificate()
     common_information_certificate()
     joint_recovery_certificate()
     residual_dependence_certificate()

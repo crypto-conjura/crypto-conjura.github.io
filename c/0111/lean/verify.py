@@ -149,6 +149,56 @@ def residual_dependence_certificate():
     print("Verified the two Shannon certificates for the residual dependence bound.")
 
 
+def copy_leakage_certificates():
+    a, b, c, d, t = 64, 32, 4, 16, 11
+    lower = Counter({1: 33 * 272, SECRET: -50 * 272 - 128})
+    upper = Counter({1: 33 * 74, SECRET: -50 * 74 + 136})
+    anchor = Counter({1: 33 * 32, SECRET: -50 * 32 + 16})
+
+    add_cmi(lower, b, a | d, t, 1056)
+    add_entropy(lower, 255, -264)
+    add_entropy(lower, b | c | SECRET | t, 264)
+    add_cmi(upper, b, a | d, t, -1056)
+    add_cmi(upper, b, a, t, 264)
+    add_cmi(upper, b, a, d | t, -264)
+    for x, y, given in [(a, c, t), (b, SECRET, c | t), (a, d, c | SECRET | t)]:
+        add_cmi(lower, x, y, given, -1056)
+        add_cmi(upper, x, y, given, 792)
+    for x, given in [(d, a | t), (a, d | t)]:
+        add_cmi(lower, b, x, given, -2640)
+        add_cmi(upper, b, x, given, 1584)
+        add_cmi(anchor, b, x, given, -264)
+
+    # Columns certify the lower and upper four-draw expressions and the
+    # upper bound on the sum of the two anchor mutual informations.
+    rows = [
+        (2, 1, 112, 5016, 0, 264), (2, 1, 128, 5016, 0, 0),
+        (2, 1, 160, 264, 1551, 1056), (2, 1, 196, 3960, 0, 264),
+        (2, 1, 208, 0, 2013, 0), (2, 1, 212, 528, 0, 0),
+        (4, 1, 74, 792, 1551, 0), (4, 1, 98, 2640, 462, 264),
+        (4, 1, 128, 3960, 0, 264), (4, 1, 160, 0, 891, 0),
+        (4, 1, 194, 0, 0, 792), (4, 1, 224, 3696, 0, 0),
+        (4, 1, 248, 3696, 1320, 528), (4, 1, 250, 1848, 660, 264),
+        (8, 1, 112, 0, 429, 528), (8, 1, 128, 0, 2442, 792),
+        (8, 1, 132, 5016, 0, 0), (8, 1, 192, 3696, 0, 0),
+        (8, 1, 194, 1320, 429, 0), (8, 1, 246, 6864, 1782, 792),
+    ]
+    for i, expected in enumerate((lower, upper, anchor)):
+        total = Counter()
+        weight = (8448, 2442, 1056)[i]
+        add_entropy(total, 255, weight)
+        add_entropy(total, 254, -weight)
+        add_sample_slack(total, (0, 198, 0)[i])
+        for x, y, given, *weights in rows:
+            if weights[i] < 0:
+                raise ValueError("Negative coefficient in the copy leakage certificate.")
+            add_cmi(total, x, y, given, weights[i])
+        total.subtract(expected)
+        if any(total.values()):
+            raise ValueError(f"The copy leakage certificate fails in column {i + 1}.")
+    print("Verified the three exact coefficient sums for four or more re-deals.")
+
+
 def main():
     total = Counter()
     add_entropy(total, 255, 33)
@@ -169,6 +219,7 @@ def main():
     common_information_certificate()
     joint_recovery_certificate()
     residual_dependence_certificate()
+    copy_leakage_certificates()
 
 
 if __name__ == "__main__":

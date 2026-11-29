@@ -15,7 +15,7 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
@@ -23,11 +23,10 @@ difficulty:
   by: ai
   note: "The source reduces the question to a purely linear-algebraic one about n pairs of matrix distributions, which removes every cryptographic distraction -- but it also explains why neither direction is close. Improving on n^{1/3} means finding an algebraic structure that is field-agnostic, and the matching-vectors framework that beats it over the binary field provably is not. Ruling it out means a lower bound for two-server linear PIR that the literature has not managed even without field-agnosticism, at O(log n) communication."
 status_summary: >-
-  $O(n^{1/3})$ is achieved by arithmetizing the classical two-server schemes. The source
-  states that whether it can be improved -- let alone brought to sub-polynomial -- is
-  unknown, and supplies a linear-algebraic characterization of exactly what an improvement
-  would require.
-status_updated: 2026-08-25
+  Cube-root communication is optimal when at least one server has quadratic
+  replies in its query. A division-free protocol attains this order over
+  every finite field. The unrestricted arithmetic problem remains open.
+status_updated: 2026-11-28
 relations: []
 lean:
   mode: none
@@ -38,13 +37,13 @@ sources:
   - {cite: "Dvir, Gopi, 2-Server PIR with Sub-Polynomial Communication, STOC 2015", url: "https://doi.org/10.1145/2746539.2746546"}
   - {cite: "Razborov, Yekhanin, An Omega(n^{1/3}) Lower Bound for Bilinear Group Based Private Information Retrieval, Theory of Computing 3(1):221-238, 2007", url: "https://doi.org/10.4086/toc.2007.v003a012"}
 statement_sha: "c7332eedc95366c6788a6383c4821055e46b4d0922a5e65fb58f5c9257043ae9"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -122,9 +121,27 @@ resolve this statement.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proof PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean lemmas](lean/html/#file-QuadraticPIR) · [Exact retrieval checks](verify.py)
 
-Open in both directions, with the source having done the reduction work.
+**Sharp bound for quadratic replies.** With query lengths $a_1,a_2$ and
+reply lengths $b_1,b_2$, suppose coordinate $v$ of server 2's reply has
+degree at most $d_v$ in its query for every fixed database. Perfect privacy
+lets the client fix a first-server query in a common support. Its reply,
+together with the second server's coefficient lists, determines every
+database entry. Consequently $n\le b_1+\sum_v\binom{a_2+d_v}{d_v}$.
+This gives the cube-root lower bound when all $d_v\le2$, with arbitrary
+degree allowed at server 1. The fixed-query argument builds on the device
+used by Applebaum and Nir in Theorem 3.7 of their
+[advisor–verifier–prover paper](https://eprint.iacr.org/2023/1378).
+
+**Matching protocol.** A trilinear database polynomial lets the servers
+return first partial derivatives only. The client derives the polynomial
+values and directional derivatives from those quadratic replies. The
+algebra $F[T]/(T^2-T-1)$ is implemented with pairs of field elements and
+gives fixed interpolation coefficients in every characteristic. Thus the
+same division-free arithmetic works even over fields of size two and
+three. The protocol adapts the source's Woodruff–Yekhanin construction.
+Lean checks the fixed-query counting argument and the interpolation identity.
 
 **What is achieved, and how.** The source arithmetizes Woodruff–Yekhanin
 explicitly: with $m = O(n^{1/3})$ variables, the degree-$3$ polynomial $F_x(z) =
@@ -149,8 +166,8 @@ it suggests "may make it more amenable to lower-bound techniques". A strong
 $\Omega(n^{1/3})$ bound is known for the strictly more restricted *bilinear*
 setting.
 
-**Checked against the literature, 2026-08-25.** No proof, refutation or
-improvement found. Targeted check on a recent ePrint, not an exhaustive sweep.
+The full conjecture allows higher reply degrees. The quadratic bound
+leaves that regime open.
 
 ## Discussion
 
@@ -182,6 +199,7 @@ division or zero-check gates, since Theorem 5.3's clean form assumes it.
 
 - [ ] Exhibit a two-server arithmetic PIR with perfect information-theoretic security, finite degree and $o(n^{1/3})$ total communication — equivalently, matrix distributions satisfying the three conditions of Theorem 5.3 at $\ell(n) = o(n^{1/3})$.
 - [ ] Or prove every such scheme needs $\Omega(n^{1/3})$ field elements of communication.
+- [x] Determine the order when at least one server has replies of degree at most two in its query. The bound is $\Theta(n^{1/3})$.
 - [ ] Settle the corresponding statistical-privacy and statistical-correctness relaxations, which the source records as following the same equivalence.
 - [ ] Separately: rule out two-server *linear* PIR over the binary field at $O(\log n)$ communication, which the source notes remains open without field-agnosticism.
 - [ ] Formalize the statement in Lean; nothing here has been formalized.

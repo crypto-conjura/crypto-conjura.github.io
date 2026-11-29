@@ -1,0 +1,145 @@
+\documentclass{aicr-solution}
+\runninghead{SOUNDNESS OF UNRUH'S ORACLE}
+\hypersetup{pdftitle={Soundness of Unruh's original compressed permutation oracle},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF 0036}
+\cjtitle{Soundness of Unruh's original compressed permutation oracle}
+\cjresolves{Conjecture 2 of Unruh, ePrint 2023/770. The original oracle is
+sound for polynomially many forward and inverse queries, for every allowed
+contraction on the database.}
+
+Let $N=|D|$, and let $q\ge1$ with $3q+2\le N$. We prove the
+following bound on the absolute difference of acceptance probabilities:
+\begin{equation}
+  8q\sqrt{\frac{q-1}{N}}
+  +\frac{240q}{\sqrt{N-q}}
+  +\frac{2q(q+2)}{N-2q-1} .
+  \label{eq:bound}
+\end{equation}
+For $q=0$ the difference is zero. The bound is negligible in $\log N$
+when $q$ is polynomial in $\log N$.
+
+\paragraph{The reference isometry.}
+We use the degree-preserving isometry $J=\widetilde V$ from
+\href{https://arxiv.org/html/2609.28469v1#S4.Thmtheorem2}{Carolan and
+Majenz, Theorem~4.2}. It embeds the permutation purification into the
+injective database space and maps the uniform permutation state to the
+empty database. We identify that space with its subspace in Unruh's
+register of all partial functions. We suppress identities on query and
+workspace registers.
+
+For a partial permutation $f$, let $T_f$ be the normalized uniform
+vector of permutations extending $f$. The purified space of degree at
+most $r$ is the span of these vectors for $|f|\le r$. Write $\Pi_r$ for
+the projection onto its orthogonal difference from degree at most
+$r-1$. As in the reference, $E_r|f\rangle=T_f$ for $|f|=r$,
+$\Gamma_r=\Pi_r E_r$, and $J_r=\Gamma_r^\dagger G_r^{-1/2}$ with
+$G_r=\Gamma_r\Gamma_r^\dagger$ on the degree-$r$ space.
+For $r>0$, fix an injective base $h$ of size $r-1$ and a query point $x$
+absent from its domain. Let $Y=D\setminus\operatorname{im}h$ and write
+$h_y=h\cup\{(x,y)\}$. Then
+\[
+   \sum_{y\in Y} T_{h_y}=\sqrt{|Y|}\,T_h.
+\]
+Indeed the completion sets partition the completions of $h$ into equal
+parts. Since $\Pi_r T_h=0$, the coefficients of $J_r\phi$ on the
+members of $\{|h_y\rangle:y\in Y\}$ sum to zero, for every $\phi$.
+The same calculation holds after exchanging inputs and outputs, or
+equivalently after inverting the records. It also holds with coefficients
+in an arbitrary workspace Hilbert space.
+
+\paragraph{Comparing the forward blocks.}
+Fix $x$ and the partial function $h$ outside $x$. Its database block
+is spanned by the absent value $|\bot\rangle=|h\rangle$ and the
+states $|y\rangle=|h_y\rangle$ for $y\in D$. The answer register is
+separate. Unruh's equations~(3) and~(6) give the forward query on this
+block as $S_u M S_u$. Here $u$ is the normalized uniform vector over
+all $y\in D$, $S_u$ swaps $|\bot\rangle$ and $u$ and fixes the
+orthogonal complement, and $M$ adds $y$ in the answer register on the
+$|y\rangle$ branch and is zero on $|\bot\rangle$. Applying the
+decompression at coordinates other than $x$ cancels, since the lookup
+acts only at $x$. This uses the sanitized lookup in Unruh's equation~(6).
+
+For injective $h$, let $v$ be the normalized uniform vector over $Y$.
+Extend the reference swap $S_v$ to fix forbidden basis vectors in
+this block. After conjugation by $S_v$, the block $S_vMS_v$ is the
+sanitized version of the reference query with addition. The corresponding
+unsanitized version uses identity on the absent branch before conjugation.
+The only difference of these reference versions is therefore the
+projection onto $v$, tensored with identity on the answer. The cancellation
+above shows that this difference vanishes on the image of $J$. It
+also vanishes after applying database inversion to that image.
+
+Set $\rho=|h|/N$ and $c=\langle u,v\rangle=\sqrt{1-\rho}$.
+The swaps are reflections in the unit vectors
+$a=(|\bot\rangle-u)/\sqrt2$ and $b=(|\bot\rangle-v)/\sqrt2$.
+The norm of the difference of two rank-one orthogonal projections
+is $\sqrt{1-|\langle a,b\rangle|^2}$, by diagonalizing in their span.
+Consequently
+\[
+  \|S_u-S_v\|^2=4-(1+c)^2=2(1-c)+\rho\le3\rho .
+\]
+Expanding the difference of the two sandwiches and using the contraction
+$M$ gives $\|S_uMS_u-S_vMS_v\|\le 2\|S_u-S_v\|\le4\sqrt\rho$.
+On the embedded reference state of degree at most $t$, the base size
+of each occupied block is at most $t$. The blocks are orthogonal,
+including the control on $x$. Thus the local comparison costs at most
+$4\sqrt{t/N}$ on a unit embedded reference state.
+
+\paragraph{The answer convention and inverse queries.}
+Carolan and Majenz use a swap on a scratch answer register between a
+blank and the returned symbol. Two swap queries implement the unsanitized
+reference addition query exactly. Start the scratch register blank,
+apply the swap query, add the scratch symbol to the answer register
+(identity if absent), and apply the same swap query again. The middle
+operation commutes with the database swap, so the composition is exactly
+the stated addition query and returns the scratch register blank. The
+same identity holds for the ideal permutation, for any group law used
+to add the returned symbol. This avoids any change of group law under
+the identification of the two oracle domains.
+
+On an ideal state of degree at most $t$, Theorem~4.2 bounds the first
+swap-query comparison by $e_t$ and the second by $e_{t+1}$, where
+\[
+  e_t=\frac{60}{\sqrt{N-t}}+\frac{t+1}{N-2t-1} .
+\]
+The first ideal swap raises degree by at most one, by Lemma~4.5 of
+the reference. The intermediate addition acts outside the database.
+This gives comparison error at most $e_t+e_{t+1}$ for one addition query.
+
+For an inverse query, Unruh applies $\mathsf{Flip}$ before and after
+the forward query. On the embedded injective space this agrees with
+reference inversion, including after the reference forward query. Its
+action on the forward comparison error cannot increase the error because
+$\mathsf{Flip}$ is contractive. The cancellation holds on the inverted
+input by the same completion sum with domains and images interchanged.
+This proves the same local bound in the inverse direction. The bounds
+also hold under coherent selection of the two directions by taking the
+norm over their orthogonal control branches.
+
+\paragraph{Accumulation.}
+After $t$ ideal addition queries the purified state has degree at most
+$t$. This follows from the assertion projectors in Lemma~4.5, since
+the answer-register additions leave the database untouched. Compare the
+actual state after each query with the embedded ideal state. Their distance
+increases by at most $4\sqrt{t/N}+e_t+e_{t+1}$ because the actual
+query is a contraction and the intermediate operations are identical
+on the visible registers. In particular no degree bound on the
+non-injective part of the actual state is needed. Both acceptance
+state norms are at most one. The difference of their squares is at most
+twice their distance. Summing from $t=0$ to $q-1$ and bounding the
+denominators from below gives~\eqref{eq:bound}.
+
+\paragraph{Sources and checks.}
+The conjecture and the original sanitized oracle are in
+\href{https://eprint.iacr.org/2023/770}{Unruh, ePrint 2023/770},
+equations~(3), (6), and (7), and Definition~1.
+\href{https://eprint.iacr.org/2025/1734}{Carolan, ePrint 2025/1734},
+introduces and proves soundness for the injectivity-preserving oracle.
+The comparison here uses the isometry and intertwining bound of
+\href{https://arxiv.org/abs/2609.28469}{Carolan and Majenz, arXiv:2609.28469}.
+The accompanying Lean fragment checks the scalar estimate, contraction
+comparison, and iteration. The finite verifier checks the completion
+partitions and block identities with exact arithmetic.
+\end{document}

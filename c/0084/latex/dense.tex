@@ -1,0 +1,52 @@
+\documentclass{aicr-solution}
+\runninghead{GRAPH ORBIT CHARACTER SUMS}
+\hypersetup{pdftitle={Uniform cancellation outside the two invariant masks},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} ADDENDUM 0084}
+\cjtitle{Uniform cancellation outside the two invariant masks}
+\cjresolves{For a uniform labeled graph $H$, with probability $1-o(1)$ every mask other than the empty and complete masks has normalized absolute bias $O((\log n)^{3/2}/\sqrt n)$. The bound is simultaneous over all masks.}
+
+Write $\Omega$ for the complete mask and $Q=\binom n2$. The normalized absolute sum from Abram et al.~\cite{ABI} is
+\[
+ b_H(\alpha)=\left|\mathbb E_\pi(-1)^{\langle\alpha,\pi H\rangle}\right|.
+\]
+It is unchanged by relabeling $\alpha$ or adding $\Omega$. We use the fixed-mask estimate from the main proof, for a nonempty mask with $w$ edges,
+\[
+ \Pr\{b_H(\alpha)\ge\epsilon\}\le 2e^{-Q\epsilon^2/(2w)}.
+ \tag{1}
+\]
+Set $m=\lceil4\log n\rceil$, with natural logarithm. Take $n$ sufficiently large that $6m<n$. A four-cycle is odd if its four mask entries have odd sum.
+
+\paragraph{Many disjoint odd four-cycles.}
+Suppose $\alpha$ has $m$ vertex-disjoint odd four-cycles. In each one use the two swaps of its opposite vertex pairs. All $2m$ swaps are disjoint. Average over their independent choices, as well as over $\pi$, which leaves the full permutation average unchanged. For fixed $\pi$ the exponent as a function of the $2m$ swap bits is quadratic over $\mathbb F_2$. An edge involves at most two switches. The coefficient for two switches is the product of the two rectangle parities, one in $\alpha$ and one in the image in $H$ of the four vertices concerned. Indeed, summing the four possible contributions to the exponent of that rectangle makes each mask entry pair once with each graph entry. The designated $m$ rectangles have odd parity in $\alpha$.
+
+Let $M$ be the alternating matrix of the quadratic part, with these coefficients off the diagonal. The absolute mean sign is at most $2^{-\operatorname{rank}(M)/2}$. To see this, square the mean and write the two inputs as $x$ and $x+h$. Averaging the sign over $x$ cancels unless $Mh=0$. The resulting squared mean is bounded by the fraction $2^{-\operatorname{rank}(M)}$ of those differences.
+
+For fixed images of the chosen vertices and random $H$, the $m$ designated entries above the diagonal are independent uniform bits even given all the other coefficients of $M$. Distinct pairs of swaps use disjoint sets of edge bits. Process the designated pairs in order, retaining an invertible principal submatrix and trying to add both new indices at each step. The Schur complement of the retained submatrix in the extension is alternating. Its off-diagonal entry is the new fair bit plus a known bit. With conditional probability $1/2$ it is one, in which case retain the two indices. The rank is at least twice the number of successes. It follows that the expectation of $2^{-\operatorname{rank}(M)/2}$ is at most $(3/4)^m$.
+
+For each pattern on the ordered $4m$ chosen vertices, let $F(H)$ be the mean of that rank bound over all injections of the vertices into $H$. The rest of $\alpha$ only contributes linear or constant terms to the exponent, so this bound depends only on the pattern. One edge bit of $H$ can affect at most a $\binom{4m}{2}/Q$ fraction of injections. Bounded differences~\cite{McD} therefore gives
+\[
+ \Pr\{F(H)> (3/4)^m+n^{-1/2}\}
+ \le \exp\!\left(-\frac{2Q}{n\binom{4m}{2}^{\!2}}\right).
+\]
+There are at most $2^{\binom{4m}{2}}$ patterns. A union bound gives $b_H(\alpha)\le (3/4)^m+n^{-1/2}$ simultaneously in this case with probability $1-o(1)$.
+
+\paragraph{After removing a small vertex set.}
+Otherwise remove the vertices of a maximal collection of disjoint odd four-cycles. This set $J$ has fewer than $4m$ vertices. On its complement, $\alpha$ is a cut plus a constant mask, by the four-cycle characterization in the main proof. After adding $\Omega$ if needed, write $\alpha=\operatorname{cut}(s)+r$, where $s$ gives the cut labels and the edges in $r$ touch $J$. Extend the outside cut labels to $J$ in any way. For each $i\notin J$, the type of $i$ is $a_i=(s_i,(r_{ij})_{j\in J})$.
+
+Use the permutation form of the sum in which the vertices of $\alpha$ are injected into $H$. Fix the images $J'$ of $J$. At each remaining vertex $v$ of $H$ put $z_v=(\deg_H(v)\bmod2,(H_{v,\pi(j)})_{j\in J})$. The exponent is a constant plus $\sum_{i\notin J}a_i\mathbin{\cdot} z_{\pi(i)}$. This uses the parity identity that a cut has dot product with $H$ equal to the sum of the degree parities at vertices on its chosen side. All edges with both endpoints in $J$ contribute to the constant.
+
+With probability $1-o(1)$ over $H$, for all $J'$ with $|J'|\le4m$ and every nonzero functional on these features, both values occur at least $(n-|J'|)/3$ times. For a functional ignoring degree parity, its values outside $J'$ are independent fair bits, since it reads distinct incident edges at each vertex. For a functional using degree parity, condition on all edges incident with $J'$. The remaining degree parities are uniform on the even-sum hyperplane, so the functional values are independent fair bits conditioned on a specified parity of their sum. This conditioning increases each tail probability by at most two. Hoeffding's bound gives failure $e^{-\Omega(n)}$ in either case, and there are $e^{O((\log n)^2)}$ choices of $J'$ and functional.
+
+If there are $m$ disjoint pairs of outside positions with different types, average over swaps of these pairs. For fixed images of the positions, the mean is zero if any pair with types $a_i\ne a_j$ has different feature values under the functional $a_i+a_j$. Otherwise its absolute value is at most one. Reveal their images one pair at a time. At each step only $O(m)$ vertices have been removed, so both feature classes still have size at least $(n-|J'|)/4$ for the relevant functional. Whatever the first image of the pair, the second is in the opposite class with conditional probability at least $1/4$. Thus the absolute bias is at most $(3/4)^m$ for every fixed placement of $J$, and hence after averaging as well.
+
+\paragraph{Few different outside types.}
+In the remaining case take a maximal collection of disjoint pairs with different types, and add their endpoints to $J$ to form $K$. Now $|K|\le6m$ and outside $K$ every type is the same. There are no mask edges entirely outside $K$, and for each vertex of $K$ its edges to the outside are either all present or all absent. Up to relabeling the mask is specified by the induced graph on $K$ and one bit per vertex of $K$. Its edge weight is at most $6mn$. The number of patterns is at most $\sum_{k=0}^{6m} 2^{\binom{k}{2}+k}=e^{O((\log n)^2)}$.
+
+Exclude the empty and complete masks as stated. The reduced pattern is nonempty. By (1), with $\epsilon=C(\log n)^{3/2}/\sqrt n$ for a sufficiently large absolute $C$, the union bound over these patterns tends to zero. Indeed $Q\epsilon^2/(2w)\ge\Omega(C^2(\log n)^2)$. The three cases prove the claimed uniform bound. The smaller low-weight bound from the main proof continues to hold.
+
+\begin{thebibliography}{2}\small
+\bibitem{ABI} D. Abram, A. Beimel, Y. Ishai, E. Kushilevitz and V. Narayanan. \emph{Cryptography from Planted Graphs: Security with Logarithmic-Size Messages}. \href{https://eprint.iacr.org/2023/1929}{IACR ePrint 2023/1929}, p.~28.
+\bibitem{McD} C. McDiarmid. \emph{On the method of bounded differences}. Surveys in Combinatorics, 1989.
+\end{thebibliography}
+\end{document}

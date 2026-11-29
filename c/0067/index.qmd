@@ -15,15 +15,17 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
   note: "The dual-distance argument that bounds the linear-test bias of LPN and of regular LPN handles one sparse error vector against one fixed test vector. Here c error vectors share a matrix and their supports are forced disjoint, so a test may couple coordinates across syndromes whose errors are negatively correlated -- and that coupling is exactly what the standard argument has no handle on. Either a genuinely new way to account for the conditioning, or a reduction that decouples the syndromes, looks needed; the source names the route and reports it stalls there."
-status_summary: "The source proves a non-tight reduction from standard decisional syndrome decoding and separately conjectures that the DOOM algorithm is the best attack; the linear-test bias is the one quantity it states it cannot bound."
-status_updated: 2026-08-25
+status_summary: >-
+  For $m\ge32n$, all linear tests have exponentially small bias with high
+  probability. The binary result assumes at least $w$ unused coordinates.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -33,13 +35,13 @@ sources:
   - {cite: "Sendrier, Decoding One Out of Many, PQCrypto 2011", url: "https://doi.org/10.1007/978-3-642-25405-5_4"}
   - {cite: "Hazay, Orsini, Scholl, Soria-Vazquez, TinyKeys: A New Approach to Efficient Multi-Party Computation, Journal of Cryptology 35(2):13, 2022", url: "https://doi.org/10.1007/s00145-022-09422-6"}
 statement_sha: "6232133206804adda63bbd780a7115b7d2730474bb1f321d6cfb04863dcb05f9"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -110,29 +112,22 @@ protocols are instantiated with.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proof PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) ·
+[Lean one-step estimates](lean/LinearBias.lean) · [Exact checks](verify.py)
 
-Open. The visible route and the visible obstruction are both named by the
-source.
+For $m\ge32n$, with probability at least $1-2^{-n}$ over $H$, every
+linear test with $V\ne0$ has bias at most $2^{-w/1024}$. Over
+$\mathbb F_2$ the proof requires $m-cw\ge w$. Over larger fields it
+covers all $cw\le m$ using the source's uniform nonzero coefficients.
+It applies to the original joint distribution of the disjoint supports.
 
-**The route.** For standard LPN and for regular LPN, the bias of a fixed
-linear test is bounded by the dual distance of the code generated by the
-random matrix: a test vector of low weight is unlikely to be orthogonal to a
-random sparse error, and a test vector of high weight is unlikely to survive
-the code at all. The same skeleton is what a proof here would follow.
-
-**The obstruction.** The $c$ error vectors are not independent: conditioning
-on $\mathrm{supp}(e_1)$ removes those coordinates from the supports available
-to $e_2, \dots, e_c$. A linear test may combine coordinates across different
-syndromes, and the dual-distance argument bounds the bias of one sparse vector
-against one fixed test vector — it gives nothing directly about a test that
-couples syndromes whose errors are negatively correlated in this way. A proof
-that treats the $c$ columns as independent is almost certainly wrong, and that
-is the first thing to check in any attempt.
-
-**Checked against the literature, 2026-08-25.** No proof, refutation or
-improvement found. This is a targeted check on the source and on the regular-LPN
-line it appeals to, not an exhaustive sweep.
+For binary fields, pair slots from one test column with unused slots in
+the random permutation that generates the supports. If one pair gives
+different values under that column's linear form, flipping its two
+positions cancels the conditional sign. For larger fields, averaging the
+independent nonzero coefficients bounds every nontrivial additive
+Fourier coefficient. A single weight estimate on the rows of $H$ holds
+uniformly over all choices of the test.
 
 ## Discussion
 
@@ -154,16 +149,10 @@ coincides with MDSD over $\mathbb{F}_2$ — behaves the same way; restricting th
 error alphabet changes which linear combinations can cancel, so it is a
 separate statement.
 
-**Open obligations** below are stated so that a partial result is reportable:
-the source gives no target rate, so any bound at all is progress, and it should
-be recorded with the exponent it achieves.
-
 ## Open obligations
 
-- [ ] Prove a bound of the form $\max_{V \ne 0} \mathrm{bias}_V(H) \le 2^{-\beta w}$ for almost every $H$, in the source's parameter regime.
-- [ ] Or prove any weaker quantitative bound (for instance $2^{-\beta w/\log m}$), reported with its own exponent.
-- [ ] Or exhibit a fixed nonzero $V$ whose bias is noticeable for most $H$ at the source's suggested parameters, which would be a distinguishing attack.
+- [ ] Determine the achievable bias bound in the remaining parameter ranges.
 - [ ] Settle the corresponding question for the binary-error variant over a large field, separately.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Formalize the full distributional argument in Lean.
 
 :::

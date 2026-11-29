@@ -1,3 +1,32 @@
+# Formal proof of c/0004
+
+The published declaration `AICR0004.lhl_public_seed` proves the conjectured
+existential-constant public-seed bound for arbitrary auxiliary information.
+The public-seed proof in [draft PR #111](https://github.com/crypto-conjura/crypto-conjura.github.io/pull/111)
+was preserved by Pooya Farshim. The original informal proof was written by
+Claude Opus 5 under Farshim’s direction. This completion generalizes the
+draft’s auxiliary type, proves both analytic axioms, and applies the completed
+argument to the published declaration.
+
+The finite bounded-differences lemma is in `PublicSeedMcDiarmid.lean`.
+It iterates a scalar Hoeffding bound on a finite product and applies
+exponential Markov. `PublicSeedTail.lean` proves the tail-to-expectation
+estimate by dividing by the deviation scale and summing a geometric bound
+on the tail at thresholds spaced by \(1/8\).
+
+Replay with the pinned Lean 4.33.1 and Mathlib versions.
+
+~~~sh
+lake build
+lake env leanchecker -v Statement
+lake env lean Audit.lean
+~~~
+
+## Historical partial formalization
+
+The following ledger describes the August 16 partial proof and its dependency
+analysis. Its open items refer to that version.
+
 # Proof ledger for c/0004
 
 What is proved in Lean, and what is not. The page's `proof_formal` stays

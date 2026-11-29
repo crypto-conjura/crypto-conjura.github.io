@@ -1,0 +1,58 @@
+\documentclass{aicr-solution}
+\runninghead{EXPLICIT PROJECTION HINTS}
+\hypersetup{pdftitle={A storage bound for explicit projection hints},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0069}
+\cjtitle{A storage bound for explicit projection hints}
+\cjresolves{With explicit singleton lists in fixed dimension $d$ and
+refresh scans of at most $\widetilde O(\sqrt n)$ raw positions per hint,
+the client needs $\widetilde\Omega(n^{1/2+1/(2d)})$ list entries.}
+
+We isolate a storage property of the set-based hints in
+\href{https://eprint.iacr.org/2024/976}{Ishai, Shi and Wichs}.
+Let the database be indexed by a $d$-dimensional grid of $n$ points.
+A state contains a family of nonempty hint supports $H_i$, each of
+size at most $R$. The client explicitly stores a list for each
+projection $\pi_P(H_i)$ for $P$ in a fixed family $\mathcal P$ of $b$
+coordinate sets. Every coordinate belongs to at least $k\ge1$ of
+these sets. Lists for different hints are counted separately.
+
+\paragraph{The bound.}
+For a uniform point $Y$ in one support $H$, the chain rule gives
+\[
+ \sum_{P\in\mathcal P}\log|\pi_P(H)|
+ \ \ge\ \sum_{P\in\mathcal P} H(Y_P)
+ \ \ge\ k H(Y)= k\log|H|.
+\]
+Indeed the chain-rule term for coordinate $j$ in a projection
+conditions only on earlier coordinates in that projection. It is
+at least the corresponding term conditioning on all earlier
+coordinates. The sum counts each full term at least $k$ times.
+Using AM--GM and $|H|\le R$, the number $M$ of stored entries
+satisfies
+\[
+ M\ge b\sum_i |H_i|^{k/b}
+  \ge \frac{b}{R^{1-k/b}}\sum_i |H_i|
+  \ge \frac{b}{R^{1-k/b}}\,\left|\bigcup_i H_i\right|.
+\]
+If every point is covered with probability at least $1-\delta$, this
+also gives $\mathbb E M\ge b(1-\delta)n/R^{1-k/b}$.
+
+\paragraph{Sharpness of the count.}
+For all $a$-coordinate projections, $k/b=a/d$. If the grid has side
+$B$ divisible by $s$, partition it into boxes of side $s$. There are
+$n/s^d$ boxes, each of size $R=s^d$ and with $s^a$ entries per
+projection. This attains the bound at full coverage.
+
+\paragraph{Consequences for refresh by scanning a hint.}
+With all singleton projections, $b=d$ and $k=1$. For fixed $d$,
+coverage $1-\delta=\Omega(1)$ and scan size
+$R=\sqrt n\,\mathrm{polylog}(n)$ force
+$\widetilde\Omega(n^{1/2+1/(2d)})$ entries. If both $R$ and $M$
+are $\sqrt n$ times fixed powers of $\log n$, rearranging the
+inequality gives $d=\Omega(\log n/\log\log n)$.
+The box example attains the list count, while privacy of a dynamic
+PIR protocol depends on further constraints. The bound applies to
+the stated storage model. Shared or compressed descriptions and
+refresh from an encoded database leave the general question open.
+\end{document}

@@ -15,7 +15,7 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
@@ -23,11 +23,10 @@ difficulty:
   by: ai
   note: "The source's own scheme is at (client space, bandwidth, server computation) = (n^{2/3}, n^{1/3}, n^{2/3}) and its lower bound only constrains the product of the first two. Moving to (n^{1/2}, n^{1/2}, n^{1/2}) is not a matter of retuning: the n^{2/3} client space is what pays for the sublinear server computation in its set-based construction, so the third measure and the first are coupled in a way the current technique does not decouple. The negative direction is harder still -- by the source's own Theorem 1.1 it would have to be unconditional, since a computational separation only yields one-way functions."
 status_summary: >-
-  The client-space-times-bandwidth product is settled up to $n^{o(1)}$ by the source's own
-  matching bounds. What is open is whether client space, bandwidth and per-query server
-  computation can all sit at $\tilde{O}(n^{1/2})$ simultaneously; the best known point has
-  client space and server computation $\tilde{O}(n^{2/3})$.
-status_updated: 2026-08-25
+  Shifted transversal hints attain square-root space, bandwidth and work for a
+  prescribed polylogarithmic distinct-target budget, with perfect correctness and privacy.
+  The polynomial-query conjecture remains open.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -37,13 +36,13 @@ sources:
   - {cite: "Di Crescenzo, Malkin, Ostrovsky, Single Database Private Information Retrieval Implies Oblivious Transfer, EUROCRYPT 2000", url: "https://doi.org/10.1007/3-540-45539-6_10"}
   - {cite: "Beimel, Ishai, Malkin, Reducing the Servers Computation in Private Information Retrieval: PIR with Preprocessing, CRYPTO 2000", url: "https://doi.org/10.1007/3-540-44598-6_4"}
 statement_sha: "baf613bdaaa063b75595b7f6fd2a36c53afc786ae1e46d6d27269719fe6f06fd"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -121,9 +120,33 @@ correctness.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proof note](pdf/transversals.pdf) · [LaTeX source](latex/transversals.tex) · [Lean algebra](lean/ShiftedTransversal.lean) · [Exact finite replay](verify_transversals.py)
 
-Open in both directions.
+**Prescribed query budget.** Arrange the database in $R$ rows and $C$
+columns. A single vector of uniform offsets specifies $R$ shifted
+transversals that partition the database. Store their parities and one
+reference bit per column in a streaming pass. To retrieve a bit, take its
+transversal and replace its entry in the target column by the reference.
+For each target the transmitted row vector is a bijective image of the
+uniform offset vector. The returned parity and the retained information
+recover the requested bit exactly. The server reads $C$ bits and returns
+one bit. The upload is $C\lceil\log_2 R\rceil$ bits.
+
+Independent hints prepared in the same pass support $T$ adaptive queries
+with client space $T(R+C+C\lceil\log_2R\rceil)$ bits. On a balanced grid
+this attains the three square-root costs for prescribed polylogarithmic
+$T$. Caching recovered bits and sending fresh uniform dummy queries on
+cache hits extends the scheme to any sequence length with at most $T$
+distinct targets. For the same static query maps, correlating the offset vectors still
+requires joint seed entropy at least
+$T(C\log_2R-\log_2\gcd(R,C-1))$. The proof gives equality for this seed
+bound. The polynomial-query conjecture remains open.
+
+[Piano, Section 2](https://eprint.iacr.org/2023/452.pdf) gives the parity
+replacement rule. The construction here uses a partition with one shared
+offset vector to give guaranteed coverage and perfect privacy without a
+pseudorandom function. [Corrigan-Gibbs and Kogan, Construction 16](https://iacr.org/archive/eurocrypt2020/12105113/12105113.pdf)
+use shifted sets in a two-server protocol.
 
 **Toward the construction.** The source's Theorem 1.4 gets sublinear server
 computation from a set-based structure whose hint size is what buys the
@@ -139,9 +162,6 @@ bandwidth plane. Ruling the balanced point out therefore means proving something
 about server computation that neither Theorem 1.1 nor Corrigan-Gibbs–Kogan's
 bound gives — and, by the second half of Theorem 1.1, it would have to be
 unconditional rather than by exhibiting a one-way function.
-
-**Checked against the literature, 2026-08-25.** No proof, refutation or
-improvement found. Targeted check on a recent ePrint, not an exhaustive sweep.
 
 ## Discussion
 

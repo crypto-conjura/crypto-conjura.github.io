@@ -1,0 +1,113 @@
+\documentclass{aicr-solution}
+\runninghead{ROUND-BY-ROUND SOUNDNESS}
+\hypersetup{pdftitle={An exact two-round repetition bound},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} REFUTATION 0077}
+\cjtitle{An exact two-round repetition bound}
+\cjresolves{Six independent repetitions of a two-round experiment
+with round-by-round error \(1/8\) have error \(778/262144\), above
+the conjectured \(1/512\). The separation also holds for negligible
+base error.}
+
+\paragraph{Two independent draws.}
+Fix \(0<p<1\). For a false input, make two independent Bernoulli
+draws of parameter \(p\) and accept if either succeeds. A true input
+always accepts. One can use the language consisting of the string
+\texttt{1}, with a single possible prover message in each round.
+For dyadic \(p\), a uniform public bit string implements each draw.
+The ordinary soundness error is \(1-(1-p)^2\).
+
+Use Definition~3 of \href{https://eprint.iacr.org/2025/2152}{Bitan,
+DeStefano, Goldwasser, Ishai, Kalai and Thaler}. Taking prefixes
+with no success as doomed gives round-by-round error \(p\). Every
+first-round prefix with a success has only accepting leaves, so it
+must be outside any doomed set with error less than one. The first
+draw therefore forces error at least \(p\).
+
+\paragraph{The optimal threshold for \(m\) copies.}
+Repeat in parallel with independent draws and require every copy
+to accept. A first-round prefix with \(d\) copies still needing a
+success has conditional acceptance probability \(p^d\). A prefix
+with \(p^d>\delta\) must lie outside every doomed set of error
+\(\delta\), since accepting leaves cannot be doomed.
+
+For \(0\le j\le m\), declare the first prefix doomed when \(d\ge j\)
+and declare every rejecting leaf doomed. The maximal escape
+probabilities are \(\Pr[\operatorname{Bin}(m,p)\ge m-j+1]\) at the
+root and \(p^j\) in the last round. Conversely, take the smallest
+\(j\) with \(p^j\le\delta\). Every prefix with \(d<j\) must be outside,
+so the root also needs that binomial tail to be at most \(\delta\).
+If no such \(j\) exists, all first prefixes must be outside.
+Thus the exact error is
+\[
+\min_{0\le j\le m}\ \max\left\{p^j,\,
+\Pr[\operatorname{Bin}(m,p)\ge m-j+1]\right\}. \tag{1}
+\]
+
+The same expression is a universal upper bound for two-round
+proofs with base round-by-round error at most \(p\). Count copies
+still in the base doomed set. At the first round, conditional on
+the joint prover message, the independent replies give escape
+indicators with probabilities at most \(p\). Their sum is
+stochastically dominated by \(\operatorname{Bin}(m,p)\).
+At a doomed first prefix, at least \(j\) copies can accept only by
+escaping their base doomed sets. Conditional on the joint last
+prover message, their independent replies give probability at
+most \(p^j\). This proves the upper bound for each \(j\), and the
+coin experiment attains it.
+
+\paragraph{An exact counterexample and a family.}
+Take \(p=1/8\), \(r=2\), \(k=3\) and \(m=6\). The original proof
+has standard error \(15/64<1/3\). At \(\delta=p^3\), every prefix
+with at least four first-round successes is forced outside.
+Its probability is
+\[
+\Pr[\operatorname{Bin}(6,1/8)\ge4]
+ = \frac{15\cdot 7^2+6\cdot7+1}{8^6}
+ = \frac{778}{262144} > \frac1{512}.
+\]
+The threshold with \(j=3\) attains \(778/262144\). For any smaller
+error, \(p^2\) exceeds that error, so the same first prefixes
+must lie outside. This refutes Remark~3.
+
+For arbitrarily small error, set \(p=2^{-n}\), \(k=n\) and \(m=2n\),
+with \(n\ge6\). At error \(p^n\), the first escape probability
+is at least the mass of exactly \(n+1\) successes. Dividing that
+mass by \(p^n\) gives
+\[
+\binom{2n}{n+1}p(1-p)^{n-1}
+\ \ge\ \frac{2^{n-2}}{2n+1} > 1 .
+\]
+Indeed the largest binomial coefficient is at least
+\(4^n/(2n+1)\), its next neighbor is at least half as large, and
+\((1-p)^{n-1}\ge1-(n-1)p\ge1/2\).
+The base soundness errors are negligible and the repetition count
+is linear in \(n\). Lean checks the exact six-copy obstruction.
+
+\paragraph{A backward threshold for any number of rounds.}
+The same argument gives an exact worst-case test for the target
+\(\delta<1\). Set \(t_r=1\). For \(i=r-1,\ldots,0\), set
+\[
+t_i=\min\{d\in\{0,\ldots,m\}:
+             \Pr[\operatorname{Bin}(d,1-p)<t_{i+1}]\le\delta\},
+\]
+with \(t_i=m+1\) for an empty set. The test is \(t_0\le m\).
+In a general proof with base round-by-round error at most \(p\),
+mark the prefixes at round \(i\) that have at least \(t_i\) doomed
+copies. The number that stay doomed in the next round dominates
+\(\operatorname{Bin}(d,1-p)\), conditional on the joint prover
+message, when there are \(d\) such copies. Counting any other copies
+that enter the doomed set can only help the threshold. This proves
+sufficiency.
+
+For necessity in the repeated experiment, accept precisely when
+each copy succeeds at least once during its \(r\) independent draws.
+At the leaves a doomed prefix must still have at least one unmet
+success. Working backward, if it has \(d<t_i\) at stage \(i\), its
+probability of entering prefixes with fewer than \(t_{i+1}\) unmet
+successes exceeds \(\delta\). Those prefixes are already forced
+outside every admissible doomed set. The root has \(m\) unmet
+successes, so the test is exact. This experiment is an ordinary
+bounded-error proof whenever \(1-(1-p)^r\le1/3\).
+\end{document}

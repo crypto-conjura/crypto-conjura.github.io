@@ -9,25 +9,25 @@ topics: [fiat-shamir, parallel-repetition]
 model: standard
 form: lower-bound
 assumption_class: unconditional
-category: research-open
+category: research-solved
 revision: 1
 status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
+  proof_direction: refutes
 difficulty:
-  reach: new-idea
+  reach: adaptation
   by: ai
-  note: "Ordinary soundness amplifies under parallel repetition for public-coin proofs, but round-by-round soundness is a statement about the existence of a doomed set, and the natural candidate for the repeated protocol (doomed if enough copies are doomed) does not obviously satisfy the per-round clause with the claimed error. The one known case is the maximally-separated regime, which is where the claim has the most slack. Either a doomed-set construction that survives correlated escapes across rounds, or a counterexample exploiting exactly that correlation, looks like a new idea."
+  note: "A two-round coin experiment makes the doomed-set condition sharp. The optimal threshold balances a first-round binomial tail against the last-round conditional acceptance probability."
 status_summary: >-
-  Known in the special case of $r$-round protocols whose standard and round-by-round
-  soundness errors are maximally separated, $\varepsilon_{\mathrm{RBR}}$ about
-  $\varepsilon^{1/r}$; open in general, including the $\varepsilon^{2/r}$ regime the
-  source's own protocol occupies.
-status_updated: 2026-08-25
+  Refuted for two rounds and six independent repetitions. A base error of
+  $1/8$ gives repeated round-by-round error $778/262144>1/512$.
+  The same construction gives a family with negligible base error.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -36,14 +36,15 @@ sources:
   - {cite: "Canetti, Chen, Holmgren, Lombardi, Rothblum, Rothblum, Wichs, Fiat-Shamir: From Practice to Theory, STOC 2019", url: "https://doi.org/10.1145/3313276.3316380"}
   - {cite: "Holmgren, On Round-by-Round Soundness and State Restoration Attacks, IACR ePrint 2019/1261", url: "https://eprint.iacr.org/2019/1261"}
   - {cite: "Block, Garreta, Tiwari, Zajac, On Soundness Notions for Interactive Oracle Proofs, Journal of Cryptology 38(1):4, 2025", url: "https://doi.org/10.1007/s00145-024-09525-2"}
+  - {cite: "Athamnah, Ron-Zewi and Rothblum, Linear Prover IOPs in Log Star Rounds, ECCC TR25-090 revision 2, Appendix B", url: "https://eccc.weizmann.ac.il/report/2025/090/revision/2/"}
 statement_sha: "1705c99b23a978aad49729f26fe31e9101c10216041fab70d873960cbc21c03b"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Refutation: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge cj-refuted' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Refutation: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge cj-refuted' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Refutation: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -113,63 +114,50 @@ maximally-separated case.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+Use a two-round experiment that takes two independent Bernoulli draws of
+parameter $p$ and accepts if either succeeds. On true inputs it always accepts.
+The prover message in each round has one possible value. The exact base
+round-by-round error is $p$, using the prefixes that have seen no success.
 
-Open, and the difficulty is in the definition rather than in the probability.
+In $m$ independent repetitions, require every copy to accept. If $d$ copies
+still need a success after round one, the conditional acceptance probability
+is $p^d$. Any prefix with $p^d>\delta$ has to lie outside a doomed set of error
+$\delta$. Keeping the first prefixes with $d\ge j$ and all rejecting terminal
+transcripts gives the exact optimum
 
-**Where the difficulty is not.** For public-coin proofs, ordinary soundness does
-amplify under parallel repetition. So the conjecture is not asking for a
-soundness amplification theorem.
+$$
+\min_{0\le j\le m}\max\bigl\{p^j,\Pr[\operatorname{Bin}(m,p)\ge m-j+1]\bigr\}.
+$$
 
-**Where it is.** Round-by-round soundness requires *exhibiting a doomed set* for
-the repeated protocol, satisfying clause (2) with error $\varepsilon^k$. The
-natural candidate — a transcript of the repeated protocol is doomed if enough
-copies are doomed — does not obviously satisfy that clause, because the copies
-share verifier randomness structure across rounds and a prover may escape doom in
-several copies in a correlated way. A counterexample would most plausibly exploit
-exactly that correlation.
+This is also a universal upper bound for two-round public-coin proofs with
+base round-by-round error at most $p$, using the same threshold on the number
+of copies still in their base doomed sets.
 
-**Which regimes are untouched.** The known case is maximal separation. What is
-open includes the regime where the two errors essentially coincide — the
-classical sum-check protocol, at $\varepsilon_{\mathrm{RBR}} = d/q$ against
-standard soundness $vd/q$ — and the intermediate $\varepsilon^{2/r}$ regime the
-source's own approximate sum-check protocol lands in.
+Take $p=1/8$, $r=2$ and $k=3$, so $m=6$. At the proposed error $1/512$,
+every first prefix with at least four successes must lie outside. Their mass
+is $778/262144$. The threshold $j=3$ attains this value. The proof also takes
+$p=2^{-n}$ and $k=n$ to obtain counterexamples with negligible base error.
 
-**Checked against the literature, 2026-08-25.** No proof, refutation or
-improvement found. Targeted check on a recent ePrint, not an exhaustive sweep.
+The backward threshold also extends to any number of rounds. Starting
+with $t_r=1$, choose the least $d\in\{0,\dots,m\}$ at each step with
+$\Pr[\operatorname{Bin}(d,1-p)<t_{i+1}]\le\delta$ and set $t_i=d$.
+An empty set gives $t_i=m+1$. If $t_0\le m$, the thresholds prove the
+target error $\delta$ for every such protocol. The independent-draw
+experiment is sharp whenever its ordinary soundness meets the
+bounded-error requirement.
+
+[Refutation PDF](pdf/coins.pdf) · [LaTeX source](latex/coins.tex) · [Lean finite obstruction](lean/CoinRepetition.lean) · [Exact checks](verify.py)
 
 ## Discussion
 
-**Why round-by-round soundness is the relevant notion.** By the standard
-transfer, an $r$-round public-coin proof with round-by-round error
-$\varepsilon_{\mathrm{RBR}}$ Fiat–Shamirs to soundness error
-$O(Q\varepsilon_{\mathrm{RBR}} + Q^2 2^{-\kappa})$ against a prover making $Q$
-random-oracle queries. So the bits of security a non-interactive argument gets
-are governed by $\log(1/\varepsilon_{\mathrm{RBR}})$, not by ordinary soundness —
-which is why amplifying the round-by-round notion, rather than the ordinary one,
-is what would buy security.
-
-**Why the source cares in its own setting.** Its approximate sum-check protocol
-achieves round-by-round soundness roughly $\varepsilon^{2/r}$, an intermediate
-regime it argues is inherent to approximate computation: a cheating prover can
-make an inaccurate answer look slightly less erroneous each round. The
-alternative currency for reaching a target security level there is numerical
-precision, and the conjecture would let repetition be spent instead.
-
-**What a reviewer should be suspicious of, in order.** First, the repetition
-count: $k\cdot r$ copies for $\varepsilon^k$, not $k$ copies. Second, whether a
-claimed proof's doomed set really satisfies clause (2) for *every* partial
-transcript, prover message and subsequent verifier message, including transcripts
-in which the copies are at different stages of doom. Third, whether the claim is
-about round-by-round soundness rather than the state-restoration soundness it is
-equivalent to in some formulations — the source cites Holmgren for exactly that
-correspondence, and a proof in one formulation should say which.
+The coin experiment addresses the universal statement in Bitan et al.,
+Definition 3 and Remark 3. Their approximate sum-check instance is a separate
+case. Athamnah, Ron-Zewi and Rothblum prove exponential amplification in
+the number of repetitions under additional hypotheses on the per-round
+errors. [Bitan et al.](https://cs.nyu.edu/~zd2131/papers/25-sumcheck-eurocrypt.pdf) · [Athamnah et al., Lemma B.2](https://eccc.weizmann.ac.il/report/2025/090/revision/2/download/)
 
 ## Open obligations
 
-- [ ] Prove that the $(k\cdot r)$-fold parallel repetition of an $r$-round public-coin proof with round-by-round error $\varepsilon$ has round-by-round error at most $\varepsilon^k$.
-- [ ] Or exhibit a counterexample, i.e. an $r$-round protocol and a $k$ for which the repeated protocol's round-by-round error exceeds $\varepsilon^k$.
-- [ ] Or settle the intermediate $\varepsilon^{2/r}$ regime the source's own protocol occupies, as a partial result beyond the known maximally-separated case.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Obtain independent review of the exact two-round formula and the negligible-error family.
 
 :::

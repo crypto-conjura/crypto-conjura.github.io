@@ -19,10 +19,10 @@ status:
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The two ingredients are classical on their own: Impagliazzo–Rudich for inverting a random permutation, and Simon for that bound surviving a collision finder. What is missing is the product statement against an arbitrary one-way function, and the intuition offered — that the permutation is independent of the function, so an adversary can only invert the two separately — is exactly the step nobody has formalized. Even the weak version, without the collision finder, is known only when the one-way function is itself a random oracle; the paper suggests a warm-up (one-way permutation plus random oracle) precisely because the general case resisted."
+  note: "The forward-only product bound follows by conditioning on the output list of a lazy permutation. The strong version must also account for a collision finder that can use unexposed entries."
   by: ai
-status_summary: "Open. The version without the collision finder is known only when the one-way function is itself a random oracle; with an arbitrary one-way function, with or without the collision finder, nothing is established."
-status_updated: 2026-08-19
+status_summary: "The product bound holds for an arbitrary one-way function with forward permutation queries. The conjecture with a collision finder remains open."
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -73,17 +73,15 @@ This is the paper's Conjecture 6.7, the *strong* version. Its Conjecture 6.6 is 
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proof PDF](pdf/weak-proof.pdf) · [Proof source](latex/weak-proof.tex) · [Lean lemmas](lean/ConditionedPermutation.lean) · [Finite replay](verify_weak_product.py)
 
-Open, and open in the generality that matters here.
+**Forward permutation queries.** Conjecture 6.6 of Couteau, Farshim and Mahmoody holds for any fixed $\varepsilon$-secure $F$. If the algorithm makes at most $q(\lambda)$ forward queries, set $m=\min(q(\lambda)+1,2^\lambda)$. Averaged over the random permutation, the joint success probability is at most $2m\varepsilon(\lambda)/2^\lambda$ for all sufficiently large $\lambda$. For a measure-one set of infinite permutation oracles, the success probability is eventually at most $2m(\lambda+1)^2\varepsilon(\lambda)/2^\lambda$.
 
-**What is known.** Impagliazzo and Rudich give the single-oracle bound: for any attacker, with measure one over the choice of $\mathsf{RP}$, the permutation cannot be inverted with probability better than $\mathrm{poly}(\lambda)/2^{\lambda}$. Simon extends this to the presence of the collision finder — which is exactly what separates collision-resistant hashing from one-way permutations, since $\mathsf{Coll}$ trivially breaks collision resistance. Both extend to a setting with an auxiliary oracle independent of $(\mathsf{RP}, \mathsf{Coll})$.
+Draw the second challenge's image $Y$ uniformly and independently of the permutation. Lazy sampling exposes fresh forward answers using a uniform list of $m$ distinct output values. The extra slot accounts for checking the algorithm's final guess. Joint success requires $Y$ to occur in the list, an event of probability $m/2^\lambda$.
 
-**What is missing is the product.** Of the weak version — no collision finder — the paper records only that it "is known in the case where $F$ is itself a random oracle, but not when it is an arbitrary one-way function". The strong version, with the collision finder, is not claimed to be known in any case. This distinction is easy to lose: a "known" attached to Conjecture 6.6 does not transfer to Conjecture 6.7.
+Condition on that event by inserting $Y$ at a uniform list position and sampling the other values without replacement outside $Y$. This sampling and the forward answers need only polynomial time and access to $F$. Bounded rejection can complete with probability at least $1/2$ and leave the exact conditional law on completion. The $F$-only simulator returns the first preimage guess, so hardness of $F$ bounds first-component success in the conditional experiment by $2\varepsilon(\lambda)$. Markov's inequality and the first Borel–Cantelli lemma give the measure-one claim. The proof PDF treats independent permutation tables at other input lengths and the worst-case runtime bound.
 
-**A warm-up the paper suggests.** Replace the arbitrary one-way function by an $\varepsilon$-secure one-way *permutation* and the pair $(\mathsf{RP}, \mathsf{Coll})$ by a random oracle, and ask whether an attacker can invert both simultaneously with probability better than $\mathrm{negl}(n)/2^{n}$.
-
-**What it buys.** Theorem 6.8 shows this conjecture implies that one-way functions are *distributionally* fully black-box helpful for collision-resistant hashing; Theorem 6.12 shows it implies the class-reduction relaxation. Both are relaxations of [c/0019](/c/0019/) rather than that statement itself — the distributional route cannot produce a universal auxiliary primitive, because the measure-one set of implementations depends on the one-way function.
+Lean checks the unique target slot and its deletion and insertion identities, along with the finite count inequality. The finite replay compares lazy answers with explicit permutations in small adaptive tests. The collision-finder case remains open.
 
 ## Discussion
 
@@ -93,12 +91,12 @@ Via Holmgren and Lombardi, exponentially secure one-way product functions black-
 
 **This page is the merge of two harvested drafts.** `simon-oracle-amplification` and `simon-oracle-simultaneous-inversion` were both written from the same page of the same paper and state the same conjecture, differing only in framing and in the surrounding exposition. Publishing them as two statements would have spent two identifiers on one object. The LaTeX here is the first; the second stays in `latex/conjectures/` and is not separately promoted.
 
-**Checked against the literature, 2026-08-19.** Same citation-graph check as [c/0019](/c/0019/) (only two papers cite the source, neither relevant), plus direct searches for "product one-way function random permutation collision finder" and "simultaneous hardness Simon oracle"; nothing extends the single-oracle bound to the product/simultaneous setting for an arbitrary one-way function. Still open.
+**Source and priority.** The forward-query result addresses Conjecture 6.6 in Section 6.2 of ePrint 2021/016. The targeted November 29 search of follow-up work and existing AICR PRs found no proof with this arbitrary fixed $F$ and measure-one conclusion. The related constructions of one-way product functions from a random oracle concern a different hypothesis.
 
 ## Open obligations
 
 - [ ] Prove or refute the conjecture as stated, with the collision finder present and an arbitrary $\varepsilon$-secure one-way function.
-- [ ] Settle the weak version (Conjecture 6.6, no collision finder) for an arbitrary one-way function, which is open too and is the natural first target.
+- [x] Prove Conjecture 6.6 for an arbitrary one-way function and an independent forward permutation oracle.
 - [ ] Settle the paper's warm-up: one-way permutation plus random oracle, simultaneous inversion.
 - [ ] Fix the quantifier order against the authors' intent — whether the polynomial precedes or follows the measure-one quantifier.
 - [ ] Formalize the statement in Lean. The collision-finder oracle and measure-one-over-oracles quantification both need writing first.

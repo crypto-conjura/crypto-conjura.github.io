@@ -1,0 +1,97 @@
+\documentclass{aicr-solution}
+\runninghead{MINIMAL SOURCES AND RANDOMNESS}
+\hypersetup{pdftitle={Constant overhead with t random sources},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} REFUTATION 0102}
+\cjtitle{Constant overhead with $t$ random sources}
+\cjresolves{For every $t\ge1$ there is a deterministic functionality
+requiring an honest majority for which the ratio of $t$-source to
+unrestricted $t$-private randomness complexity is at most two.}
+
+Use the perfect, passive private-channel model of
+\href{https://eprint.iacr.org/2023/074}{Couteau and Ros\'en}.
+Take $n=2t+1$. Three parties $A,B,C$ hold $m$-bit vectors
+$x,y,z$. Parties $A,B$ also hold bits $a,b$, respectively.
+Every party receives the pair $(x+y+z,ab)$, where vector addition
+is over $\mathbb F_2$. The other $n-3$ parties have no relevant
+inputs.
+
+\paragraph{A protocol with $t$ sources.}
+By Theorem 8 of Couteau and Ros\'en, there is a fixed set of
+$t$ sources that suffices for every deterministic functionality
+at these parameters. Choose $A$ in that set. For the AND component,
+write $C_t$ for the worst-case number of bits in such a protocol
+on the two input bits. This is independent of $m$.
+
+The XOR component needs only $m$ bits, all from $A$. Party $A$
+chooses a uniform vector $r$ and sends $x+r$ to $B$. Party $B$
+adds $y$ and sends the result to $C$, who adds $z$ and returns
+the result to $A$. Party $A$ removes $r$ and distributes the sum.
+For one corrupted active party, the masked message is uniform,
+or, for $A$, is determined by its own coins and the public sum.
+A coalition with at least two active parties can infer every
+active input from the sum and its own inputs. The inactive
+parties receive only the sum. Thus the XOR component is perfectly
+private. Use independent coins for the two components. Their
+joint view is simulatable from the coalition's inputs and the
+two outputs, giving at most $m+C_t$ random bits from the same
+set of $t$ sources.
+
+\paragraph{An honest majority is required.}
+Fix the vector inputs and suppose a $(t+1)$-private protocol
+exists. Partition the participants into two groups of sizes
+$t$ and $t+1$, with $A,B$ in different groups. Simulating each
+group locally gives a perfectly private two-party protocol for
+public AND. A transcript possible at $(0,0)$ must also be
+possible at $(0,1)$ and $(1,0)$ by privacy of the zero-input
+party in each comparison. Combine the left party's tape from
+$(1,0)$ with the right party's tape from $(0,1)$. Each sees the
+same transcript and reports zero at $(1,1)$, contradicting
+correctness.
+
+\newpage
+\cjtitle{An unrestricted lower bound}
+
+Fix the two AND bits to zero. Partition the $2t+1$ parties into
+three groups of sizes $t,t,1$, with $A,B,C$ in different groups.
+A $t$-private protocol induces a perfectly one-private three-party
+protocol for vector XOR with no additional random bits. Group
+members are simulated locally. Let $U,V,W$ be its transcripts
+on links $AB,AC,BC$, including the messages in both directions.
+
+\paragraph{The full transcript separates inputs.}
+If two executions have identical $(U,V,W)$ but different
+$x$, splice the input and random tape of $A$ from the second
+execution into the first. The common transcript is still
+consistent, and the other two parties' views are unchanged.
+Their required sum changes when only $x$ changes. This
+contradicts perfect correctness.
+
+\paragraph{There are at least $2^m$ transcripts on one input.}
+Use the inputs $(x,-x,0)$, all with sum zero. Privacy of $C$
+makes the support of $(V,W)$ identical on all these inputs.
+Fix a pair in that common support. For each $x$ there is some
+$U_x$ completing this pair to a possible transcript. The
+separation argument gives distinct $U_x$ for all $2^m$ choices.
+
+For any fixed sum $s$, the support of $U$ depends only on $x$
+and $s$ by privacy of $A$, and only on $y$ and $s$ by privacy
+of $B$. Any $x,y$ can occur with sum $s$ by choosing $z$
+appropriately. Consequently the support of $U$ is the same on
+all inputs with sum $s$. In particular all $U_x$ occur at the
+all-zero input. A protocol using at most $R$ bits has at most
+$2^R$ transcripts on a fixed input, by padding its online
+sequence of random bits to length $R$. Thus $R\ge m$.
+
+\paragraph{The ratio is bounded.}
+Let $R_t$ denote unrestricted randomness complexity and
+$R_t^{\rm src}$ the complexity with at most $t$ sources.
+We have proved $R_t\ge m$ and $R_t^{\rm src}\le m+C_t$.
+For each $t$ choose $m\ge\max\{1,C_t\}$. Then
+\[
+  1\le\frac{R_t^{\rm src}}{R_t}\le 2.
+\]
+As $t$ grows, the lower half of Conjecture 13 fails even for one
+nonlinear output bit. The proposed generic upper bound is a
+separate question.
+\end{document}

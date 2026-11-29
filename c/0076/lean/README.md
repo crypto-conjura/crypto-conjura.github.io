@@ -1,5 +1,9 @@
 # Replay the 3-out-of-5 construction
 
+Roni Con, Ray Li and Noam Mazor proved existence with six-bit shares for
+five parties. This package checks a construction with 24-bit shares and
+48 fair dealer bits. [Prior resolution](https://eprint.iacr.org/2026/2145)
+
 Use the pinned Lean and Mathlib versions in this directory.
 
 ~~~sh

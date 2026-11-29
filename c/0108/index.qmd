@@ -23,12 +23,11 @@ difficulty:
   by: ai
   note: "A proof would establish a computational hardness assumption unconditionally, which is not available; the realistic targets are a reduction from a standard assumption in one direction, or a distinguisher in the other. The refutation direction is genuinely attackable and is what the source asks for: the analogous statements with any one of the three randomizations removed are all false, two of them by known attacks on Reed-Solomon codes, so the space of near-misses is well mapped."
 status_summary: >-
-  A new hardness assumption, printed as Conjecture 3.1 of the source and stated in its most
-  general form deliberately, as a target for cryptanalysis rather than as the minimum its
-  applications need. Implied by the older permuted puzzles conjecture; statistically true
-  for $O(\log n)$ samples over constant-size alphabets; false if any one of its three
-  randomizations is dropped.
-status_updated: 2026-08-28
+  For $n\le q\le\operatorname{poly}(n)$, polynomial dual distance $d$,
+  and constant substitution noise, up to $d^{1/2-\varepsilon}$ samples
+  are statistically uniform up to $\exp(-\Omega(d))$. The unrestricted
+  conjecture remains open.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -102,10 +101,45 @@ it is a different statement.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial proof PDF](pdf/many-samples.pdf) · [LaTeX source](latex/many-samples.tex) · [Lean equality count](lean/EqualityFibres.lean) · [Exact checks](verify.py)
 
-Open. A hardness assumption of this kind cannot be proved outright; the two live
-targets are a reduction from a standard assumption, and a distinguisher.
+### Polynomially many statistically uniform samples for large alphabets
+
+Let $d\ge2$ be the dual distance, $q$ the alphabet size and $M=\binom T2$,
+where $T\ge2$ is the sample count. For every integer $1\le L\le d-1$,
+
+$$
+ d_{\mathrm{TV}}(\mathcal D,\mathrm{Unif})
+ \le nT\left(1+q^{T-1}\sum_{j=0}^{L-1}(2M)^j\right)(1-\eta)^{d-1}
+    + \binom{nM}{L}q^{-L}.
+$$
+
+If $n\le q\le\operatorname{poly}(n)$, $d=n^{\Omega(1)}$ and the noise rate
+is bounded below by a positive constant, the distance is
+$\exp(-\Omega(d))$ for $T\le d^{1/2-\varepsilon}$, for any fixed
+$0<\varepsilon<1/2$. This covers ordinary Reed–Solomon codes of positive
+constant rate over such alphabets. The unrestricted conjecture remains open.
+
+The distribution has uniform marginals on any $2d-1$ cells. Among the rows
+met by such a projection, at most one can use $d$ or more cells. The short
+rows are uniform for every fixed permutation key, and independent alphabet
+permutations make the remaining row uniform in the averaged law.
+
+The histogram of equality patterns in the columns determines the likelihood
+ratio. A column with $s$ blocks of equal symbols can be recorded with
+$T-s$ equality edges. Under either distribution, the chance of needing
+at least $L$ edges is at most $\binom{nM}{L}q^{-L}$, since a forest of
+$L$ equalities uses at most $2L$ cells. On the remaining arrays the
+histogram has a small read-once branching program. Applying
+Theorem 4.2 of Christ, Golowich, Gunn, Moitra and Wichs to that program
+gives the first term. [Source theorem and Corollary 4.3](https://eprint.iacr.org/2025/2222)
+
+Lean verifies the number of assignments to the connected components
+of an equality forest. The exact verifier checks the orbit reduction,
+small marginals, repeat tails and histogram encodings.
+
+Sarvesh Kapre directed the investigation. OpenAI Codex developed the proof
+and verification.
 
 **Evidence, all of it theorems in the source.**
 
@@ -184,6 +218,6 @@ conjecture as stated without touching the constructions built on it.
 - [ ] Give a polynomial-time distinguisher for some family of linear codes with polynomial dual distance and constant error rate.
 - [ ] Or reduce the conjecture to a standard assumption — LPN, LWE, or a variant.
 - [ ] Say in either case which version is settled: general, Reed-Solomon, folded Reed-Solomon, or sub-exponential.
-- [ ] Formalize the distribution and the statement in Lean; nothing here has been formalized.
+- [ ] Formalize the distribution, the statistical estimate, and the conjecture in Lean.
 
 :::

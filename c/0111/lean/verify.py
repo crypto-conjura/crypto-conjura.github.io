@@ -33,6 +33,38 @@ def add_cmi(total, a, b, given, weight):
     add_entropy(total, given, -weight)
 
 
+def add_sample_slack(total, scale):
+    a, b, c, d, e, t = 64, 32, 4, 16, SECRET, 11
+    for left, right, given, weight in [
+        (a, d, t, 1), (a, c, t, 3), (b, e, c | t, 3),
+        (a, d, c | e | t, 3), (b, d, a | t, 6),
+        (b, a, d | t, 10), (a, b, t, -4),
+    ]:
+        add_cmi(total, left, right, given, scale * weight)
+
+
+def finite_alphabet_certificate():
+    total = Counter()
+    add_entropy(total, 255, 165)
+    add_entropy(total, 254, -165)
+    add_sample_slack(total, 33)
+    for a, b, given, weight in [
+        (2, 1, 212, 66), (2, 1, 208, 66), (2, 1, 200, 66),
+        (2, 1, 176, 33), (2, 1, 128, 66), (2, 1, 100, 99),
+        (4, 1, 250, 33), (4, 1, 160, 66), (4, 1, 128, 99),
+        (8, 1, 246, 132), (8, 1, 132, 99),
+    ]:
+        add_cmi(total, a, b, given, weight)
+
+    expected = Counter({1: 165, SECRET: -264})
+    add_cmi(expected, 32, 16, 64 | 11, 231)
+    add_cmi(expected, 32, 64, 16 | 11, 231)
+    total.subtract(expected)
+    if any(total.values()):
+        raise ValueError("The finite-alphabet certificate does not expand to (1).")
+    print("Verified 231 (alpha + beta) + 5 gap >= 14 H(S).")
+
+
 def main():
     total = Counter()
     add_entropy(total, 255, 33)
@@ -44,17 +76,12 @@ def main():
     ]:
         add_cmi(total, a, 1, given, weight)
 
-    a, b, c, d, e, t = 64, 32, 4, 16, SECRET, 11
-    for left, right, given, weight in [
-        (a, d, t, 1), (a, c, t, 3), (b, e, c | t, 3),
-        (a, d, c | e | t, 3), (b, d, a | t, 6),
-        (b, a, d | t, 10), (a, b, t, -4),
-    ]:
-        add_cmi(total, left, right, given, weight)
+    add_sample_slack(total, 1)
     result = {mask: weight for mask, weight in total.items() if weight}
     if result != {1: 33, SECRET: -50}:
         raise ValueError(f"Unexpected reduced coefficients: {result}")
     print("Weighted entropy inequalities reduce to 33 h(1) - 50 H(S).")
+    finite_alphabet_certificate()
 
 
 if __name__ == "__main__":

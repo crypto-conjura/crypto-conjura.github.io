@@ -12,6 +12,9 @@ The access test uses addition modulo seven, including wraparound runs.
 | CircleGeneralCertificate.lean | The positive integer combination yielding the factor 50/33. |
 | Proof.lean | The theorem circleLowerBound and the margin above 3/2 in circle_line_gap. |
 
+| CopyRigidity.lean | Retains both four-sample slack terms and checks the zero-variance lemma. |
+| ReplicaDiagonal.lean | Checks the likelihood-ratio estimate and the algebraic finite-alphabet bound. |
+
 A dealer for any finite scheme induces a finite joint distribution by choosing
 the secret uniformly and running the dealer. One can take the sample space
 to be the finite set of secret/share tuples, even for a dealer with an
@@ -32,6 +35,7 @@ From this directory, with the pinned Lean toolchain available:
 lake exe cache get
 lake build
 lake env leanchecker -v Proof
+lake env leanchecker -v CopyRigidity ReplicaDiagonal
 python3 -I verify.py
 ~~~
 

@@ -11,7 +11,7 @@ The access test uses addition modulo seven, including wraparound runs.
 | CircleEntropyCertificate.lean | The concrete masks of all fifteen nonnegative terms, reduced using the access equalities and symmetry. |
 | CircleGeneralCertificate.lean | The positive integer combination yielding the factor 50/33. |
 | Proof.lean | The theorem circleLowerBound and the margin above 3/2 in circle_line_gap. |
-
+| CopyLeakage.lean | Expresses the five-variable entropy deficit in terms of the leakage of a re-dealt share. |
 | CopyRigidity.lean | Retains both four-sample slack terms and checks the zero-variance lemma. |
 | ReplicaDiagonal.lean | Checks the likelihood-ratio estimate and the algebraic finite-alphabet bound. |
 | JointRecoveryCertificate.lean | Checks the arithmetic of the copy estimate and the coefficient sum for the bound with common information between a joint view and a single share. |
@@ -37,7 +37,7 @@ From this directory, with the pinned Lean toolchain available:
 lake exe cache get
 lake build
 lake env leanchecker -v Proof
-lake env leanchecker -v CopyRigidity ReplicaDiagonal JointRecoveryCertificate ResidualDependence
+lake env leanchecker -v CopyLeakage CopyRigidity ReplicaDiagonal JointRecoveryCertificate ResidualDependence
 python3 -I verify.py
 ~~~
 

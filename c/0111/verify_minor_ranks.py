@@ -53,6 +53,68 @@ def check_full_cover(f, family):
     return "shared secret"
 
 
+def rotate(mask, offset, sign):
+    return (mask & 128) | sum(1 << ((sign*i+offset) % 7)
+                              for i in range(7) if mask >> i & 1)
+
+
+def check_boundary_edges(f, candidates):
+    edges = [(a, b) for a, b in combinations(candidates, 2) if slack(f, a, b) == 25]
+    assert len(edges) == 42
+    representatives = {
+        min((rotate(a, offset, sign), rotate(b, offset, sign))
+            for offset in range(7) for sign in (-1, 1))
+        for a, b in edges
+    }
+    assert representatives == {(43, 159), (43, 190), (43, 207)}
+    secret = 128
+    for j, l in sorted(representatives):
+        w = j & l
+        a = j ^ w
+        b, d = (1 << i for i in range(7) if (l ^ w) >> i & 1)
+        c = 127 ^ ((j | l) & 127)
+        q = b | d | secret
+        assert w.bit_count() == 3 and not w & secret and f[w] == 150
+        assert a.bit_count() == c.bit_count() == 1 and not a & secret
+        assert l == w | q
+        assert f[j] == 192 and f[l] == 250 and f[j | l] == 267
+
+        # Contracted counts on a, b, d, and the secret are respectively
+        # 17m-1, k, y, and 75m-1-k-y. The coefficients are for (m,k,y,1).
+        def bound(u):
+            a_here, b_here, d_here, s_here = (int(bool(u & i)) for i in (a, b, d, secret))
+            return (f[w | u]-f[w]-17*a_here-75*s_here,
+                    s_here-b_here, s_here-d_here, a_here+s_here)
+
+        kept = {a: (25, 0, 0, 1), q: (25, 0, 0, 1),
+                a | b: (67, -1, 0, 1), a | d: (67, 0, -1, 1)}
+        if (j, l) != (43, 190):
+            kept[b | c | secret] = (25, 0, 1, 1)
+        for u, coefficients in kept.items():
+            assert bound(u) == coefficients
+
+        for u in range(1, 256):
+            if u & w or u in kept:
+                continue
+            # A proper subset bound plus the available points outside it
+            # can imply this bound. The contraction counts cancel.
+            if any(
+                v & u == v and f[w | v] + sum(f[1 << i] for i in range(8)
+                                               if (u ^ v) >> i & 1) <= f[w | u]
+                for v in range(u)
+            ):
+                continue
+            coefficient, k_coeff, y_coeff, constant = bound(u)
+            # Otherwise the bound must be at least the minor rank. Use
+            # k+y <= 75m-1 and k,y <= 50m for negative coefficients.
+            if k_coeff == y_coeff == -1:
+                coefficient -= 75
+                constant += 1
+            elif min(k_coeff, y_coeff) == -1:
+                coefficient -= 50
+            assert coefficient >= 25 and coefficient + constant >= 27, (j, l, u)
+
+
 def main():
     f = [profile(mask) for mask in range(256)]
     assert f[255] == 267
@@ -62,9 +124,10 @@ def main():
     assert len(families) == 1310
     covering = Counter(check_full_cover(f, family) for family, union in families if union == 255)
     assert covering == {"disjoint": 21, "shared secret": 7}
-    # This next graph includes full covers other than the two types used above.
     assert sum(union == 255 for _, union in compatible_families(f, candidates, 25)) == 525
+    check_boundary_edges(f, candidates)
     print("Verified 1,310 compatible witness families and the two forms of all 28 full covers.")
+    print("Verified all 42 boundary edges using three dihedral representatives.")
 
 
 if __name__ == "__main__":

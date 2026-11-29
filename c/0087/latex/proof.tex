@@ -1,0 +1,43 @@
+\documentclass{aicr-solution}
+\runninghead{RANDOMNESS IN PRIVATE XOR}
+\hypersetup{pdftitle={Short independent mask generators for perfectly private XOR},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF 0087}
+\cjtitle{Short independent mask generators for perfectly private XOR}
+\cjresolves{There is a perfectly $t$-private protocol with $O(t^2+t\log(n/t))$ online coins and polynomial-size fixed advice. Thus the randomness complexity is $\Theta(t^2)$ for $t\ge\log n$. There is also a uniform explicit $O(t^2\log n)$ protocol.}
+
+\paragraph{The view of a coalition.}
+Use the sequential masked XOR protocol of Kushilevitz and Mansour~\cite{KM}, as described by Goyal, Ishai and Song~\cite{GIS}. Put $V=\{r\in\mathbb F_2^n:\sum_i r_i=0\}$. Each contributing party $j$ uses a fixed linear map $A_j:\mathbb F_2^d\to V$ to send coordinate $i$ of $A_j u_j$ privately to party $i$, where the seeds $u_j$ are independent and uniform. The party XORs its received masks with its own input. The parties accumulate the resulting bits in order and reveal the final XOR to all parties. Each mask vector has sum zero, so correctness is exact.
+
+For a coalition $T$, use $L:V\to\mathbb F_2^T$ for the coordinates in $T$ and $P:V\to\mathbb F_2^T$ for the prefixes arriving at its parties, so $(Pr)_i=\sum_{a<i}r_a$. Set $B=P(\ker L)$. Condition on the coalition's setup view, which gives the seeds of corrupted contributors and $LA_j u_j$ for all honest contributors. The remaining degrees of freedom in the honest seeds are independent and uniform on translates of the subspaces $\ker(LA_j)$. Consequently the coalition's vector of incoming prefixes is uniform on a translate of
+\[
+ B_T=\sum_{j\notin T} PA_j(\ker(LA_j)),
+\]
+where the sum uses only contributing parties. The other messages in its view are determined by these prefixes, its own inputs, its setup view, and the public result. Two input vectors with the same coalition inputs and result differ by a vector in $\ker L\subseteq V$. Their prefixes differ by an element of $B$. Thus $B_T=B$ is sufficient for perfect privacy, including the complete setup view.
+
+\paragraph{Choose short maps separately.}
+Assume $1\le t\le n/2$ and use the first $2t$ parties as contributors. Independently choose the $d$ columns of each $A_j$ uniformly in $V$ before the protocol is fixed. For a fixed coalition $T$ of at most $t$ parties, at least $t$ contributors are honest. If $B_T$ is proper in $B$, some linear functional $\varphi$ on $\mathbb F_2^T$ is nonzero on $B$ and vanishes on $B_T$. For each honest contributor, $\varphi PA_j$ then vanishes on $\ker(LA_j)$, so $\varphi PA_j=\ell_j LA_j$ for a linear functional $\ell_j$ on $\mathbb F_2^T$. For any fixed $\ell_j$, the functional $\varphi P+\ell_j L$ is nonzero on $V$ because its restriction to $\ker L$ is nonzero. Its values on the $d$ random columns are independent fair bits. Thus the chance that a given honest map admits any such $\ell_j$ is at most $2^{t-d}$.
+
+There are at most $2^t$ candidates for $\varphi$ and at most $(en/t)^t$ coalitions of size at most $t$. The latter follows by comparing the binomial expansion of $(1+t/n)^n$ with the terms of degree at most $t$. Independence across contributors and a union bound give failure probability at most
+\[
+ (en/t)^t\,2^t\, 2^{-t(d-t)}<1,
+ \qquad d=t+\lceil\log_2(n/t)\rceil+4.
+\]
+Fix any successful matrices as public advice. The execution uses exactly $2td$ fair coins, with no trusted parties. For $t>n/2$, the standard pair-mask protocol uses $\binom n2=O(t^2)$ coins. A coin per pair flips both endpoints' masks. Conditional on the corrupted parties' setup views, the masks on honest parties are uniform on a translate of the even-sum space, since the honest complete graph is connected. This gives perfect privacy.
+
+\paragraph{A uniform explicit protocol.}
+In the same sequential protocol, generate the prefix masks $p_1,\ldots,p_{n-1}$ directly as $2t$-wise independent bits with $p_0=p_n=0$. Set $r_i=p_i+p_{i-1}$. A coalition sees at most $2t$ prefix-mask coordinates through its local masks and incoming partial sums. The joint law of those mask coordinates is exactly the one obtained from a fully uniform $r\in V$. To implement the generator, evaluate a degree-less-than-$2t$ polynomial with uniform independent coefficients at distinct elements of $\mathbb F_{2^m}$, with $m=\lceil\log_2 n\rceil$, and take one nonzero binary linear coordinate of each evaluation. An irreducible polynomial of degree $m$ can be found by enumeration and testing in time polynomial in $n$.
+
+Let each of $t+1$ parties independently use this generator and send additive mask contributions as above. The per-coalition law can be checked conditional on all other seeds. At least one honest contributor remains, and the mask at its exposed coordinates and the incoming prefixes has the same joint law as for a uniform zero-sum mask. Conditional on the exposed coordinates, its prefix variation therefore spans $B$. This proves exact privacy while using $2t(t+1)m$ coins. This construction uses a sequential scan and does not require the low-depth evaluation tree of~\cite{GIS}.
+
+The same asymptotic bound also works with their balanced evaluation tree. Order the leaves from left to right. Each subtree is an interval $[a,b]$, and its mask is $p_{a-1}+p_b$. Hence matching the joint law of any $4t+1$ subtree masks only requires $(8t+2)$-wise independence of the prefix bits. This is a linear $(4t+1)$-resilient zero sharing generator for the access set in~\cite[Theorem~4]{GIS}. Applying that theorem gives the explicit $O(t^2\log n)$ bound with logarithmic tree depth.
+
+\paragraph{What follows from the known lower bounds.}
+The quadratic lower bound of Goyal, Ishai and Song~\cite[Theorem~2]{GIS} matches the new nonuniform upper bound for $t\ge\log_2 n$. When $t=n-1$, apply that lower bound at $n-2$ by monotonicity. For every fixed $t\ge2$ the order is $\log n$, by G\'al and Ros\'en~\cite[Theorem~1.1]{GR} and Kushilevitz and Mansour~\cite{KM}. In particular $t=2$ already establishes the superquadratic alternative as AICR phrases it. The same deduction works for any growing $2\le t=o(\sqrt{\log n})$. The unrestricted order for intermediate growing $t$ is still open. Within the additive-message class of~\cite[Definition~4.1]{GR}, their Theorem~4.2, together with the quadratic bound, matches the new upper bound for all $t\ge2$ in order. All messages of the new protocol have that additive form.
+
+\begin{thebibliography}{3}\small
+\bibitem{KM} E. Kushilevitz and Y. Mansour. \emph{Randomness in Private Computations}. \href{https://doi.org/10.1137/S0895480196306130}{SIAM J. Discrete Math. 10 (1997), 647--661}.
+\bibitem{GR} A. G\'al and A. Ros\'en. \emph{$\Omega(\log n)$ Lower Bounds on the Amount of Randomness in 2-Private Computation}. \href{https://doi.org/10.1137/S0097539703432785}{SIAM J. Comput. 34 (2005), 946--959}.
+\bibitem{GIS} V. Goyal, Y. Ishai and Y. Song. \emph{Tight Bounds on the Randomness Complexity of Secure Multiparty Computation}. \href{https://eprint.iacr.org/2022/799}{IACR ePrint 2022/799}.
+\end{thebibliography}
+\end{document}

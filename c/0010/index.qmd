@@ -9,23 +9,22 @@ topics: [randomness-extraction, multi-source-extractors, random-oracle-model]
 model: rom
 form: tight-bound
 assumption_class: unconditional
-category: research-open
+category: research-solved
 status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "Presampling is a single-preprocessing-stage technique and no published argument runs it across parties that read the oracle independently; the paper raising the question reaches its bounds by compression instead, and compression is what stalls on the constructions the decomposition is wanted for."
+  note: "A random holdout controls challenge-dependent query paths. The product of the source posteriors then makes the fixed-set cap independent of the query budget."
 status_summary: >-
-  Open for a query budget of two or more: whether a random oracle decomposes into bit-fixing
-  mixtures when the advice is produced by two sources that never communicate. Proved and
-  tight at $q=0$, and proved at $q=1$ under an extra hypothesis.
-status_updated: 2026-08-19
+  The conjectured bound holds with $c=2$ and $C=66$. One consistent family
+  works for all query budgets and output alphabet sizes.
+status_updated: 2026-11-29
 relations: []
 lean:
   mode: none
@@ -36,13 +35,13 @@ sources:
   - {cite: "Unruh, Random Oracles and Auxiliary Input, CRYPTO 2007, pp. 205-223", url: "https://doi.org/10.1007/978-3-540-74143-5_12"}
 revision: 2
 statement_sha: "d1225bdb3f14f264b00dac8ed16e85ac1c61eef980fa3dd03ef5eb4580261fdc"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -81,26 +80,49 @@ Three parts of the quantification are the statement rather than decoration.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proof PDF](pdf/budget.pdf) · [LaTeX source](latex/budget.tex) · Formal proof — *not yet formalized*
 
-Open for $q \geq 2$. The case $q = 0$ is proved and tight, and $q = 1$ is proved under an extra hypothesis.
+The conjecture holds with $c=2$ and $C=66$ for all output alphabet sizes.
+The mixture family depends only on the sources, $P$, and $\gamma$.
+
+To bound extraction, hold out a random set of oracle entries and stop
+the observer at its first query in that set. Weight each run by the
+inverse probability that its earlier queries avoided the set. Conditional
+on the entries outside the set, the held-out values are independent.
+This controls both the centered output of the observer and the event
+that it queries the challenge position, even when the queries depend
+on the challenge value. Averaging over the conditional product of the
+two source distributions gives extraction error at most
+$64\sqrt{\sigma' (q+1) \delta}$.
+
+For the decomposition, a set of at most $r$ positions selected without
+the challenge points given the oracle and leakage hits their joint
+location with probability at most $\delta\sqrt r$. Using this for
+the two bad events in the [earlier capping construction](pdf/capping.pdf)
+allows a single cap to work at every query budget.
 
 **A single source will not do.** The conjecture is false with one source, and the counterexample is explicit. Take $M$ even, let $S$ draw $x \gets_{\$} [N]$, query $H$ at $x$, and output $x$ together with the one-bit leakage $z := \mathbb{1}[H(x) \leq M/2]$; let $D$ be the $0$-query observer returning $\mathbb{1}[\mathbb{1}[y \leq M/2] = z]$. Then $S$ is $\delta$-unpredictable with $\delta \leq 2/N$, the real experiment outputs $1$ always, and any fixed set of size $P \ll N$ leaves the decomposed experiment near $1/2$.
 
-That fixes what a proof must do. It has to fail visibly when the two sources are replaced by one, and it cannot draw its use of their independence solely from a bound on the probability that the fixed set contains the challenge, since such bounds hold for a single source as well.
+The proof uses splitness twice. The extraction step reduces the source
+distribution to rectangles, and the decomposition step uses the product
+of the two maximum point likelihoods to bound the hit probability.
 
-**What it would buy.** Conditional on the conjecture, extraction for split unpredictable sources follows: $\kappa(q) \leq (4c + 2C + 4)\sqrt{\sigma'\, q^{+}\, \delta} + q\delta$, so $\kappa(q) = O(\sqrt{\sigma'\, q^{+}\, \delta})$. That implication is proved; only its hypothesis is missing.
+The proof gives $\kappa(q)=O(\sqrt{\sigma'(q+1)\delta})$ directly for
+split unpredictable sources in this model.
 
 ## Discussion
 
-Presampling assumes a single preprocessing stage. Running it across parties that read the oracle independently is the gap, and it is why [Coretti, Farshim, Harasser and Southern](https://eprint.iacr.org/2025/1258) obtain their multi-source bounds by compression instead. Compression is also what stalls for non-monolithic constructions such as Merkle-Damgård and sponge, which is the practical reason to want the decomposition route rather than a sharper compression argument.
+The result supplies a joint mixture for the monolithic oracle. Whether
+related constructions apply to non-monolithic designs such as
+Merkle–Damgård and sponge is a separate question raised by the source.
+[Coretti, Farshim, Harasser and Southern, Section 1.4](https://eprint.iacr.org/2025/1258)
 
-**Checked against the literature, 2026-08-19.** Searched the source paper's (Coretti, Farshim, Harasser, and Southern, ITC 2025, eprint 2025/1258) own version history and forward citations, "multi-source randomness extraction" and "bit-fixing decomposition split unpredictable random oracle," and recent (2025-2026) work by co-authors Pooya Farshim and Karl Southern; no paper citing or extending this result was found, so the conjecture stands as open, with moderate confidence given the source's narrow and specialized audience.
+The prior AICR proof gave a query-dependent cap and a weaker uniform
+bound. The new argument uses its consistent presampling family.
+[Earlier capping note](pdf/capping.pdf)
 
 ## Open obligations
 
-- [ ] Settle the case $q \geq 2$, or refute it. The two proved cases, $q = 0$ tight and $q = 1$ under an extra hypothesis, are the evidence such as it is.
-- [ ] Discharge the extra hypothesis the $q = 1$ case currently assumes, or show it cannot be dropped.
 - [ ] Formalize the statement in Lean. Nothing exists yet: the split and unpredictability definitions, the $P$-mixture and consistency notions, and the challenge-oblivious observer all need writing before the conjecture itself can be stated.
 - [ ] Check whether the single-source counterexample generalizes to any weakening of the quantifier order, which would say the order is not merely convenient but forced.
 

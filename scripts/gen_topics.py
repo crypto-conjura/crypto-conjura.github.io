@@ -111,6 +111,7 @@ TOPIC_DESCRIPTIONS = {
     "additive-randomized-encodings": "Encodings in which each party's local encoding is one group element and their sum reveals exactly the function output.",
     "oblivious-transfer": "Oblivious transfer and its correlations, as a setup for and a target of reductions between secure-computation primitives.",
     "oblivious-linear-evaluation": "Oblivious linear evaluation: letting a receiver learn one evaluation of a sender's affine line and nothing more.",
+    "linear-secret-sharing": "Linear encoders, access structures, and bounds on the share size needed for perfect secret sharing.",
     "threshold-secret-sharing": "Threshold access structures specifically, and the share sizes they need under various privacy notions.",
     "anonymity": "Hiding who participated, rather than what they held: anonymous reconstruction, share anonymity, and anonymous channels.",
     "fiat-shamir": "The Fiat-Shamir transform and the soundness notions that control how well an interactive proof survives it.",

@@ -1,0 +1,117 @@
+\documentclass{aicr-solution}
+\runninghead{SEVEN-PERSON CIRCLE}
+\hypersetup{pdftitle={A large-field bound for polynomial circle schemes},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} ADDENDUM 0111}
+\cjtitle{A large-field bound for polynomial circle schemes}
+\cjresolves{Bounded-degree polynomial encoders in large characteristic
+have limiting information ratio at least $8/5$, even with arbitrary decoders.}
+
+Take a secret of $k\ge1$ field symbols and a dealer input of $N\ge k$
+field symbols, with the secret in the first $k$ coordinates. Each share
+is a tuple of polynomials of total degree at most $d\ge1$ over $\mathbb F_q$.
+The dealer input has full support; it need not be uniform for the alphabet
+bound. Write $M$ for the largest share alphabet and $R$ for the
+transcendence degree of all share and secret coordinates together.
+If $q>d^{2R}R!$ and $\operatorname{char}(\mathbb F_q)>d^R$, every perfect
+scheme for the five-consecutive rule on seven seats satisfies
+\[
+  5\log M+5\log(d^R R!)\ \ge\ 8k\log q. \tag{1}
+\]
+When the share cost is measured in whole field symbols, the largest
+tuple already has at least $\lceil8k/5\rceil$ coordinates. Inequality (1)
+also covers an alphabet compressed to the actual image of its tuple.
+With $R,d$ bounded, the correction in the ratio vanishes as $q$ grows.
+
+\paragraph{Polynomial images.}
+Let $F$ be any tuple of the polynomials, let $r$ be their transcendence
+degree, and write $Z=F(\mathbb F_q^N)$. Then
+\[
+ \frac{q^r}{d^r r!}\ \le\ |Z|\ \le\ d^r q^r. \tag{2}
+\]
+For the lower bound, select $r$ algebraically independent output
+coordinates. Their monomials of total degree at most
+$L=\lfloor(q-1)/d\rfloor$ remain linearly independent as functions on $Z$.
+Indeed a nonzero combination gives a nonzero input polynomial of degree
+at most $Ld<q$, which cannot vanish on the full input grid. This gives
+$|Z|\ge\binom{L+r}{r}\ge (q/d)^r/r!$.
+
+For the upper bound, the image closure over the algebraic closure is
+irreducible of dimension $r$. A general affine slice of codimension $r$
+meets it in $\delta$ distinct points, where $\delta$ is its degree. The
+slice can be chosen with every point in the image, since the image
+contains a dense open subset of its closure. Its inverse image is cut
+out by $r$ equations of degree at most $d$, and has at least $\delta$
+components, one or more over each slice point. The affine B\'ezout
+bound gives $\delta\le d^r$. The bound on rational points of an affine
+variety then gives $|Z|\le\delta q^r$
+(\href{https://arxiv.org/abs/1405.3027}{Lachaud and Rolland}, \S1 and Proposition 2.3).
+For $r=0$ both bounds express that the tuple is constant.
+
+\paragraph{Transporting the access rule.}
+Let $a$ be the rank of a coalition's tuple and $b$ its rank with the
+secret appended. Recovery makes both support sizes equal. If $b>a$,
+(2) instead makes the second strictly larger since $q>d^{2R}R!$.
+Privacy makes the joint support size $q^k$ times the coalition support
+size. If $b<a+k$, (2) instead makes the joint size strictly smaller
+than that product. The general inequalities $a\le b\le a+k$ thus give
+$b=a$ for authorized coalitions and $b=a+k$ for forbidden coalitions.
+These implications use support sizes and hold in every characteristic.
+
+\newpage
+\cjtitle{Linear ranks and Shannon entropy}
+
+\paragraph{Applying the circle inequality.}
+By the large-characteristic Jacobian criterion
+(\href{https://arxiv.org/abs/1102.2789}{Beecken, Mittmann and Saxena}, Theorem 6), the
+algebraic ranks are the ranks of the corresponding Jacobian rows over
+the rational function field. One can evaluate these finitely many rows
+in a finite extension of $\mathbb F_q$ while preserving all the ranks.
+Choose a point where a product of one nonzero maximal minor per
+tuple is nonzero. The $k$ secret rows are coordinate forms.
+The row spaces and a uniform linear dealer input give a perfect linear
+scheme: $b=a$ puts the secret in the share span, and $b=a+k$ makes the
+secret and share spans disjoint. This is the Jacobian linearization of
+\href{https://opencryptology.org/2025/368}{Beimel, Farr\`as and Moya}, Theorem 4.5.
+Their Theorem 4.14 gives a
+single-field-element secret result using conditional entropy over prime
+fields. Here (2) transfers the whole vector-secret access rule by support
+size and covers prime powers.
+
+Let $r_i$ be the rank of share $i$. The circle common-information
+inequality applies to the linear scheme
+(\href{https://github.com/crypto-conjura/crypto-conjura.github.io/pull/260}{PR~260}). In particular,
+$5\sum_i r_i\ge56k$, so some $r_i\ge 8k/5$. The lower bound of (2),
+applied to that share, proves (1). Also $r_i$ is at most the number of
+its polynomial coordinates, giving the whole-symbol bound.
+
+\paragraph{An entropy bound for uniform dealer inputs.}
+If the input is uniform, the same argument rules out approaching the
+$50/33$ Shannon entropy profile in this class. Put
+$\epsilon=R(d-1)/q$ and assume $\epsilon<1$. For a rank-$r$ tuple select
+$r$ outputs and an $r$-column Jacobian minor with nonzero determinant.
+Its determinant has degree at most $r(d-1)$, so it is nonzero with
+probability at least $1-\epsilon$. Given each assignment of the other
+$N-r$ inputs, each fiber of the chosen outputs has at most $d^r$ points
+on this event, by B\'ezout on isolated nonsingular solutions. Thus the
+conditional distribution of the outputs on the event has point masses
+at most $d^r/(q^r(1-\epsilon))$. Conditioning on the event indicator
+gives
+\[
+ H(F)\ge (1-\epsilon)\bigl[r\log(q/d)+\log(1-\epsilon)\bigr].
+\]
+The estimate also holds for $r=0$. Averaging it over seats and using
+$5\sum_i r_i\ge56k$ gives, with $h=H(S)=k\log q$ and
+$s=\tfrac17\sum_i H(X_i)$,
+\[
+ \frac{s}{h}\ge (1-\epsilon)
+ \left[\frac85\left(1-\frac{\log d}{\log q}\right)
+       +\frac{\log(1-\epsilon)}{k\log q}\right]. \tag{3}
+\]
+For bounded $d,R$, the right side tends to $8/5$. The linear encoder
+in PR~259 over $\mathbb F_{101}$ attains $8/5$ and extends to all finite
+extensions of its field. The unrestricted lower bound is $50/33$.
+\texttt{PolynomialRanks.lean} checks the integer rank transfer from the
+logarithmic support estimates and the final alphabet inequality.
+
+\end{document}

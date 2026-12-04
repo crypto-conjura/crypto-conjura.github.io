@@ -1,0 +1,117 @@
+\documentclass{aicr-solution}
+\runninghead{SEVEN-PERSON CIRCLE}
+\hypersetup{pdftitle={Copy leakage in the seven-person circle},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} ADDENDUM 0111}
+\cjtitle{Copy leakage in the seven-person circle}
+\cjresolves{Every scheme approaching $50/33$ must have average copy
+leakage at least $7/33$ of the secret entropy after one re-deal and
+between $16/33$ and $17/33$ after four.}
+
+Write $h=H(S)$ and $s=\frac17\sum_i H(X_i)$. In each rotation and
+reflection put $A=X_6$, $B=X_5$, $C=X_2$, $D=X_4$, and $T=(X_0,X_1,X_3)$.
+Draw $U$ with the law of $B$ given $(A,D,T)$, independently of the original
+variables given that view. Set $\ell=I(U;S\mid C,T)$ and let a bar denote
+averaging over the relabelings. Every finite perfect scheme satisfies
+\[
+  5s+2\bar\ell\ge 8h.
+\]
+In particular, if this re-dealing preserves the privacy of $(B,C,T)$ in
+every relabeling, the lower bound is $8/5$. Any uniform estimate
+$\bar\ell\le (7/33-\eta)h$ with $\eta>0$ would give the lower bound
+$50/33+2\eta/5$ without a linearity assumption.
+
+\paragraph{Proof.}
+Suppress $T$ in the conditioning throughout. Since $(B,C,T)$ is forbidden,
+$I(B;S\mid C)=0$. The common-information addendum gives $5s+2\bar F\ge8h$,
+where
+\[
+ F=I(B;A)-I(B;A\mid D)-I(A;C)-I(A;D\mid C,S).
+\]
+Both $I(U;A)$ and $I(U;A\mid D)$ equal their counterparts with $B$ by
+the copied marginal. Also $I(U;C,S\mid A,D)=0$ by the sampling law.
+Expanding all terms into joint entropies gives the identity
+\[
+\begin{aligned}
+ I(U;S\mid C)-F={}&I(A;C\mid U)+I(U;S\mid A,C)\\
+                  &+I(U;C,S\mid D)+I(A;D\mid C,S,U).
+\end{aligned}
+\]
+Every term on the right is nonnegative. Apply this in each relabeling
+and use the cited certificate to obtain the claimed inequality.
+
+\paragraph{Linear schemes.}
+For a uniform linear encoder, conditioning on $(A,D,T)$ gives $B$
+uniform on a coset of a fixed subspace. Here $U$ can be formed by
+adding an independent uniform element of that subspace to $B$.
+Hence $I(U;S\mid C,T)=0$ by privacy of the original view. The binary
+construction with five secret bits and eight bits per share is sharp
+in this class. The leakage estimate itself applies to arbitrary
+finite encoders and does not yet bound their leakage from above.
+
+\paragraph{Replay.}
+\texttt{CopyLeakage.lean} verifies the entropy identity and its
+inequality for either ordering of the two recovery shares.
+\texttt{verify.py} replays the Shannon certificate in the
+common-information addendum.
+
+\newpage
+\cjtitle{Leakage after four or more draws}
+
+Draw $U_i$ as a prefix of $i$ independent new samples of $B$ over
+$(A,D,T)$. Let $g=33s-50h$ and $\ell_i=I(U_i;S\mid C,T)$.
+For every integer $m\ge4$,
+\[
+\frac{16h}{33}-\frac{34g}{33}\le\bar\ell_m,\qquad
+\bar\ell_m+\bar P_m\le\frac{(2m+9)h}{33}+\frac{(16m+105)g}{132},
+\]
+where
+\[
+P_m=I(A;D\mid U_{m+1},T)+
+\sum_{i=4}^{m}\bigl[I(B;U_i\mid A,T)+I(B;U_i\mid D,T)\bigr].
+\]
+The constants are independent of the share alphabets.
+
+\paragraph{Expansion.}
+Suppress $T$. Let $J=I(B;A,D)$, $J_i=I(B;U_i)$,
+$R=H(A,D\mid B,C,S)$, $\kappa=I(B;A)-I(B;A\mid D)$ and
+$a=I(B;D\mid A)+I(B;A\mid D)$. Let
+$\rho=I(A;C)+I(B;S\mid C)+I(A;D\mid C,S)$.
+The four-sample proof bounds $J_i\le\rho+ia$ for every $i$.
+Put $e_i=\rho+ia-J_i$. The four-sample slack $Q$ from the main note
+satisfies $Q\ge\sum_{i=1}^3 e_i+I(A;D\mid U_4)$ by its entropy expansion
+on $(B,U_3)$ and exchangeability over $A,D$.
+
+Exchangeability gives $H(U_m\mid B)=mH(B)-\sum_{i=1}^m J_i$.
+Independence over $A,D$ gives
+$H(U_m\mid B,C,S)=mH(B\mid A,D)+I(U_m;A,D\mid B,C,S)$.
+Using $I(B;S\mid C)=0$ to remove $B$ from both conditions gives
+\[
+\ell_m=mJ-\sum_{i=1}^m J_i-I(U_m;C\mid B)
+-I(B;S\mid C,U_m)-I(U_m;A,D\mid B,C,S).
+\]
+The first two subtractions sum to at most $e_m$. They are the
+nonnegative terms discarded when adjoining $C$ and then $S$ in the bound
+on $J_m$. The last subtraction is at most $R$. Hence
+$\ell_4\ge4J-4\rho-10a-R$, and $\ell_m\ge\ell_4$.
+
+\paragraph{Upper bound.}
+Write $K_i=I(A;D\mid U_i)$. Conditional independence of $B,U_i$ over
+$A,D$ and the chain rule give
+\[
+J_i=\kappa+I(B;U_i\mid A)+I(B;U_i\mid D)+K_{i+1}-K_i.
+\]
+Exchangeability identifies $I(A;D\mid B,U_i)$ with $K_{i+1}$.
+Telescoping from $i=4$ to $m$ and using
+$K_4+\sum_{i=1}^3 e_i\le Q$ gives
+\[
+\ell_m+P_m\le4J-3\rho-6a-\kappa+Q+(m-4)a.
+\]
+Here $J-\kappa=a$. The three exact coefficient sums in
+\texttt{verify.py} bound the averaged lower expression by
+$16h/33-34g/33$ from below, and $4J-3\rho-6a-\kappa$ on average by
+$17h/33+37g/132$ from above. The main certificate gives $\bar Q\le g$.
+The last coefficient sum gives $\bar a\le2h/33+4g/33$.
+Substitution proves the stated interval. \texttt{CopyLeakage.lean}
+checks the interaction identity, telescoping, and coefficient arithmetic.
+\end{document}

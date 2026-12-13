@@ -1,0 +1,211 @@
+\documentclass{aicr-solution}
+\runninghead{SPLIT-SOURCE DECOMPOSITION}
+\hypersetup{pdftitle={One split-source mixture family for every query budget}}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0010}
+\cjtitle{One split-source mixture family for every query budget}
+\cjresolves{The conjecture holds with $c=2$ and $C=66$ for all output
+alphabet sizes. The same family of consistent $P$-mixtures serves
+every observer query budget, including challenge-dependent queries.}
+
+Use the model of the AICR \emph{Capping the Fixed Set} note~\cite{cap}
+and the split-source question of Coretti et al.~\cite{CFHS}. Given the
+full oracle $H$ and the two leakage strings $\zeta$, the conditional
+law of the two points is $\pi_1\otimes\pi_2$. This follows from the
+independent private coins and from each leakage string being observed
+separately. Let $m_i=\|\pi_i\|_\infty$. The predictor that reads all
+of $H$ and chooses a most likely point gives $\Exp m_i\le\delta$.
+For $N,M\ge2$ write $\sigma'=\sigma_1+\sigma_2+2\log N$ and
+$S=\sqrt{\sigma'(q+1)\delta}$. Logarithms are to base two unless
+written $\ln$.
+
+\paragraph{Extraction with challenge-dependent queries.}
+We first prove $\varepsilon(D)\le64S$, where $\varepsilon(D)$ is
+the difference in acceptance between the real and uniform challenge
+on the original oracle. Fix the observer's coins and a possible
+leakage string pair. Write $g_v(f)\in\{0,1\}$ for the decision
+on input $v$ and oracle $f$, and $Q_v(f)$ for its set of distinct
+query positions. Fix a rectangle $R=B_1\times B_2$ with
+$|B_i|=k_i$ and $|R|=K$. We bound the difference
+\[
+ D_R(f)=\frac1K\sum_{u\in R}\bigl(g_{f(u)}(f)-\Exp_v g_v(f)\bigr),
+\]
+with $v$ uniform on $[M]$. The rectangle and the leakage string
+pair are fixed during this calculation.
+
+Hold out each oracle entry independently with probability
+$p=1/(2(q+1))$ to get a set $T$. Run the observer using the entries
+outside $T$, stopping before any query in $T$. If it returns
+without stopping, set $\phi_T(v)$ equal to its output times $(1-p)^{-j}$,
+where $j$ is the number of distinct queries made. If it stops, set
+$\phi_T(v)=0$ and $\psi_{T,u}(v)=(1-p)^{-j}$ for the first blocked
+position $u$, where $j$ counts distinct queries before that position.
+All other $\psi_{T,u}(v)$ are zero. All weights are at most two
+since $(1-p)^q\ge1-pq\ge 1/2$.
+
+For each fixed $f,u,v$, averaging over $T$ gives
+\begin{align}
+ \Exp_T[\ind_{u\in T}\phi_T(v)]
+ &=p\,g_v(f)\ind_{u\notin Q_v(f)}, \label{eq:leave}\\
+ \Exp_T[\ind_{u\in T}\psi_{T,u}(v)]
+ &=p\,\ind_{u\in Q_v(f)}. \label{eq:hit}
+\end{align}
+For~\eqref{eq:leave}, the event requires $u\in T$ and all queries
+to avoid $T$. For~\eqref{eq:hit}, $u$ must be the first blocked
+position, so precisely the distinct earlier queries must avoid
+$T$. In both cases the event probability contributes $(1-p)^j$,
+which cancels the weight. This argument also establishes the
+identities for $v=f(u)$ because $f$ is fixed when averaging over $T$.
+
+Put
+\begin{align*}
+ G_R(f)&=\frac1{pK}\Exp_T\sum_{u\in R\cap T}
+                  \bigl(\phi_T(f(u))-\Exp_v\phi_T(v)\bigr),\\
+ J_R(f)&=\frac1{pK}\Exp_T\sum_{u\in R\cap T}\psi_{T,u}(f(u)).
+\end{align*}
+Equation~\eqref{eq:leave} gives the original difference with the
+terms that query $u$ removed. The removed real terms have average
+at most $J_R(f)$ by~\eqref{eq:hit}. The removed uniform terms have
+average at most $q/K$, since each $Q_v(f)$ has at most $q$ entries.
+Therefore $|D_R(f)|\le |G_R(f)|+J_R(f)+q/K$.
+
+\paragraph{Concentration for a uniform oracle.}
+Condition on $T$ and the oracle outside $T$. All functions $\phi_T$
+and $\psi_{T,u}$ are now fixed, and the $f(u)$ for $u\in T$ are
+independent uniform values. Each centered term in $G_R$ has range
+of length at most two. Hoeffding's moment bound~\cite{Hoeffding}
+and Jensen's inequality for the expectation over $T$ give, for
+$|\lambda|\le1$,
+\[
+ \Exp_f e^{\lambda pK G_R(f)}
+ \le \Exp_T e^{|R\cap T|\lambda^2/2}
+ = (1-p+p e^{\lambda^2/2})^K
+ \le e^{pK\lambda^2}.
+\]
+Here $e^{\lambda^2/2}-1\le\lambda^2$. For any $L\ge1$ with
+$L\le pK$, apply the bound at $\lambda=\pm\sqrt{L/(pK)}$.
+It bounds the probability that $|G_R(f)|$ exceeds
+$2\sqrt{L/(pK)}$ by $2e^{-L}$.
+
+For each input $v$ at most one blocked position has positive weight, so
+\[
+ \sum_{u\in R\cap T}\Exp_v\psi_{T,u}(v)\le2.
+\]
+The variables
+$\psi_{T,u}(f(u))$ are conditionally independent, lie in $[0,2]$,
+and have sum of means at most two. By the secant bound
+$e^x\le1+(e^2-1)x/2$ on that interval, their sum has exponential
+moment at most $\exp(e^2-1)<e^7$. Jensen's inequality then gives
+$\Exp_f e^{pK J_R(f)}<e^7$. Thus $J_R(f)\le(L+7)/(pK)$ except on
+an event of probability at most $e^{-L}$.
+
+When $L\le pK$, add the bounds using $q/K\le1/(2pK)$ and $L\ge1$.
+When $L>pK$, use $|D_R(f)|\le1$. In both cases,
+\begin{equation}
+ \label{eq:tail}
+ \Pr_f\!\left[|D_R(f)|>11\sqrt{L/(pK)}\right]\le3e^{-L}.
+\end{equation}
+All the concentration bounds are statements about the unconditioned
+uniform oracle and the fixed leakage string pair.
+
+\paragraph{Average over the two sources.}
+For each pair of sizes set
+\[
+ L=\ln\!\left(\frac{3N^2|\mathcal Z|}{\delta}
+                         \binom N{k_1}\binom N{k_2}\right),
+ \qquad
+ \mathcal Z=\{0,1\}^{\le \sigma_1}\times\{0,1\}^{\le \sigma_2}.
+\]
+By~\eqref{eq:tail} and the union bound, the rectangle bounds hold
+simultaneously for all leakage strings and rectangles except on
+a set of oracle tables of probability at most $\delta$.
+For each actual $(f,\zeta)$ choose $k_i=\lfloor1/m_i\rfloor$.
+Each $\pi_i$ is a convex combination of uniform distributions on
+$k_i$-sets. The vertices of the polytope of probability vectors with
+coordinates at most $1/k_i$ have exactly $k_i$ nonzero coordinates:
+two coordinates strictly between zero and the cap admit a perturbation,
+and the sum constraint excludes a single such coordinate. By linearity
+in the product, the rectangle bound controls the absolute conditional
+difference at the actual $(f,\zeta)$.
+
+The predictor that guesses uniformly gives $\delta\ge1/N$. Using
+$|\mathcal Z|<2^{\sigma_1+\sigma_2+2}$ and $N\ge2$ yields
+$\ln(3N^2|\mathcal Z|/\delta)\le3\sigma'$. Indeed
+$\ln12\le 4\ln N$ and $7\ln N\le6\log N$.
+Also $\ln(eN)\le\sigma'$ and $1/k_i\le2m_i$. Thus
+\[
+ \frac{L}{K}
+ \le \sigma'\!\left(\frac1{k_1}+\frac1{k_2}+\frac3{k_1k_2}\right)
+ \le \sigma'(2m_1+2m_2+12m_1m_2).
+\]
+Since $m_i\le1$ and $\Exp m_i\le\delta$, the expectation of the
+right side is at most $16\sigma'\delta$. Concavity of the square root
+and the trivial bound on bad tables give
+\[
+ \varepsilon(D)\le \delta+11\sqrt{16\sigma'\delta/p}
+                =\delta+44\sqrt2\,S\le64S.
+\]
+The bound holds after averaging over any coins of the observer.
+
+\paragraph{Decomposition with one cap for all query budgets.}
+For any random set of size at most $r$, selected independently of the
+points given $(H,\zeta)$, the conditional hit probability is at most
+$\min\{1,r m_1m_2\}\le\sqrt{r m_1m_2}$. Cauchy--Schwarz gives
+$\Exp\sqrt{m_1m_2}\le\delta$, so the unconditional hit probability
+is at most $\delta\sqrt r$. This applies to the fixed set and to the
+observer's query set in the uniform-challenge decomposed experiment.
+In that experiment the synthetic oracle and the independent uniform
+challenge are sampled without the points given $(H,\zeta)$.
+These are exactly the two events in the last hybrid of
+Theorem~4 of~\cite{cap}. With $B=\sigma'+\log(1/\gamma)$, the theorem
+therefore holds with $\delta\sqrt P+\delta\sqrt q$ replacing
+$P\delta+q\delta$.
+
+Use the family $\mathcal Y^{P_0,\gamma_0/2}$ of Lemma~12 of~\cite{cap},
+which uses the presampling lemma of Coretti et al.~\cite{CDGS}, at
+\[
+ P_0=\min\{P,\lceil\sigma'/\delta\rceil\}, \qquad
+ \gamma_0=\max\{\gamma,N^{-2}\}.
+\]
+It is consistent with its oracle index and each component fixes at
+most $P_0\le P$ cells. Use the actual maximum leakage lengths and
+$\delta=\max_i\Exp m_i$ to choose the cap. These are determined by
+the sources, and increasing any of these bounds only weakens the
+claimed numerical estimate. The choice of family thus uses the sources,
+$P$ and $\gamma$. It works for every $q$.
+
+The presampling term at $(P_0,\gamma_0)$ is at most $2Bq/P$
+when $P_0=P$ and at most $4q\delta$ otherwise, since
+$\log(1/\gamma_0)\le2\log N\le\sigma'$. Also
+$\delta\sqrt{P_0}\le\sqrt{\sigma'\delta}+\delta$,
+$\delta\sqrt q\le q\delta$ for integer $q\ge0$, and
+$\gamma_0\le\gamma+N^{-2}$. Together these give
+\[
+ \mathsf{Adv}_{\mathcal Y,D}
+ \le \frac{2B(q+1)}P+64S+S+(5q+1)\delta+\gamma+N^{-2}.
+\]
+If $66S\ge1$ the target is immediate. Otherwise
+$(q+1)\delta\le S/16$ because $S<1/8$ and $\sigma'\ge2$.
+Since $N^{-2}\le S/4$ for $N\ge2$, the error terms above
+are at most $66S+\gamma$. This proves the conjecture with
+$c=2$ and $C=66$. If $M=1$ the unique oracle suffices, and if $N=1$
+the mixture fixes the single oracle cell for all $P\ge1$.
+In both cases the experiments coincide.
+
+\begin{thebibliography}{4}
+\bibitem{cap} AICR c/0010, \emph{Capping the Fixed Set}, Lemma 12 and Theorem 4.
+\url{https://github.com/crypto-conjura/crypto-conjura.github.io/pull/168}.
+\bibitem{CFHS} Sandro Coretti, Pooya Farshim, Patrick Harasser, and Karl
+Southern. \emph{Multi-Source Randomness Extraction and Generation in
+the Random-Oracle Model}, Section 1.4. ITC 2025.
+\url{https://eprint.iacr.org/2025/1258}.
+\bibitem{CDGS} Sandro Coretti, Yevgeniy Dodis, Siyao Guo, and John
+Steinberger. \emph{Random Oracles and Non-Uniformity}. EUROCRYPT 2018.
+\url{https://eprint.iacr.org/2017/937}.
+\bibitem{Hoeffding} Wassily Hoeffding. \emph{Probability Inequalities for
+Sums of Bounded Random Variables}. JASA 58(301), 1963.
+\url{https://doi.org/10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

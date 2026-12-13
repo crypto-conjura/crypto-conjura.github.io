@@ -1,0 +1,100 @@
+\documentclass{aicr-solution}
+\runninghead{SINGLE-SERVER SHUFFLE PIR}
+\hypersetup{pdftitle={A message-count lower bound for shuffle PIR},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0068}
+\cjtitle{A message-count lower bound for shuffle PIR}
+\cjresolves{With a fixed number of anonymous messages per query,
+polynomially many clients and sublinear download, negligible
+statistical error is impossible, including for nonlinear protocols.}
+
+\paragraph{Statement.}
+Consider a perfectly correct single-server shuffle PIR protocol
+for \(n\) database bits, with \(k\ge1\) anonymous messages per
+query from a finite alphabet. Clients use independent coins.
+The same deterministic server algorithm answers each message.
+For every client query multiset, suppose the ordered tuple of replies
+in a canonical ordering of that multiset has at most \(2^L\) possible
+values as the database varies, with \(L\le n\). If the protocol is
+\(\varepsilon\)-private at \(C\ge1\) concurrent queries, then
+\[
+ \boxed{\displaystyle
+ \varepsilon\ge\frac{1-L/n}{(3k)^k C^{k-1}}.}
+\]
+In particular, \(k\) must grow for negligible error at polynomial
+\(C\) when \(L=o(n)\). A fixed, framed \(L\)-bit download
+satisfies the reply-range premise.
+
+\paragraph{One-client histograms.}
+Let \(\mu_i\) be the law of the count vector of the \(k\) messages
+sent by a client requesting bit \(i\). For each possible histogram
+\(u\), let \(J(u)\) be the set of indices whose query law gives \(u\)
+positive probability. For each \(j\in J(u)\), fix a client state
+with histogram \(u\) and correct reconstruction for every database.
+Such a state exists because the finite union of the reconstruction
+failure events has probability zero. Reorder the canonical reply tuple
+to match this state. It determines bit \(j\). Thus the canonical
+replies jointly determine the \(|J(u)|\) database bits in \(J(u)\),
+and there are at least \(2^{|J(u)|}\) possible replies.
+Consequently \(|J(u)|\le L\). For any fixed \(i\), averaging over
+uniform \(j\) gives
+\[
+ \frac1n\sum_{j=1}^n\mu_i\{u:j\notin J(u)\}\ge1-L/n.
+\]
+For some \(j\) this lower bounds the total variation distance
+\(\delta=\operatorname{TV}(\mu_i,\mu_j)\), since the event has zero
+probability under \(\mu_j\).
+
+\paragraph{A histogram inequality.}
+For any two laws \(\mu,\nu\) on histograms of size \(k\), put
+\(P_\mu(z)=\sum_u\mu(u)z^u\), with one variable per message symbol.
+Write \(\varepsilon_0=\operatorname{TV}(\mu^{*C},\nu^{*C})\) for
+the distance between the independently summed count vectors.
+Let \(t=1/(3kC)\) and work modulo monomials of total degree greater
+than \(k\), with coefficient \(\ell_1\) norm \(\|\cdot\|\).
+The norm is submultiplicative by convolution and the triangle
+inequality. Define \(A=P_\mu(1+tz)\) and \(B=P_\nu(1+tz)\)
+in this ring.
+
+For a histogram law of size \(N\), the degree-\(j\) coefficients
+after the substitution \(z\mapsto 1+tz\) are
+\(\binom Nj t^j\) times the law obtained by choosing \(j\)
+of the \(N\) occurrences uniformly without replacement. This
+follows by expanding the product over the occurrences. The
+selection operation contracts total variation. At \(N=kC\),
+\[
+ \|A^C-B^C\|
+ \le 2\varepsilon_0\sum_{j=1}^k\binom{kC}{j}t^j
+ \le \varepsilon_0,
+\]
+since \(\binom Nj\le N^j\) and
+\(\sum_{j\ge1}(1/3)^j=1/2\). The constant term cancels.
+
+Factor \(A^C-B^C=C(A-B)Q\), where
+\(Q=C^{-1}\sum_{\ell=0}^{C-1} A^\ell B^{C-1-\ell}\).
+Each summand has nonnegative coefficients, constant term one,
+and degree-\(j\) coefficient mass
+\(\binom{k(C-1)}{j}t^j\), by evaluating all variables at the same
+indeterminate. The same geometric bound gives
+\(\|Q-1\|\le1/2\). The triangle inequality yields
+\(\|(A-B)Q\|\ge\|A-B\|/2\).
+The degree-\(k\) coefficients of \(A-B\) alone have norm
+\(2t^k\operatorname{TV}(\mu,\nu)\), so
+\[
+ \varepsilon_0\ge C t^k\operatorname{TV}(\mu,\nu).
+\]
+The shuffle preserves the total count vector. Privacy for the
+two profiles in which every client requests \(i\) or every client
+requests \(j\) gives \(\varepsilon\ge\varepsilon_0\) for
+\(\mu=\mu_i,\nu=\mu_j\). This proves the claim.
+
+\paragraph{Scope.}
+Theorem 6.5 of \href{https://eprint.iacr.org/2024/930}
+{Ishai, Kelkar, Lee and Ma}, published as Theorem 13 at ITC 2024,
+restricts the inner layer to constant-server additive PIR and bounds
+the query-vector spaces. The bound above covers arbitrary
+protocols with a fixed total message count and sublinear download.
+Its denominator can be superpolynomial when \(k\) grows.
+The general polylogarithmic communication question remains open.
+\end{document}

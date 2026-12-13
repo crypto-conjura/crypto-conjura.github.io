@@ -1,0 +1,105 @@
+\documentclass{aicr-solution}
+\runninghead{ADAPTIVE WORD LOCALITY}
+\hypersetup{pdftitle={Adaptive locality for a short word key}}
+\begin{document}
+
+\cjkicker{AICR \textperiodcentered{} PROOF ADDENDUM 0066}
+\cjtitle{Adaptive Locality for a Short Word Key}
+\cjresolves{For \(n\)-bit inputs and outputs, \(w=\Omega(\log^2 n)\),
+\(w\le n^2\), and \(O(\lceil kn/w\rceil)\) key words, the optimal
+adaptive locality is \(\Theta(\lceil kn/w\rceil)\) at statistical error
+\(2^{-n}\) throughout \(1\le k=O(\sqrt w)\). At \(k=\Theta(\sqrt w)\)
+this also matches the word-locality order in Theorem 5.10.}
+
+\paragraph{Finite bound.}
+Suppose a key consists of \(\ell\) words of \(w\) bits. For every
+key and input, evaluation reads at most \(t\le\ell\) distinct
+addresses, which may depend on earlier word values. Put
+\(B=\binom{\ell}{t}\) and \(d=\lceil tw/n\rceil+1\).
+If \(d\le k\) and \(2^n\ge 2dB\), then
+\begin{equation}
+d(1+\log_2 B)\ge n-1. \label{eq:finite}
+\end{equation}
+We use the selective test from the proof of Theorem 5.1 of
+Dodis, Lovett, and Wichs~\cite{DLW} and retain its exact number
+of unordered probe sets.
+
+For a fixed key, pad the address set used by each input to
+size \(t\). The input space splits into at most \(B\) classes
+according to the padded set. A largest class has size at
+least \(2^n/B\). Draw \(d\) distinct inputs uniformly. With
+probability at least \((2B)^{-d}\) all fall in that class,
+since at each draw at least \(2^n/(2B)\) of its inputs remain.
+In this event the combined evaluation reads at most \(t\) words.
+The bound holds for every key.
+
+For each fixed input tuple, consider all possible output tuples
+from keys whose evaluations together touch at most \(t\) distinct
+addresses. Run the evaluations in order. Assign the next word
+from a stream on each first visit to an address and reuse its
+value on subsequent visits. There are \(2^{tw}\) streams of
+length \(t\), and each determines at most one output tuple.
+All the possible output tuples are covered. The included Lean
+file proves this counting step for arbitrary finite adaptive
+decision trees.
+
+A random function lands in this set with probability at most
+\(2^{tw-dn}\le 2^{-n}\). Selective security on every input tuple
+bounds the real probability by \(2^{1-n}\), also after averaging
+over the input selection. Hence \((2B)^{-d}\le 2^{1-n}\), which
+gives \eqref{eq:finite}.
+
+\newpage
+\paragraph{Short keys.}
+Suppose \(w=\Omega(\log^2 n)\), \(w\le n^2\), \(2\le k\le
+\operatorname{poly}(n)\), and \(\ell=O(\lceil kn/w\rceil)\).
+Set \(L=n/\sqrt w\), \(\kappa=k/\sqrt w\),
+\(J=1+\log_2(1+\kappa)\), and
+\(\rho=\min\{\kappa,1/\sqrt J\}\). Then
+\[
+t=\Omega\!\left(\left\lceil\min\!\left\{\frac{kn}{w},
+                 \frac{n}{\sqrt{wJ}}\right\}\right\rceil\right).
+\]
+Suppose \(1\le t\le aL\rho\) for a fixed \(0<a\le 1/2\).
+Then \(\kappa L\ge1/a\), so the key bound gives \(\ell\le C\kappa L\).
+Also \(tw/n\le ak\le k-1\), so \(d\le k\).
+
+The binomial bound and the monotonicity of
+\(x\log_2(eC\kappa L/x)\) on \(0<x\le C\kappa L\) give
+\[
+\log_2 B
+\le t\log_2(eC\kappa L/t)
+\le C_a\,aL\rho J ,
+\]
+where \(C_a=O(1+\log(1/a))\) for fixed \(C\).
+At \(x=aL\rho\) the ratio inside the logarithm is \(eC/a\)
+if \(\rho=\kappa\), and \(eC\kappa\sqrt J/a\) otherwise.
+Since \(\rho\le1/\sqrt J\), \(J=O(\log n)\), and \(w=\Omega(\log^2 n)\),
+we have \(\log B=o(n)\).
+We also have \(\log d=O(\log n)\), so the size condition in
+\eqref{eq:finite} holds for large \(n\). Now \(d\le a\sqrt w\rho+2\)
+and \(\rho^2J\le1\). The product is bounded by
+\[
+d(1+\log_2 B)\le (C_a a^2+a+o(1))n.
+\]
+A small enough fixed \(a\) contradicts \eqref{eq:finite}.
+A zero-probe evaluator fails the one-input bound for \(n\ge2\).
+For \(k=1\), the support bound on one input forces \(t\ge\lceil n/w\rceil\).
+
+\paragraph{Matching construction.}
+If \(k=O(\sqrt w)\), then \(J=O(1)\) and the minimum is
+\(\Theta(kn/w)\). Store the \(k\) independent coefficients of a
+polynomial over \(\mathbb F_{2^n}\) and read all \(\lceil kn/w\rceil\)
+words. Polynomial interpolation gives perfect \(k\)-wise independence,
+including for adaptive inputs. When \(k=\Theta(\sqrt w)\), this also
+matches the order of the almost-independent word construction in
+Theorem 5.10 of Dodis, Lovett, and Wichs~\cite{DLW}. The general
+adaptive gap for growing \(k/\sqrt w\) remains open.
+
+\begin{thebibliography}{1}
+\bibitem{DLW} Y. Dodis, S. Lovett, and D. Wichs.
+\emph{Locally Computable High Independence Hashing}.
+STOC 2026 and IACR ePrint 2026/622.
+\url{https://eprint.iacr.org/2026/622}
+\end{thebibliography}
+\end{document}

@@ -22,10 +22,10 @@ status:
 difficulty:
   reach: new-idea
   by: ai
-  note: "A short list of high-agreement inputs replaces the equal-input exception in the universal hashing proof. The unrestricted loss in the statement omits two necessary parameters."
+  note: "A bound on guessing input blocks from other outputs gives the sharp worst-case limiting error in a one-bit regime. The unrestricted loss omits two necessary parameters."
 status_summary: >-
-  An extractor's entropy threshold and error must enter the loss.
-  With both controlled, a collision bound gives multi-instance extraction for every strong seeded extractor.
+  Every strong extractor admits a bound in terms of its entropy threshold and error.
+  The unrestricted loss fails. In a one-bit regime the upper and lower bounds agree in the limit.
 status_updated: 2026-12-13
 relations: []
 lean:
@@ -112,7 +112,7 @@ extractor is not known to have.
 
 ## Proof
 
-[Four-page note](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Finite checks](check.py)
+[Six-page note](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Finite checks](check.py)
 
 **What fails.** The refutation concerns the quantitative AICR wording.
 Guan, Wichs and Zhandry pose their question without a proposed parameter
@@ -125,36 +125,47 @@ total variation. The note gives a separate example with a small
 threshold showing why the error must also scale with $t$.
 
 **A positive transfer.** Let the extractor be strong at min-entropy
-$k$ with error $\delta$. Put $B=\log_2(4\cdot 2^m t/\varepsilon^2)$.
-If $\delta\le 2^{-B}$, the definition holds with
+$k$ with error $\delta$. Put $L=\log_2(4t/\varepsilon)$. If
+$\delta\le\varepsilon/(4t)$, the definition holds with
 $$
-\beta\ge\alpha-\frac{k+B+\log_2(2/\varepsilon)/t}{n}.
+\beta\ge\alpha-\frac{K+\log_2(2/\varepsilon)/t}{n},\qquad
+K=k+m+\frac{(L+1)(m+L)}{\log_2(2/\varepsilon)}.
 $$
 The index set is chosen before the seeds. It and the unselected inputs
 can even be revealed in both experiments.
 
-**Why it works.** For each fixed input $x$, at most $2^k$ inputs
-agree with it on more than a $2^{-m}+\delta$ fraction of the seeds.
-Otherwise the uniform distribution on that list would violate the
-ordinary extractor guarantee. In the collision argument of
-[Dinur, Stemmer, Woodruff and Zhou, Lemma 6.4 and Appendix D](https://eprint.iacr.org/2023/171),
-replace equal inputs by membership in these lists. A min-entropy bound
-on every subtuple controls the probability of hitting many lists at once.
+**Why it works.** In each piece of the dense-source decomposition
+of [Dinur, Stemmer, Woodruff and Zhou, Appendix D](https://eprint.iacr.org/2023/171),
+a small list can account for all the inputs on which a fixed test
+has excessive advantage. The issue is that the list can depend on the
+other outputs. The recursion on page 2 bounds the probability of
+guessing a block with such a list. Page 3 then tracks the overlap of
+the real and ideal distributions as each output is added.
+
+**A matching limit.** Fix an entropy rate $\alpha>0$ and $c>0$.
+Let $t=n$ grow, $m=1$, $k=4\lceil\log_2 t\rceil$ and $\delta=c/t$.
+For every such extractor and source one can replace an
+$\alpha-o(1)$ fraction of outputs with error at most
+$1-e^{-\alpha c}+o(1)$. The example on page 6 shows this is sharp.
+This comparison uses the original output experiment. It does not
+reveal the unselected inputs.
 
 ## Discussion
 
-For $k=O(m+\log(t/\varepsilon))$ and the indicated error, the fraction
-lost is $O((m+\log(t/\varepsilon))/n)$. The proof uses no hinting or
-linearity. Applying the collision estimate directly to polynomial
-evaluation followed by a random multiplier and truncation gives that
-loss with seed length $O(\log n+m+\log(t/\varepsilon))$. Compare
-[Guan, Wichs and Zhandry, Corollary 3.4](https://eprint.iacr.org/2023/409)
-for the two original constructions.
+The guessing argument needs no hinting or linearity. When
+$\delta\le\varepsilon^2/(4\cdot 2^m t)$, a second proof gives
+$K=k+\log_2(4\cdot 2^m t/\varepsilon^2)$. It combines the
+list bound in [Guan, Wichs and Zhandry, Section 3.2](https://eprint.iacr.org/2023/409)
+with the collision argument of [Dinur, Stemmer, Woodruff and Zhou, Lemma 6.4](https://eprint.iacr.org/2023/171).
+Applying the collision estimate directly to polynomial evaluation
+and truncation gives seed length $O(\log n+m+\log(t/\varepsilon))$
+and loss $O((m+\log(t/\varepsilon))/n)$. Compare Corollary 3.4
+of the original paper.
 
 ## Open obligations
 
-- [ ] Check the transfer bound independently and compare the short-seed parameters with subsequent work.
-- [ ] Determine whether the exponential dependence on output length in the ordinary error requirement can be relaxed.
-- [ ] Formalize the list bound, decomposition and collision estimate.
+- [ ] Check the guessing recursion, overlap bound and asymptotic example independently.
+- [ ] Determine the smallest entropy loss at ordinary error of order $\varepsilon/t$.
+- [ ] Compare the transfer and short-seed parameters with subsequent work and formalize the proofs.
 
 :::

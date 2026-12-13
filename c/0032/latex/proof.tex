@@ -1,0 +1,386 @@
+\documentclass{aicr-solution}
+\runninghead{QUANTUM IND-CPA SEPARATIONS}
+\hypersetup{pdftitle={Four witnesses for the quantum IND-CPA implication table}}
+\newcommand{\nr}{\not\Rightarrow}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\rd}{\mathrm{ror}}
+\newcommand{\one}{1\mathrm{ct}}
+\newcommand{\two}{2\mathrm{ct}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0031, 0032, 0033}
+\cjtitle{Four witnesses for the quantum IND-CPA implication table}
+\cjresolves{Assuming quantum-secure one-way functions, the six
+non-implications proposed by Carstens, Ebrahimi, Tabia and Unruh
+in Section 9 of [1] hold in the standard model. They decide the
+41 question marks of Table 1 by transitivity.}
+
+\paragraph{The distinction.}
+In a standard query one can choose a Fourier character of the
+ciphertext. An embedding query supplies a blank target, so the
+character obtained by Fourier measurement is random. An erasing
+query can instead send a character of the plaintext straight through
+an affine permutation. These three ways of accessing a linear map
+give different information, even when the map is freshly translated.
+
+Here are the witnesses. The panel numbers refer to Figure 1 of [1].
+Each row uses one perfectly correct, randomized symmetric encryption
+scheme. No row assumes the conjectures proved in another row.
+\begin{center}
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+ & Secure & Insecure & Main distinction\\
+\midrule
+A & $P_4$ & $P_6$ & selecting a character\\
+B & $P_3,P_{12}$ & $P_{11}$ & learning across calls\\
+C & $P_8,P_{12}$ & $P_7$ & matching two outputs\\
+D & $P_2$ & $P_9,P_{10}$ & a rare set of characters\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three rows include c/0031, c/0032 and c/0033 respectively.
+The $P_{10}$ conclusion in row D is additional. Theorem 39 of [1]
+gives $P_2\nr P_{10}$ in the quantum random oracle model.
+
+\paragraph{Games.}
+Write $f(x)=\mathrm{Enc}_k(x;r)$ for a single call, with coins fixed
+throughout its superposition and fresh across calls. Standard (ST)
+access adds $f(x)$ into an arbitrary target by XOR. Embedding (EM)
+access maps $\ket{x}$ to $\ket{x,f(x)}$. Erasing (ER) access maps
+$\ket{x}$ to $\ket{f(x)}$. Classical (CL) calls take and return
+classical strings. In real-or-random ($\rd$) challenges the hidden bit
+selects $f$ or $f\circ\pi$, with a fresh uniform plaintext permutation
+$\pi$. For two ciphertexts ($\two$), encrypt the two messages in the
+order selected by the bit using independent coins. EM retains both
+original message registers in place. ER consumes them. An ER
+one-ciphertext ($\one$) challenge discards the unselected message and
+applies ER to the selected one.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Panel & Learning & Challenge used here\\
+\midrule
+$P_2$ & ST & many ST $\rd$\\
+$P_3$ & CL & one ER $\two$\\
+$P_4$ & ER & many ER $\rd$\\
+$P_6$ & ST & classical $\one$\\
+$P_7$ & CL & one EM $\two$\\
+$P_8$ & CL & one ER $\one$\\
+$P_9$ & CL & one ER $\rd$\\
+$P_{10}$ & ER & classical $\one$\\
+$P_{11}$ & EM & classical $\one$\\
+$P_{12}$ & CL & one ST $\rd$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Learning permits polynomially many adaptive queries, including after
+a challenge. We use the EM definition of $P_{11}$ in Figure 1 and
+c/0032. The list on page 5 of [1] repeats ER from $P_{10}$.
+One classical challenge suffices in all three negative results with
+classical challenges.
+
+\paragraph{Parameters and hybrids.}
+Write $\lambda$ for the security parameter, $n$ for a polynomial
+message length at least $\lambda$, and $N=2^n$. Use binary vectors,
+with $+$ denoting XOR. Each encryption sends its fresh uniform
+$\lambda$-bit nonce $r$ in the clear along with the displayed payload.
+In D it also sends a flag. When conditioning on the nonce in an ST call,
+its action on the nonce target is still the specified XOR.
+
+We use independent pseudorandom functions (PRFs) $F_K,G_J$ secure
+against quantum algorithms, available from quantum-secure one-way
+functions [2]. Only classical PRF inputs are needed. All outputs have
+polynomial length. One may concatenate domain-separated calls.
+Take $n$ large enough to include the key $K$ padded injectively with
+zeros, written $\bar K$. For $F_K$ one can fix the key length first,
+then expand its output with a pseudorandom generator to any required
+polynomial length. In an ideal random-function hybrid this expansion
+must also be replaced by uniform strings on distinct inputs, by a
+polynomial hybrid over those inputs.
+
+With at most $q$ encryptions the probability of a repeated nonce
+is at most $\binom q2 2^{-\lambda}$, counting both slots of a double
+challenge. We may abort on repeats. Thus switched functions supply
+fresh independent strings. The simulator samples the nonce itself,
+gets the PRF output classically, then implements the prescribed
+coherent map. Each ER map admits efficient reversible implementation
+because the plaintext is efficiently recoverable with the known call
+parameters. In particular an intermediate copy of the input can be
+uncomputed. We specify the order of switches whenever a key also
+occurs outside its PRF.
+
+For a fresh permutation used once, the averaged channel depends only on
+the joint law of $\pi(x),\pi(x')$ for each pair $x,x'$. This follows by
+expanding the density operator in the matrix units
+$\ket{x}\bra{x'}$ with arbitrary target and reference blocks. Hence
+a fresh uniform affine permutation suffices to simulate the random
+branch even inside a reduction. It sends a point to a uniform point
+and an ordered distinct pair to a uniform ordered distinct pair.
+This observation also proves one-call ST security whenever the joint
+law of the two ciphertext images is invariant under relabeling inputs.
+
+All uniform invertible binary matrices can be sampled by trying random
+matrices and testing rank. Success per trial is
+$\prod_{j=1}^n(1-2^{-j})>1/4$ (bound the tail after the first two
+factors by $1-\sum_{j\ge3}2^{-j}$). Cap at $\lambda^2$ attempts
+and use a valid fallback. We analyze exact uniform draws, since
+the total statistical change is negligible.
+
+\paragraph{A bound for erasing queries.}
+For fixed prior state write the input with reference as
+$\rho=\sum_{x,x'}\ket{x}\bra{x'}\otimes\rho_{xx'}$. Positivity gives
+$\|\rho_{xx'}\|_1\le\sqrt{p_xp_{x'}}$, where
+$p_x=\Tr\rho_{xx}$. Indeed purify, take the two corresponding
+vectors and use trace norm duality on the reference. Thus
+$\sum_{x,x'}\|\rho_{xx'}\|_1\le N$.
+Suppose that, after averaging fresh coins, each off-diagonal matrix
+unit has output trace norm at most $\eta$. The channel then differs
+from first measuring the input in trace norm by at most $N\eta$,
+including on entangled inputs. The estimate applies after any
+permutation. Two independent channels can be replaced in succession
+at twice the cost, keeping the other wire as reference. In an adaptive
+interaction we sum such bounds by trace norm contractivity and a
+hybrid over calls.
+
+A useful suffix is $Ax+g$, where $A$ is a fresh uniform $h$ by $n$
+binary matrix and $g$ an independent uniform $h$-bit vector. For
+$x\ne x'$ the two suffixes are independent uniform. The average
+outer product is the all-ones matrix divided by $2^{2h}$, of trace
+norm $2^{-h}$. Tensoring with any other fixed output outer product of
+unit vectors preserves this norm. We use $h=2n$ in A and B. The
+corresponding cost per ER call is at most $2^{-n}$.
+
+\paragraph{A. Erasing security versus a chosen character.}
+Let $G_J(r)$ supply $A,g$ as above and one more bit $t$. Send
+\[
+  \big(x+F_K(r),\ Ax+g,\ \bar K\cdot x+t\big).
+\]
+The first component gives perfect decryption. Switch $G_J$ first,
+with $K$ known. Conditional on $K$, each fresh ER learning or
+challenge call can be replaced by a measured call at cost $2^{-n}$.
+After measurement the suffix and bit are independent uniform, even
+given the measured message and $K$. Sample them directly. Now the
+only use of $K$ is in $F_K$, so switch it as well. The entire payload
+is uniform and the measured message is discarded. This is a
+replacement channel on the plaintext, independent of the challenge
+bit. This proves $P_4$ security.
+
+For one ST learning query put the message in uniform superposition,
+the last target qubit in $\ket{-}$ and every other target qubit,
+including the nonce target, in $\ket{+}$. The resulting phase is
+$(-1)^{\bar K\cdot x+t}$. Hadamards on the message give $\bar K$
+with certainty. With $K$ the classical challenge is decrypted exactly.
+This proves $P_4\nr P_6$.
+
+\paragraph{B. Two fresh matrices versus many evaluations.}
+Draw a secret uniform $B\in\GL_n(\F_2)$ and independent uniform
+$h$ by $n$ binary matrices $U,V_1,\ldots,V_\lambda$, all independent
+of $K,J$. With $e_1$ the first vector of the $h$-dimensional basis, set
+\[
+ A_r=U+\sum_{i=1}^{\lambda}r_i V_i+r_1r_2 e_1\bar K^\top .
+\]
+For $\lambda\ge2$ send
+\[
+   \big(Bx+F_K(r),\ A_r x+G_J(r)\big).
+\]
+Invert $B$ after removing the first pad to decrypt.
+
+Switch $G_J$ first. Every classical learning suffix is then fresh
+uniform, so generate it without referring to the matrices. For any
+two distinct challenge nonces the two $A_r$ values are independent
+uniform even conditional on $K,B$. Indeed the constant and one
+coordinate on which the nonces differ give two independent matrix
+values after fixing all other coefficients. A single value is also
+uniform. Thus we can sample the challenge matrices independently
+without using $\bar K$. This is an equality of the joint experiment:
+no classical suffix, even after the challenge, needs those matrices.
+Now switch $F_K$.
+
+In $P_3$ we have two independent uniform suffix maps with pads.
+Condition on $B$. Measuring the two selected inputs first costs at
+most $2^{1-n}$ in trace norm, after which the payloads are uniform.
+Discarding both messages leaves the same reference marginal for
+either ordering. This gives $P_3$ security.
+
+In $P_{12}$ there is one ST challenge. All classical replies now
+carry no information about $B$. On two distinct inputs the first
+components are a uniform ordered distinct pair, while the second
+components are two independent uniform strings independent of the
+first pair. On coincident inputs the single payload is uniform.
+The one-call observation proves $P_{12}$ security.
+
+For EM learning, query the uniform superposition. Read the nonce and
+apply Hadamards to the retained message and both payloads. The payload
+labels $y\in\F_2^n,z\in\F_2^h$ are independent uniform and the
+message label is
+\[
+ w=B^\top y + A_r^\top z .
+\]
+Indeed the pads contribute only a phase. The remaining sum is
+\[
+  \sum_x(-1)^{x\cdot(w+B^\top y+A_r^\top z)} .
+\]
+For each of the $n$ output coordinates of $w$ this is a linear
+equation with the same known row
+\[
+ (y^\top,z^\top,r_1 z^\top,\ldots,r_\lambda z^\top,r_1r_2 z_1)
+ \quad\text{of length }D=n+(\lambda+1)h+1.
+\]
+The last unknown in each column is the corresponding bit of $\bar K$.
+Every nonzero linear combination of row entries is a nonzero
+multilinear polynomial of degree at most three in uniform bits.
+It is nonzero with probability at least $1/8$: fix the variables
+outside a highest-degree monomial, whose coefficient survives every
+fixing, and use uniqueness of the multilinear representation.
+The rows are independent even for fixed encryption keys. With
+$16(D+\lambda)$ calls the probability of a nontrivial null vector is
+at most $2^D(7/8)^{16(D+\lambda)}$. Solving the systems therefore
+recovers $B,K$ with overwhelming probability. This suffices for a
+classical challenge and proves both $P_3\nr P_{11}$ and
+$P_{12}\nr P_{11}$.
+
+\paragraph{C. One random injection versus two linked outputs.}
+Here let $h$ be the least power of two at least $4\lambda$,
+$n=3h/4$, $M=2^h$ and $E=\F_{2^h}$. Fix a binary linear injection
+$i:\F_2^n\to E$ with efficient left inverse on its image.
+Choose $a$ uniformly in $E^\times$ and send
+\[
+ a\,i(x)+F_K(r)\in E .
+\]
+Removing the pad and dividing by $a$ gives the encoded message.
+One may remap a zero draw of $a$ to one at cost at most $1/M$.
+For an explicit field representation start with $\F_2,c=1$ and
+repeatedly adjoin a root $s$ of $X^2+X+c$, replacing $c$ by $cs$.
+The absolute trace of $c$ remains one since the relative trace of
+$s$ is one. At each stage $X^2+X$ has image the trace-zero subspace
+by its two-element kernel, so the quadratic is irreducible. The tower
+uses polynomial-time arithmetic by recursive quadratic multiplication
+and repeated squaring. Use padding for $i$ in a fixed basis.
+
+Switch $F_K$. Classical replies are now uniform independently of $a$.
+For the single challenge the two images of distinct inputs are
+uniform distinct elements of $E$: their difference is $a$ times a
+fixed nonzero difference and the translation is uniform. This proves
+$P_{12}$ security. For an ER call the averaged off-diagonal output is
+$(J_M-I)/(M(M-1))$, where $J_M$ is all ones. Its trace
+norm is $2/M$ by its eigenvalues. The diagonal output is $I/M$.
+Hence the channel is within $2N/M$ of replacement, proving $P_8$
+security even when the two submitted messages are entangled and one
+is discarded.
+
+In the EM two-ciphertext game put both inputs in independent uniform
+superpositions. Label output characters by
+$x\mapsto(-1)^{\Tr_{E/\F_2}(u x)}$. This is just a relabeling of
+Hadamard outcomes by the nondegenerate trace pairing. Write
+$L:E\to\F_2^n$ for restriction of these characters to the image of
+$i$, so $L(u)\cdot m=\Tr_{E/\F_2}(u i(m))$. It has rank $n$.
+As in B, Fourier measurement gives independent uniform output labels
+$u,v\in E$ and the two retained input labels
+\[
+   \big(L(au),L(av)\big)\quad\text{or}\quad\big(L(av),L(au)\big)
+\]
+according to the order. The translations contribute only phases.
+For each ordering check by binary linear algebra whether some nonzero
+multiplier fits both equations. The true ordering always fits.
+For the opposite ordering a fixed candidate $a'$ must satisfy
+\[
+ L(au+a'v)=L(av+a'u)=0 .
+\]
+For $a'=a$ this has probability $1/N$. Otherwise the map inside
+the two restrictions is invertible over $E$, since its determinant
+is $(a+a')^2$. The probability is $1/N^2$. A union bound gives at
+most $1/N+M/N^2$ for an ambiguous ordering. This is negligible and
+proves $P_8\nr P_7$ and $P_{12}\nr P_7$. In particular the EM
+real-or-random challenge alone is secure by restricting ST to blank
+targets. It is the joint return that exposes the relation.
+
+\paragraph{D. Standard queries versus an erasing character.}
+Let $t=e_1\in\F_2^n$, let $\ell$ be the bit length of $K$, and take
+$n\ge\ell+\lambda+1$. Put
+\[
+ S_K=\{v\in\F_2^n:v_1=1,\ (v_2,\ldots,v_{\ell+1})=K\}.
+\]
+Choose a fresh independent fair flag. Send it, the nonce, and
+$Ax+b$ with $A$ invertible. On flag zero use $G_J(r)$ to sample an
+independent uniform translation $b$ and a uniform $A$ subject to
+$A^{-\top}t\in S_K$. On flag one use $F_K(r)$ to sample a uniform
+unrestricted affine permutation. Invert the indicated affine map to
+decrypt. For the restricted draw choose the first column of
+$A^{-\top}$ uniformly in $S_K$ and complete by uniform columns
+conditioned on invertibility. The success probability is still at
+least $1/4$. Use a deterministic basis completion on timeout.
+
+Switch $G_J$ with $K$ known. Consider a flag-zero ST call conditional
+on $K,r$ and on any input permutation $\pi$ (identity for learning).
+In the Fourier basis of the payload target, label $y$ acquires phase
+\[
+ (-1)^{y\cdot b+(A^\top y)\cdot\pi(x)} .
+\]
+Averaging $b$ kills all blocks between distinct $y$ labels, including
+for entangled targets. For $y=0$ there is no remaining phase.
+For fixed $y\ne0$, $A^\top y=t$ with probability
+$1_{y\in S_K}/|S_K|$. Conditional on a different image,
+$A^\top y$ is uniform outside $\{0,t\}$: fix the first column of
+$A^{-\top}$ different from $y$ and use uniform basis completion.
+Equivalently right multiplication of $A^{-\top}$ by any invertible
+map fixing $t$ preserves its law and acts transitively on the other
+nonzero preimages.
+
+Thus for every $y\ne0$ the total variation from the unrestricted
+image law is at most $1/|S_K|+1/(N-1)$. Each surviving block is a
+mixture of unitary phase actions, so its trace norm error is bounded
+by twice this number times the block weight. The weights sum to
+one. The flag and nonce target actions are the same in both channels.
+We may therefore replace all flag-zero calls by independent uniform
+affine maps at negligible total cost, even conditional on $K$.
+Now switch $F_K$. Both flags give a fresh uniform affine map, so
+every ST call is invariant under permuting its input in the averaged
+channel. This proves $P_2$ security against polynomially many calls.
+
+For an ER challenge send the character
+$N^{-1/2}\sum_x(-1)^{t\cdot x}\ket{x}$. With real input its measured
+output frequency is exactly $A^{-\top}t$, by changing variables.
+On flag zero its first bit is one. With a randomly permuted input,
+the sign pattern is uniformly balanced, also after any fixed affine
+permutation. Its Fourier weight at zero is zero and its expected
+weight is equal on all nonzero labels by linear symmetry. Thus the
+chance of first bit one is $N/(2(N-1))$. Testing on flag zero and
+guessing on flag one gives constant advantage in $P_9$.
+
+An ER learning query on the same character with flag zero also
+reveals $K$ in the following $\ell$ bits. A subsequent classical
+challenge with flag one can then be decrypted. These flags occur
+together with probability $1/4$, and a random guess otherwise
+suffices. This gives $P_2\nr P_{10}$ without a random oracle.
+
+\paragraph{Table closure and credit.}
+The six comparisons were identified in Section 9 of [1]. For
+each witness $P_a\nr P_b$ mark every open $(c,d)$ for which
+$P_a\Rightarrow P_c$ and $P_d\Rightarrow P_b$. The same witness
+proves $P_c\nr P_d$. Using the implication edges of Figure 1,
+the respective counts for $(2,9),(3,11),(4,6),(8,7),(12,7),(12,11)$
+are $5,23,7,10,5,7$. The union has size 41, with overlaps counted
+once. The accompanying finite calculation for c/0032 verifies these
+counts and minimality for the transcribed table. It does not verify
+the cryptographic proofs. In particular the 41 cells are consequences
+of six comparisons, not 41 independent constructions.
+
+\smallskip
+\noindent [1] T.~V. Carstens, E.~Ebrahimi, G.~Tabia and D.~Unruh,
+\emph{Relationships between quantum IND-CPA notions},
+\href{https://eprint.iacr.org/2020/596}{ePrint 2020/596},
+13 October 2021 revision. See especially Section 3, Lemma 9,
+Theorems 39--40 and Section 9.
+
+\smallskip
+\noindent [2] M.~Zhandry, \emph{How to Construct Quantum Random
+Functions}, FOCS 2012,
+\href{https://eprint.iacr.org/2012/182}{ePrint 2012/182}.
+\end{document}

@@ -1,0 +1,92 @@
+\documentclass{aicr-solution}
+\runninghead{PARITY-TOLERANT CIRCUITS}
+\hypersetup{pdftitle={Exact correctness and parity simulation},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0071}
+\cjtitle{Exact correctness and parity simulation}
+\cjresolves{Ma and Song construct an efficient simulator with
+negligible correctness error. We show that a shared unary wire
+simulator cannot attain negligible error and exact correctness,
+even for a single parity query.}
+
+\paragraph{The published construction.}
+\href{https://opencryptology.org/2026/1154/versions/20261113T063034Z.pdf}
+{Ma and Song, Theorem 6.5 and Appendix C.2}, construct polynomial-size
+strong \(t\)-parity leakage-tolerant circuits with a simulator running
+in time \(\mathrm{poly}(|f|,t,\kappa)\). Definition 4.9 gives one
+randomized wire predictor \(L_W\) sampled independently of the
+leakage query. Each predicted wire depends on at most one bit of
+\(z=(x,y)\).
+For fixed simulator randomness write \(L_W(z)=Az+b\) over
+\(\mathbb F_2\), and write a \(t\)-parity query as \(M\).
+The first simulator stage requests \(MAz\) and stores \(Mb\).
+The second adds that stored vector to the answer. This implements
+the two stages in the AICR statement without increasing the number
+of parity queries or the statistical error. It specializes their
+Lemma 4.10 to parities without constant terms in the query.
+
+Definition 4.7 allows negligible correctness error, and Section 3.2
+identifies an exceptional choice of coins in the randomness generator.
+Thus the published construction supplies the efficient simulator under
+relaxed correctness. The AICR statement also asks for equality of the
+output distributions.
+
+\paragraph{A one-parity obstruction.}
+Let \(C\) be a perfectly correct randomized fan-in-two Boolean
+circuit computing the parity of \(n\ge4\) input bits. It has \(G\)
+deterministic gates and independent uniform random input bits.
+Suppose one distribution of wire predictors \(W(x,y)\), chosen
+independently of the query, simulates every single wire parity
+within statistical distance \(\varepsilon\) for each \(x\) at
+\(y=f(x)\). Each predicted wire reads at most one coordinate of
+\((x,y)\), with arbitrary negation or constants. Then
+\[
+ \varepsilon\ \ge\ \frac{1}{n+2G+1}.
+\]
+The proof uses the local consistency checks of Ma and Song,
+Theorem A.1, and replaces their three-wire probes by separate
+one-parity comparisons.
+
+For an even-parity input \(x\), test the predicted assignment
+\(W(x,0)\). Each of the \(n\) input mismatches and the one output
+mismatch has probability at most \(\varepsilon\). For a gate
+with truth table \(g\) and wire values \(a,b,c\), write
+\[
+ 1_{\{c\ne g(a,b)\}}
+ =\frac12-\frac12\sum_{u,v\in\{0,1\}}
+    \widehat s_{u,v}(-1)^{c\oplus ua\oplus vb},
+ \qquad s(a,b)=(-1)^{g(a,b)}.
+\]
+Here \(\widehat s\) is the normalized Walsh transform of \(s\).
+Parseval and Cauchy--Schwarz give \(\sum|\widehat s_{u,v}|\le2\).
+One parity comparison bounds the change of each signed expectation
+by \(2\varepsilon\). Real gates are consistent, so the simulated
+gate fails with probability at most \(2\varepsilon\).
+
+Fix the predictor coins and compare uniform even and odd inputs,
+keeping its output argument equal to zero. Every gate check
+depends on at most three input coordinates. Each input comparison
+depends on at most two, and the output comparison on at most one.
+Their marginals are identical under the two parity classes,
+by flipping one unused input coordinate. Thus under a uniform
+odd input the sum of the failure probabilities is at most
+\((n+2G+1)\varepsilon\) as well, after averaging over the
+predictor coins.
+
+Every assignment for an odd input must fail at least one check.
+If it passed all checks, its random-wire bits would be a possible
+tape for \(C\) yielding the incorrect output zero. Therefore the
+sum of failure probabilities is at least one. This proves the bound.
+It holds even for an inefficient predictor of the specified form.
+
+\paragraph{Scope.}
+A standard simulator can depend on the leakage query.
+For the parity function, an ordinary XOR circuit is itself
+exactly correct and standard parity-tolerant, since each wire is
+linear in the input and each query pulls back to input parities.
+The lower bound concerns the shared unary predictor model.
+The exact-correctness compiler with query-dependent simulation
+remains open. Lean checks the pullback, gate expansion, local
+error coefficient, and parity-flip identities.
+\end{document}

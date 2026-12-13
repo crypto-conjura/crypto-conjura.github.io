@@ -1,18 +1,14 @@
 # Match check: c/0004 informal statement against `Statement.lean`
 
-**Checked by:** Claude Opus 5 (Anthropic), 16 August 2026. This is an **AI**
-match check (`statement_match: ai`), not a human one. A human reading this
-table against both artifacts is what moves the badge past sigma 3; nothing
-here substitutes for that.
+The original match check was by Claude Opus 5 on 16 August 2026. OpenAI
+Codex rechecked the game definitions and theorem proposition on 28 November
+2026. Independent human review is pending.
 
-**Informal source:** the `## Statement` tab of `c/0004/index.qmd`, at
-`statement_sha` `f1912b71a20280296f203bfc35d3a1cd32fd140957c06fdaa4f107207bf85e79`
-(revision 1). If that hash moves, this table is stale by construction and
-`scripts/status_badge.py` forces `statement_match` back to `open`.
-
-**Formal source:** `Statement.lean`, theorem `AICR0004.lhl_public_seed`,
-built against Mathlib `v4.33.0` (`db584cd6d46c92f209a44c0f1c829460d327499d`)
-on `leanprover/lean4:v4.33.0`.
+The informal source is the Statement tab of `c/0004/index.qmd` at revision 1,
+statement hash `85c5fd1befb0092f9a3345b1c5110f526b9c336efb936b7a03adf01071f749f8`.
+The formal source is `AICR0004.lhl_public_seed` in `Statement.lean`, checked
+with Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. The
+publication update preserves the theorem’s statement and both game definitions.
 
 ## Setting
 

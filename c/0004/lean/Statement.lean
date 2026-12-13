@@ -2,8 +2,8 @@
 Leftover Hash Lemma extraction bound for unpredictable random-oracle sources,
 public seed.  AICR statement c/0004.
 
-This file states the conjecture.  It does not prove it: `lhl_public_seed`
-below is the one `sorry` in the file.
+This file states and proves the public-seed conjecture. The proof uses
+`PublicSeedProof` and preserves the original game and quantifiers.
 
 What is different here from c/0001 through c/0003 is that nothing is
 `opaque`.  Those files abstract the object under study behind an opaque
@@ -17,9 +17,8 @@ element-by-element correspondence.
 
 Design notes.
 
-* Everything in sight is finite, so the randomness is `PMF` (finitely
-  supported probability mass functions) rather than measure theory.  A
-  probability is then just the mass a `PMF Bool` puts on `true`.
+* The games use discrete probability mass functions. A game success
+  probability is the mass a `PMF Bool` puts on `true`.
 * "Computationally unbounded, and receives the entire function table of `H`
   as an explicit input" is modelled by letting the source, the predictor and
   the distinguisher be *arbitrary functions* of the table.  There is no
@@ -35,6 +34,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Real.Sqrt
+import PublicSeedProof
 
 namespace AICR0004
 
@@ -131,7 +131,10 @@ theorem lhl_public_seed :
           extAdv S Dist ≤
             c * (Real.sqrt (ε * Fintype.card R)
                  + Real.sqrt (Real.logb 2 (Fintype.card D) / Fintype.card K)) := by
-  sorry
+  obtain ⟨c, hc, hbound⟩ := Lhl.PublicSeed.publicSeedConjecture_holds
+  refine ⟨c, hc, ?_⟩
+  intro K D R Z _ _ _ _ _ _ _ _ ε hε0 hε1 S hS Dist
+  exact hbound K D R Z ε S Dist hε0 hε1 hS
 
 /-! ## Sanity lemmas
 

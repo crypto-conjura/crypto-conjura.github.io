@@ -9,20 +9,21 @@ topics: [quantum-cryptography, quantum-encryption-notions]
 model: standard
 form: separation
 assumption_class: falsifiable
-category: research-open
+category: research-solved
 status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The obstruction is named in the source and is structural rather than a missing calculation: a reduction from a Boneh-Zhandry adversary into the erasing real-or-random game must answer standard-model learning queries using only erasing queries, and an erasing query consumes its input register while no-cloning forbids keeping a copy. Both directions of the pair are unresolved in the standard model, so a separating scheme has to be built rather than borrowed."
+  note: "A random linear suffix suppresses coherence in an erasing query. A standard query can select a character that ignores the suffix."
   by: ai
-status_summary: "Open: whether erasing real-or-random security implies Boneh-Zhandry security. The reverse non-implication is proved only in the quantum random oracle model, and this direction is one of six non-implications the source paper conjectures and does not prove."
-status_updated: 2026-08-19
+status_summary: >-
+  Under quantum-secure one-way functions, $P_4$ does not imply $P_6$, and the converse also fails in the standard model.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
@@ -30,13 +31,13 @@ sources:
   - {cite: "Carstens, Ebrahimi, Tabia, Unruh, Relationships between quantum IND-CPA notions, Cryptology ePrint Archive, Report 2020/596, revision of 2021-10-13", url: "https://eprint.iacr.org/2020/596"}
 revision: 1
 statement_sha: "5265cfa563c3f0c1cca567e1d5d1e55959406fcb57eb730f02b9880475cafa21"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -69,30 +70,31 @@ The assumption is the source's own: it states that *all* of its non-implications
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Shared proof](/c/0032/pdf/proof.pdf) · [LaTeX source](/c/0032/latex/proof.tex) · [Finite checks](/c/0032/verify_witnesses.py)
 
-Open, and open in a specific place.
+**Witness A.** An independent pseudorandom function of the nonce
+supplies a random affine suffix and a mask for one extra bit.
+After replacing this function by fresh coins, the trace norm cost of
+measuring the input before each erasing query is at most $2^{-n}$.
+The extra bit is then uniform. A second function switch hides the
+classical message, giving $P_4$ security even for adaptive queries.
 
-**What the source settles around it.** $P_1 \Rightarrow P_6$ and $P_1 \Rightarrow P_4$; $P_4 \not\Rightarrow P_1$; and, **in the quantum random oracle model only**, $P_6 \not\Rightarrow P_4$. So one direction of this pair is known, under an idealised assumption, and the other is not known at all.
-
-**Why the obvious reduction fails.** To show $P_4 \Rightarrow P_6$ one would take an adversary against $P_6$ and run it inside the $P_4$ game — which requires simulating standard-model learning queries with erasing ones. The source names the obstruction directly: *"To show the implication, we need to simulate ST queries with ER queries that is non-trivial due to no-cloning theorem."* An erasing query does not return the message register, and no-cloning forbids retaining a copy of it beforehand.
-
-**Why it matters beyond the one cell.** The source's implication table leaves 41 cells open, and it marks six non-implications whose resolution would close all of them by transitivity: *"In Figure 1, we indicate six non-implications (with red dashed arrows) that if they hold, all the open questions will be resolved by the transitivity."* This is one of the six.
+A standard query can place a negative character on the extra bit and
+the trivial character on every other output. A Hadamard transform then
+gives the key needed to decrypt the classical challenge with certainty.
 
 ## Discussion
 
-Classically the one-ciphertext, two-ciphertext and real-or-random forms of IND-CPA are equivalent up to polynomial loss, so there is nothing to classify. The quantum setting breaks that equivalence twice over — once because the challenge phrasing stops being interchangeable, and once because *how* the oracle returns its answer becomes part of the definition. Boneh and Zhandry showed a superposition challenge returning ciphertexts in the standard model is unachievable, which is why their definition keeps the challenge classical; the erasing model is the alternative route to a superposition challenge that is not immediately broken.
-
-What makes the pair interesting rather than bookkeeping is that neither notion is obviously stronger. $P_4$ gives the adversary superposition access at both stages but through the weakest oracle; $P_6$ gives it the strongest oracle at the learning stage and nothing at the challenge. A separation in this direction would say the two are genuinely different security requirements rather than two spellings of one.
-
-**Checked against the literature, 2026-08-19.** Searched the roughly 15 papers citing this source via Semantic Scholar (2022–2026), including "Characterizing the qIND-qCPA (in)security of CBC/CFB/OFB/CTR" (eprint 2022/236), "On Quantum Ciphertext Indistinguishability, Recoverability, and OAEP" (eprint 2022/1074), Zhang–Wu–Sui's quantum AEAD notions (PQCrypto 2025), and Chevalier–Ebrahimi–Vu's extension to qIND-qCCA2 (DCC 2025); none resolves the $P_4 \Rightarrow P_6$ non-implication, so the verdict is still open. Chevalier–Ebrahimi–Vu is flagged as the most plausible place a resolution could be hiding, since Ebrahimi (a co-author of this source) continues to work in exactly this space, but its full text was not fully accessible in this check and deserves a closer look.
+Witness D gives $P_2 \not\Rightarrow P_9$. Since $P_2\Rightarrow P_6$
+and $P_4\Rightarrow P_9$, it also gives the reverse separation here.
+The same witness gives $P_2\not\Rightarrow P_{10}$ in the standard model.
+Carstens et al. prove the latter separation in the quantum random oracle
+model in Theorem 39. The [table calculation](/c/0032/pdf/frontier.pdf)
+counts seven previously open entries implied by $P_4\not\Rightarrow P_6$.
 
 ## Open obligations
 
-- [ ] Construct a scheme that is $P_4$-secure and $P_6$-insecure, or prove $P_4 \Rightarrow P_6$ and close the cell the other way.
-- [ ] Determine whether the known $P_6 \not\Rightarrow P_4$ separation can be moved out of the quantum random oracle model into the standard model.
-- [ ] Check what this cell closing would resolve by transitivity, given the source's claim that the six marked non-implications settle all 41 open cells together.
-- [ ] Decide whether the quantum-secure one-way function assumption is necessary here or an artefact of the source's uniform framing.
-- [ ] Formalize the statement in Lean. The three query models and the panel notation need writing down first, and no formalization of superposition-query security games exists in Mathlib.
+- [ ] Independently review the erasing-channel hybrid in A and the conditional frequency law in D.
+- [ ] Formalize the games and the two security reductions in Lean.
 
 :::

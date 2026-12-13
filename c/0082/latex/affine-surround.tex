@@ -1,0 +1,90 @@
+\documentclass{aicr-solution}
+\runninghead{BOOLEAN AMD CIRCUITS}
+\hypersetup{pdftitle={Boolean AMD circuits with few AND gates},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0082}
+\cjtitle{Boolean AMD circuits with few AND gates}
+\cjresolves{A size-\(s\) circuit with \(a\) AND gates has a
+\(2^{-\lambda}\)-secure Boolean AMD implementation of size
+\(O(s)+\operatorname{poly}(a,\lambda)\). A full-rank class is
+perfectly additively secure as given.}
+
+\paragraph{The affine representation.}
+Consider a deterministic circuit over \(\mathbb F_2\) with affine gates
+of bounded fan-in and \(a\) two-input AND gates. Order the AND gates
+topologically, and replace their outputs by formal inputs
+\(z_1,\ldots,z_a\). Every wire outside the AND gates is now affine in
+\((x,z)\). For each AND operand, the affine form involves only earlier
+\(z_j\)'s. Let \(Ux\) be the vector of the \(2a\) linear parts in
+\(x\) of these operands.
+
+Choose \(r=\operatorname{rank}U\) independent rows of \(U\) and write
+\(Lx\) for their values. The map \(L\) is surjective. A size-\(O(s)\)
+affine circuit computes \(Lx\) by evaluating the affine wires with
+\(z=0\), retaining the selected operands, and removing their constants.
+Each original operand can be reconstructed as an affine form of
+\(Lx\) and earlier \(z_j\)'s. Thus an AND core \(F\) of size
+\(O((a+1)^2)\) computes the vector \(z=F(Lx)\) in topological order.
+An affine output circuit of size \(O(s)\), obtained by evaluating
+the original affine wires with these AND outputs supplied as inputs,
+computes
+\[
+ C(x)=Qx+P F(Lx)+q.
+\]
+The statement also covers OR gates by writing \(u\vee v=u+v+uv\).
+This changes the size by a constant factor and counts one AND per OR.
+
+\paragraph{Protecting the core.}
+Apply \href{https://eprint.iacr.org/2016/809.pdf}
+{Genkin, Ishai and Weiss, Definition 2 and Theorem 14} to \(F\)
+over \(\mathbb F_2\). With security parameter \(\Theta(\lambda+1)\),
+the protected core has error at most \(2^{-\lambda}\) and size
+polynomial in \(a,\lambda\), since its width, depth and size are
+polynomial in \(a+1\). Compose it with the two affine circuits.
+The completeness of the core implies perfect correctness for the
+composition.
+
+For fixed additive wire faults, any affine subcircuit with externally
+specified inputs has only a fixed additive alteration at its output.
+This follows gate by gate from linearity. Assign each interface
+wire to either adjacent part. Faults outside the core then yield
+an input shift \(\xi\) for the core and an output shift \(\eta\)
+after the affine output circuit. This accounting also permits the two
+affine parts to use the same primary inputs.
+
+For the induced fixed faults in the core, Definition 2 supplies
+a deterministic input shift \(u\) and an input-independent output
+mask \(W\). The core output at \(Lx+\xi\) is within
+\(2^{-\lambda}\) of \(F(Lx+\xi+u)+W\) for every \(x\).
+Statistical distance can only decrease under the affine output map.
+Choose \(\delta\) with \(L\delta=\xi+u\). The simulated output is
+\[
+ Qx+P(F(Lx+\xi+u)+W)+q+\eta
+ =C(x+\delta)+PW+\eta+Q\delta .
+\]
+Both the deterministic input shift and the law of the final output
+mask are independent of \(x\). This is the required additive simulation.
+
+\paragraph{When the original circuit suffices.}
+If \(U\) has all \(2a\) rows independent, the original circuit has
+error zero. For a fixed set of wire faults, treat each raw AND output
+as a formal input. Affine propagation changes its operands by
+constant offsets \(e\in\mathbb F_2^{2a}\) and the circuit's external
+outputs by a constant offset \(\eta\). Any faults on the outgoing
+wires of an AND are included in those subsequent affine offsets.
+Choose \(\delta\) with \(U\delta=e\). Induction in topological order
+now identifies every raw AND output with its honest value on
+\(x+\delta\). The external output is \(C(x+\delta)+\eta+Q\delta\).
+This class includes the nested AND recurrence
+\(z_1=x_1x_2\), \(z_i=(x_{2i-1}+z_{i-1})x_{2i}\) for \(i>1\),
+whose operand linear parts form the identity matrix.
+
+\paragraph{Size consequence.}
+The published compiler has fixed polynomial degrees. There is
+therefore a universal \(\gamma>0\) such that
+\(a\le s^\gamma\) suffices for size
+\(O(s)+\operatorname{poly}(\lambda)s^{0.9}\).
+The proof bounds the overhead in terms of the number of AND gates in
+a given circuit. The unrestricted overhead question remains open.
+\end{document}

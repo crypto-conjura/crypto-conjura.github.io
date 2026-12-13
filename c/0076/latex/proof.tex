@@ -1,0 +1,57 @@
+\documentclass{aicr-solution}
+\runninghead{PERFECT FULLY ANONYMOUS SHARING}
+\hypersetup{pdftitle={Perfect fully anonymous sharing at 3-out-of-5},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF 0076}
+\cjtitle{A Lean-checked construction for anonymous 3-out-of-5 sharing}
+\cjresolves{Roni Con, Ray Li and Noam Mazor proved existence with six-bit shares
+at five parties (\href{https://eprint.iacr.org/2026/2145}{ePrint 2026/2145}).
+Here we verify a construction with 24-bit shares and 48 fair dealer bits.}
+\paragraph{Dealer.}
+Let $F=\mathbb F_2[t]/(t^3+t+1)$. Label elements $0,\ldots,7$ by their
+three coefficients, with the constant coefficient in the low bit. Draw
+two independent uniform vectors $U,V\in F^8$. For a secret bit $s$,
+seat $i$ receives the vector with entries
+\[
+X_{i,c}=U_c+m^s_{c,i}V_c+s(m^s_{c,i})^2.
+\]
+Use the slopes $(0,1,2,3,4)$ in every coordinate for $s=0$.
+For $s=1$, take the eight rows below, with columns indexed by seats.
+\[
+\begin{pmatrix}
+0&1&7&2&5\\0&1&2&3&7\\0&1&6&4&3\\0&1&3&6&2\\
+0&1&4&5&7\\0&1&5&7&2\\0&1&5&6&4\\0&1&4&3&6
+\end{pmatrix}
+\]
+\paragraph{Perfect uniformity.}
+In every coordinate the slopes for two distinct seats differ.
+For either fixed secret the resulting two affine equations have a
+unique solution in $(U_c,V_c)$ for each ordered output pair.
+Across coordinates the pair map is a bijection, so its law is two
+independent uniform vectors. A singleton is therefore uniform on $F^8$.
+Replacing one entry of a forbidden pair by a share from an independent
+dealer preserves that same pair law for any choice of secrets.
+
+\paragraph{Anonymous recovery.}
+On input $(x,y,z)$ return zero exactly when
+$y-x=\lambda(z-x)$ for some $\lambda\in F\setminus\{0,1\}$.
+For $s=0$, the same distinct slopes occur in all coordinates, so the ratio
+of slope differences works for every seed.
+For $s=1$, fix any ordered distinct $i,j,k$ and any tested $\lambda$.
+The table has a row $c$ with $m_j-m_i=\lambda(m_k-m_i)$, omitting the
+superscripts and the fixed row index. In that row the random terms cancel,
+and the residual in $X_j-X_i-\lambda(X_k-X_i)$ is
+$(\lambda^2-\lambda)(m_k-m_i)^2\ne0$.
+The decoder works in every order. An authorized set of four or five may
+present any three shares.
+
+\paragraph{Verification.}
+Lean checks the table for all 60 ordered triples and all six ratios, checks
+scalar decoding and pair inversion over $F$, and proves the vector
+correctness and fiber conditions in
+\texttt{PerfectAnonymous.perfectUniformSharing}.
+This realizes perfect correctness and uniformity in Definitions 3.5 and 4.1
+of \href{https://eprint.iacr.org/2025/1984}{Bishop et al.}, and hence the
+multi-dealer condition in Definition 4.2. Section~2.4 asks for this threshold.
+\end{document}

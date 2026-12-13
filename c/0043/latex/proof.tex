@@ -1,0 +1,107 @@
+\documentclass{aicr-solution}
+\runninghead{SMALL-SET EXPANSION}
+\hypersetup{pdftitle={Certifying small-set expansion in sparse random bipartite graphs},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0043}
+\cjtitle{Certifying expansion at near-linear density}
+\cjresolves{For any fixed right degree \(d\ge3\), a deterministic
+polynomial-time test certifies expansion of every right set of size
+at most \(k=O(\log n)\) with probability \(1-o(1)\) when
+\(m\le n(\log n)^C\) for fixed \(C\). The proof also gives a larger
+range of \(m\) and a quantitative failure bound.}
+
+Use the uniform graph model with \(n\) vertices on the left and \(m\)
+on the right. Each right vertex independently chooses a uniform
+\(d\)-subset of the left side. We prove a stronger accepted property
+than the one in c/0043. Every set \(S\) of at most \(k\) right
+vertices has \(|\Gamma(S)|\ge |S|\).
+
+\paragraph{The test.}
+Put \(r=1+\lceil\log_{d-1}(2k)\rceil\). For each ordered pair of
+vertices, count the length-\(r\) non-backtracking walks between them.
+Accept if all counts are at most two. A non-backtracking walk never
+immediately reverses an edge. To check the counts, fix a starting vertex,
+record counts by final oriented edge, and extend them one step at a time.
+This is polynomial in the graph size. Each count can be capped at
+three during the computation.
+
+\paragraph{Soundness.}
+Suppose a nonempty right set \(S\) of size at most \(k\) had fewer
+than \(|S|\) neighbors. Its incidence subgraph has fewer than
+\(2|S|\) vertices and exactly \(d|S|\) edges, so its average degree
+exceeds \(d\). Delete vertices of degree zero or one until the minimum
+degree is at least two. Each deletion preserves the strictly greater
+than \(d\) average-degree bound, so the process leaves a nonempty graph
+on \(v<2k\) vertices with \(e>dv/2\) edges.
+
+On this graph, start from a uniform oriented edge. At each step choose
+uniformly among all next edges except the reverse edge. The uniform
+law on oriented edges is stationary: the incoming transition probabilities
+at an edge with tail \(x\) sum to \((\deg x-1)/(\deg x-1)=1\).
+The entropy of a length-\(r\) walk is therefore
+\[
+\log(2e)+(r-1)\sum_x\frac{\deg x}{2e}\log(\deg x-1).
+\]
+Convexity of \(z\log(z-1)\) on \(z\ge2\) makes this at least
+\(\log(2e)+(r-1)\log(2e/v-1)\). This is the
+non-backtracking-walk estimate used in the irregular Moore bound.
+The number of walks is consequently at least \(2e(2e/v-1)^{r-1}\),
+which exceeds \(2v^2\) since \((d-1)^{r-1}\ge2k>v\).
+Some ordered pair in the subgraph has at least three such walks.
+They are also walks of the original graph, so the test rejects.
+
+\newpage
+\cjtitle{Average completeness}
+\paragraph{Three walks force a small subgraph with two cycles.}
+In a tree there is at most one non-backtracking walk of a fixed length
+between fixed endpoints. In a connected graph with exactly one cycle,
+a walk that stays off the cycle must follow the unique tree path.
+Every walk using the cycle goes from its starting vertex to its
+attachment on the cycle, takes one of the two directions, and exits at
+the attachment of the terminal vertex. The length fixes the number of
+full revolutions for each direction. If the endpoints share an attachment,
+using a cycle edge requires a full revolution, so these walks are longer
+than the direct tree path. Thus there are at most two choices at any
+one length. The union of three distinct walks of length \(r\) between
+the same endpoints is connected and has at least two independent cycles.
+
+Keep a spanning tree of the union and two distinct edges outside the
+tree. Repeatedly delete leaves. This produces a connected graph with
+minimum degree at least two, \(a+b+1\) edges, \(a\) left vertices and
+\(b\) right vertices. It has at most \(L=3r\) edges. Its degree surplus
+above two is exactly two. Suppressing degree-two vertices therefore
+leaves either one vertex with two loops, two vertices linked by three
+paths, or two vertices linked by a path with one loop at each end.
+The path lengths and the choice of bipartite coloring give at most
+\(6L^3\) shapes with at most \(L\) edges.
+
+\paragraph{Union bound in the independent-row model.}
+Put \(R=\max(1,m/n)\). A fixed embedding of a shape with \(f\) edges
+appears with probability at most \((d/n)^f\). Indeed, the probability
+that a particular right vertex contains \(t\) required distinct left
+neighbors is zero if \(t>d\), and otherwise is
+\((d)_t/(n)_t\le(d/n)^t\), where \((x)_t\) is a falling factorial.
+Choices for different right vertices are independent.
+There are at most \(n^a m^b\) embeddings. Using \(a+b=f-1\)
+and \(2b\le f\) gives
+\[
+\Pr(\text{the test rejects})\ \le\
+\frac{6L^3}{n}\bigl(d\sqrt R\bigr)^L.
+\]
+For \(k=O(\log n)\), we have \(L\le 3\log\log n/\log(d-1)+O(1)\).
+When \(R\) is polylogarithmic the bound is \(n^{-1+o(1)}\).
+It also vanishes for every fixed \(0<c<2\log(d-1)/3\) if
+\(m\le n\exp(c\log n/\log\log n)\).
+The bound leaves the fixed-power superlinear density regime open.
+
+\paragraph{Prior work.}
+The walk-growth estimate is from
+\href{https://doi.org/10.1007/S003730200002}{Alon, Hoory and Linial}
+and its entropy formulation is from
+\href{https://arxiv.org/abs/1011.1058}{Ajesh Babu and Radhakrishnan, Lemma 3.4}.
+\href{https://arxiv.org/abs/1909.06988}{Mohanty, O'Donnell and Paredes,
+Theorem 2.13} bound small-subgraph excess from a bicycle-free radius.
+Here the ordered-pair walk count gives a direct test, and the first
+moment is computed in the unbalanced independent-neighborhood model.
+\end{document}

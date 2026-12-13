@@ -112,6 +112,7 @@ TOPIC_SLUGS = {
     "additive-randomized-encodings",
     "oblivious-transfer",
     "oblivious-linear-evaluation",
+    "linear-secret-sharing",
     "threshold-secret-sharing",
     "anonymity",
     "fiat-shamir",

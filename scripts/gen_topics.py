@@ -138,6 +138,7 @@ TOPIC_DESCRIPTIONS = {
     "fault-tolerant-circuits": "Circuits that resist tampering with their wires rather than leakage from them, including algebraic manipulation detection.",
     "randomized-encodings": "Replacing a function by a simpler randomized function that reveals its output and nothing more, and the degree or locality that simpler function can have.",
     "planted-subgraph-problems": "Hiding a clique, an independent set or another subgraph in a random graph, and the hardness of finding or distinguishing it.",
+    "information-inequalities": "Entropy and mutual-information inequalities used to bound what a cryptographic scheme can achieve.",
     "randomness-complexity": "How many random bits a protocol or circuit needs, as a resource to be minimized in its own right.",
 }
 

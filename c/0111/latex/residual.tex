@@ -1,0 +1,114 @@
+\documentclass{aicr-solution}
+\runninghead{SEVEN-PERSON CIRCLE}
+\hypersetup{pdftitle={A seven-person circle bound with residual dependence},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} ADDENDUM 0111}
+\cjtitle{A circle lower bound with residual dependence between recovery shares}
+\cjresolves{A correlation condition on two recovery shares gives the uniform
+lower bound $20/13$ at exponent $3/2$. It allows nonlinear schemes with
+residual dependence after conditioning on their common information.}
+
+Write $s=\frac17\sum_i H(X_i)$ and $h=H(S)$. In each rotation and
+reflection put $A=X_6,B=X_5,C=X_2,D=X_4,T=(X_0,X_1,X_3)$.
+Let $J$ be recoverable from each of $(A,T)$ and $(D,T)$. Suppose
+there are $1\le p\le2$ and a nonnegative error $\epsilon$ such that
+for every finite auxiliary $W$,
+\begin{equation}
+ I(W;A\mid J,T)+I(W;D\mid J,T)
+ \le p I(W;A,D\mid J,T)+\epsilon.
+ \label{eq:assumption}
+\end{equation}
+Use the same $p$ in every relabeling and allow $J,\epsilon$ to vary.
+Then, with the bar denoting the average over the fourteen relabelings,
+\begin{equation}
+ (6p+4)s+4\bar\epsilon\ge 8(p+1)h.
+ \label{eq:bound}
+\end{equation}
+At $p=3/2$ and zero error this is $s/h\ge20/13$. With zero error,
+every $p<16/9$ improves the unrestricted lower bound $50/33$.
+
+\paragraph{Charge the common part.}
+Put $\rho=I(A;C\mid T)+I(A;D\mid C,S,T)+I(B;S\mid C,T)$.
+Since $J$ is determined by both recovery views,
+\[
+ I(J;C\mid T)\le I(A;C\mid T),\qquad
+ H(J\mid C,S,T)\le I(A;D\mid C,S,T).
+\]
+By the chain rule,
+$I(B;J\mid T)\le I(J;C\mid T)+I(B;S\mid C,T)+H(J\mid C,S,T)\le\rho$.
+Use $W=B$ in \eqref{eq:assumption} and expand all three mutual
+informations by first revealing $J$. This gives $E_p+\epsilon\ge0$ with
+\[
+\begin{aligned}
+ E_p={}&pI(B;A,D\mid T)+(2-p)\rho\\
+ &{}-I(B;A\mid T)-I(B;D\mid T).
+\end{aligned}
+\]
+The same proof applies if \eqref{eq:assumption} is available for $B$ alone.
+
+\paragraph{Apply the entropy certificate.}
+Average entropies over relabelings. For $p=1,2$ the nonnegative
+sums in the table below reduce respectively to
+$(6p+4)s-8(p+1)h-4\bar E_p$.
+The reduction uses the secret's entropy increment of zero on a
+qualified set and $h$ on a forbidden set. The expression is affine
+in $p$, so it stays nonnegative for $1\le p\le2$. Now add
+$4(\bar E_p+\bar\epsilon)$ to obtain \eqref{eq:bound}.
+
+\begin{center}
+\small
+\begin{tabular}{rrr|rr@{\qquad}rrr|rr}
+\multicolumn{3}{c|}{$I(X_a;X_b\mid X_t)$} & $p=1$ & $p=2$ &
+\multicolumn{3}{c|}{$I(X_a;X_b\mid X_t)$} & $p=1$ & $p=2$ \\
+$a$ & $b$ & $t$ & & & $a$ & $b$ & $t$ & & \\
+\hline
+2 & 1 & 212 & 2 & 0 & 4 & 1 & 194 & 4 & 8 \\
+2 & 1 & 208 & 4 & 8 & 4 & 1 & 128 & 6 & 8 \\
+2 & 1 & 200 & 2 & 0 & 4 & 1 & 98  & 2 & 4 \\
+2 & 1 & 160 & 6 & 8 & 8 & 1 & 246 & 8 & 12 \\
+2 & 1 & 112 & 4 & 8 & 8 & 1 & 160 & 4 & 8 \\
+2 & 1 & 100 & 2 & 0 & 8 & 1 & 128 & 4 & 8 \\
+4 & 1 & 250 & 2 & 4 & 8 & 1 & 70  & 0 & 4 \\
+4 & 1 & 248 & 2 & 8 & & & & & \\
+\end{tabular}
+\end{center}
+The arguments $a,b,t$ are bit masks with bit 7 for the secret.
+Include $(6p+4)[H(X_{255})-H(X_{254})]$ in each sum.
+The integer expansion is replayed in \texttt{lean/verify.py}.
+
+\paragraph{A nonlinear example with residual dependence.}
+Start with the multilinear circle scheme of ratio $8/5$~\cite{Circle}.
+For every
+unordered pair of seats at circular distance two, append an independent
+pair of uniform bits with disagreement probability $1/4$, one bit
+at each seat. The appended bits are independent of the original scheme,
+so all perfect privacy and recovery rules still hold. Given $T$, take
+$J$ from the linear part, where the conditional law of $A,D$ is uniform
+on an affine subspace and the two observations become independent
+given their common linear coordinates.
+The appended sources remain independent across pairs after conditioning.
+Only the pair between $A,D$ leaves residual dependence between them.
+Its support is full, so its nonzero mutual information cannot be
+captured by a common deterministic variable. The binary noise
+operator with correlation $1/2$ maps $L^{3/2}$ to $L^3$ with norm
+at most one by the two-point hypercontractive inequality~\cite{ODonnell}.
+This is equivalent to \eqref{eq:assumption} at $p=3/2$ and zero error.
+The inequality is preserved when adjoining independent factors and
+averaging over $J,T$~\cite{Nair}. This example shows the condition covers
+schemes beyond complete common information. The lower bound for
+arbitrary perfect circle schemes is still $50/33$.
+
+\begin{thebibliography}{9}
+\bibitem{ODonnell}
+Ryan O'Donnell.
+\newblock \emph{Analysis of Boolean Functions}.
+\newblock Section 10.1, \url{https://arxiv.org/abs/2105.10386}.
+\bibitem{Nair}
+Chandra Nair.
+\newblock Equivalent formulations of hypercontractivity using information measures.
+\newblock International Zurich Seminar on Communications, 2014.
+\bibitem{Circle}
+Eight symbols for five on a seven-person circle.
+\newblock AICR submission \href{https://github.com/crypto-conjura/crypto-conjura.github.io/pull/259}{\#259}.
+\end{thebibliography}
+\end{document}

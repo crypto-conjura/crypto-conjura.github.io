@@ -139,6 +139,7 @@ TOPIC_SLUGS = {
     "fault-tolerant-circuits",
     "randomized-encodings",
     "planted-subgraph-problems",
+    "information-inequalities",
     "randomness-complexity",
 }
 

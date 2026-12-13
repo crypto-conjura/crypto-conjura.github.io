@@ -1,0 +1,144 @@
+\documentclass{aicr-solution}
+\runninghead{TWO-OUT-OF-N SHARE SIZE}
+\hypersetup{pdftitle={A logarithmic lower bound for computational two-out-of-n secret sharing}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0085}
+\cjtitle{A logarithmic lower bound for computational two-out-of-$n$ secret sharing}
+\cjresolves{The conjecture is false in the model of Definition 6.3 of
+Abram et al. Any secure scheme needs $\log_2 n-O(1)$ bits per share in the
+worst case, even with jointly generated public information.}
+
+\paragraph{A score on a public graph.}
+Let $G=(V,E)$ have $N$ vertices and let $2\le k\le N$. We construct a
+polynomial-time score $f:V\to[0,1]$ determined by $G$ and $k$. Its mean
+on each independent set of size $k$ is at least
+$1-N/(2k^2)-1/(8k)$, and on each clique of size $k$ is at most $1/2$.
+These bounds are pointwise in the choice of the graph and the set.
+
+Use a real symmetric matrix $M$ indexed by $\{0\}\cup V$, where $0$
+is an extra index. Minimize over the compact convex set given by
+\begin{equation}
+\label{eq:K}
+ M\succeq0,\qquad M_{00}=1,\qquad
+ M_{0v}=M_{vv}=p_v,\qquad
+ M_{vw}=0\ (\{v,w\}\in E),\qquad \sum_v p_v\le k.
+\end{equation}
+The $2\times2$ principal minors give $0\le p_v\le1$. Put
+$\lambda=k/2$ and $C=16(k+1)$. Minimize the convex function
+\[
+ \Phi(M)=\sum_v \phi(p_v)+C\Bigl(k-\sum_v p_v\Bigr),\qquad
+ \phi(x)=\begin{cases}
+ \lambda x^2/2 & 0\le x\le1/\lambda,\\
+ x-1/(2\lambda) & x\ge1/\lambda.
+ \end{cases}
+\]
+Let $M$ be a feasible rational solution within $1/(512k^2)$ of the
+minimum. Take $f(v)=\phi'(p_v)=\min\{1,\lambda p_v\}$.
+
+\paragraph{Independent sets give a large mean.}
+For an independent set $J$ of size $k$, put $q=1_J$ and use the
+feasible rank-one matrix $M_J=(1,q)(1,q)^\top$. It has
+$\Phi(M_J)=k\phi(1)\le k$. Since $\phi\ge0$, the objective bound
+on $M$ gives $\sum_v p_v\ge k-1/16$.
+The scalar derivative of $\phi$ is $\lambda$-Lipschitz. Both $q$ and
+$p$ have entries in $[0,1]$ and mass at most $k$, giving
+$\|q-p\|_2^2\le2k$. With $t=1/(16k^2)$, the feasible segment from
+$M$ to $M_J$ therefore satisfies
+\[
+ \Phi((1-t)M+tM_J)-\Phi(M)
+ \le t\,f\cdot(q-p)+\tfrac\lambda2 t^2\|q-p\|_2^2.
+\]
+The linear mass penalty can only decrease along the segment.
+The left side is at least $-t/32$ by approximate optimality. Dividing
+by $t$ gives $f\cdot q\ge f\cdot p-1/16$. For $x\ge0$,
+$x\min\{1,\lambda x\}\ge x-1/(4\lambda)$, by maximizing
+$x(1-\lambda x)$ on $[0,1/\lambda]$. Summing over vertices now gives
+$f\cdot q\ge k-N/(2k)-1/8$.
+
+\paragraph{Cliques give a small mean.}
+For a clique $Q$, let $z=\sum_{w\in Q}p_w$. Test positive
+semidefiniteness on the vector with coordinate $1$ at index $0$,
+$-1$ on $Q$, and $0$ elsewhere. By~\eqref{eq:K} its quadratic form
+is $1-2z+z=1-z$, so $z\le1$. Therefore
+$\sum_{w\in Q}f(w)\le\lambda=k/2$.
+This is the orthogonal-vector bound underlying the Lov\'asz theta
+function~\cite{Lovasz}, used here with an objective that also controls
+every independent set of the required size.
+
+\paragraph{Finite precision.}
+Work in the affine coordinates of~\eqref{eq:K}, with the entries
+$p_v$ and the allowed off-diagonal entries as coordinates. There is a
+known inverse-polynomial interior ball. Indeed, take $p_v=a=1/(4N)$,
+all vertex off-diagonals zero and the handle entries equal to $a$.
+The quadratic form on $(x,y)$ is
+$x^2+2ax\sum_v y_v+a\|y\|^2$, at least
+$x^2/2+(a/2)\|y\|^2$ by $4aN=1$ and Cauchy--Schwarz.
+Also the mass is $1/4<k$. Coordinate perturbations of Euclidean norm
+at most $a/8$ preserve both conditions, since the Frobenius norm of
+the matrix perturbation is at most $\sqrt3$ times this norm and
+the mass changes by at most $\sqrt N$ times this norm.
+All matrix entries in the feasible set have modulus at most one.
+Rational positive-semidefinite separation and the subgradient of
+$\Phi$ thus give bounded convex optimization in polynomial
+time~\cite{GLS}. More explicitly, each sublevel set at least $\eta$
+above the minimum contains the known ball scaled by a factor
+$\eta/B$, by convexity and mixing the ball with a minimizer, where
+$B=k+16k(k+1)+1$ bounds the objective range. The ellipsoid feasibility
+test with this inner radius and rational cutting planes, combined
+with threshold bisection, returns a feasible rational point at the
+stated inverse-polynomial accuracy. A negative direction of a
+rational symmetric matrix can be found by rational elimination and
+yields an exact separating inequality of the form $v^\top Mv\ge0$.
+
+\paragraph{Apply the score to secret sharing.}
+Use the public graph of Abram et al.~\cite[Section 7]{ABI}, placing
+one vertex per possible label at each party. Connect labels from
+distinct parties if they reconstruct $1$. For a legal sharing of
+$0$, the $n$ chosen vertices are independent. For a legal sharing
+of $1$, they form a clique. If there are at most $L$ labels per
+party, set $N=nL$ by padding the parts and take $k=n$. Public
+reconstruction is polynomial-time and the graph has polynomial
+size in the range $L\le n$. The score separates the two mean
+outputs by at least $(n-L)/(2n)-1/(8n)$ for every valid sharing,
+even if the public information is distributed differently for the
+two secrets. Rounding the score to a dyadic probability within
+$1/(32n)$ preserves a gap of at least
+$(n-L)/(2n)-3/(16n)$.
+
+Averaging over the parties yields a fixed party with at least this
+difference between the acceptance probabilities of the two secrets.
+Its bit-guessing advantage is at least half the difference. In
+particular, if $L\le n/2$, the advantage exceeds $1/16$ for all
+$n\ge2$. This contradicts the non-uniform computational security
+in Definition 6.3, which allows arbitrary polynomial time and has
+vanishing advantage. With $\ell$-bit fixed-length shares we have
+$L=2^\ell$. Allowing strings of length at most $\ell$ gives
+$L=2^{\ell+1}-1$. Both yield $\ell\ge\log_2 n-O(1)$ and rule out
+every constant factor strictly below one. If each pair instead has
+a deterministic reconstruction error at most $\rho$, the score
+difference decreases by at most $2\binom n2\rho$ by the union bound.
+Negligible reconstruction error therefore gives the same refutation.
+
+Shamir's threshold scheme over a binary field with more than $n$
+elements~\cite{Shamir} supplies the upper bound $\log_2 n+O(1)$.
+The graph bound also directly applies to the source's
+clique-and-independent-set formulation when $k=N^\beta$ and
+$\beta>1/2$.
+
+\begin{thebibliography}{4}
+\bibitem{ABI} Damiano Abram, Amos Beimel, Yuval Ishai, Eyal Kushilevitz,
+and Varun Narayanan. \emph{Cryptography from Planted Graphs: Security
+with Logarithmic-Size Messages}. IACR ePrint 2023/1929.
+\url{https://eprint.iacr.org/2023/1929}.
+\bibitem{Lovasz} L\'aszl\'o Lov\'asz. On the Shannon capacity of a graph.
+\emph{IEEE Transactions on Information Theory} 25(1), 1979.
+\url{https://doi.org/10.1109/TIT.1979.1055985}.
+\bibitem{GLS} Martin Gr\"otschel, L\'aszl\'o Lov\'asz, and Alexander
+Schrijver. \emph{Geometric Algorithms and Combinatorial Optimization},
+Section 4.2. Springer, 1993.
+\url{https://doi.org/10.1007/978-3-642-78240-4}.
+\bibitem{Shamir} Adi Shamir. How to share a secret.
+\emph{Communications of the ACM} 22(11), 1979.
+\url{https://doi.org/10.1145/359168.359176}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,344 @@
+\documentclass{aicr-solution}
+\runninghead{EXTRACTION FROM CORRELATED BLOCKS}
+\hypersetup{pdftitle={Strong seeded extractors on correlated blocks}}
+\newcommand{\Ext}{\mathrm{Ext}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Col}{\operatorname{Col}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0103}
+\cjtitle{Strong seeded extractors on correlated blocks}
+\noindent\textbf{Result.}
+Every strong seeded extractor admits a multi-instance bound
+in terms of its entropy threshold and error. Omitting these two
+parameters, as in the quantitative conjecture in c/0103, makes
+that statement false. Guan, Wichs and Zhandry [1, Section 1.3]
+ask the underlying question without specifying a parameter loss.
+
+\paragraph{Theorem.}
+Write $M=2^m$ with $m\ge1$ and use logarithms to base two. Suppose
+$\Ext:\{0,1\}^n\times\{0,1\}^d\to\{0,1\}^m$ is a strong
+$(k,\delta)$ seeded extractor. That is, if $W$ has min-entropy
+at least $k$ and $S$ is an independent uniform seed then
+$(S,\Ext(W,S))$ is within total variation $\delta$ of $(S,U_m)$
+with $U_m$ independent uniform. Take $t\ge1$, $0<\eps<1$ and let
+$L=\log(4t/\eps)$. Either row below suffices.
+\[
+\begin{array}{lll}
+ &\text{Required error}&\text{Density level }K\\[2pt]
+\text{I}&\delta\le\eps/(4t)&
+ k+m+(L+1)(m+L)/\log(2/\eps)\\
+\text{II}&\delta\le\eps^2/(4Mt)&
+ k+\log(4Mt/\eps^2)
+\end{array}
+\]
+For every source $X$ on $t$ blocks of $n$ bits with min-entropy
+at least $\alpha nt$, there is a set $I=I(X)\subseteq[t]$
+chosen before the seeds with
+\[
+             |I|\ \ge\ \alpha t-\frac{Kt+\log(2/\eps)}{n}.
+\]
+For independent uniform seeds $S_i$, put $Y_i=\Ext(X_i,S_i)$.
+Replacing $Y_i$ for $i\in I$ by independent uniform strings changes
+the joint law of $(S_1,\ldots,S_t,Y_1,\ldots,Y_t)$ by at most
+$\eps$ in total variation. The same bound holds even if the set
+$I$ and the unselected inputs $X_{[t]\setminus I}$ are revealed.
+The choice of $I$ may depend on the source law.
+
+\paragraph{Why two bounds?}
+Row I permits ordinary error of order $\eps/t$ regardless of
+output length. For $m=1$, $k=4\lceil\log t\rceil$, $\delta=c/t$ and fixed
+$c>0$, pages 3 and 6 give the sharp worst-case error limit $1-e^{-\alpha c}$
+in the original experiment as $t=n$ grows and the fraction replaced
+approaches $\alpha$ from below. If $t$ is at most polynomial
+in $1/\eps$, both rows give $K=k+O(m+\log(t/\eps))$. For much
+larger $t$, Row II can save entropy when the extractor error is
+small enough. Page 5 gives a short-seed construction.
+
+\paragraph{Method.}
+We use the dense-source decomposition of Dinur, Stemmer,
+Woodruff and Zhou [2, Appendix D]. Row I bounds how well one can
+guess input blocks after seeing other outputs. Row II adapts
+their collision proof [2, Lemma 6.4], using the list observation
+of [1, Section 3.2]. Neither argument needs hinting.
+
+\newpage
+\paragraph{Guessing from other outputs.}
+Call a source $W$ on $r\le t$ blocks dense at level $K$ if every
+subtuple $W_A$ has maximum point mass at most $2^{-K|A|}$.
+Write $Z_i=(S_i,\Ext(W_i,S_i))$. Fix $0<\eta\le1$ with
+$\delta\le\eta$. For disjoint sets $A,B\subseteq[r]$, let
+$G(A,B,\ell)$ be the maximum of $\EE f(W_A,Z_B)$ over functions
+with $0\le f\le1$ and
+$\sum_a f(a,z)\le\ell$ for every transcript $z$.
+This allows fractional lists of total size $\ell$.
+For every $0<\theta\le1$, we claim
+\[
+ G(A,B,\ell)\le
+ (\ell\,2^{-K|A|})^\theta(1+H)^{|B|},
+ \qquad H=\eta(M/\eta)^\theta+(M2^{k-K})^\theta .
+\]
+For $B=\varnothing$, use $\min(1,\ell\,2^{-K|A|})$.
+Otherwise fix $j\in B$, put $C=B\setminus\{j\}$ and write
+$f(a,z,s,y)$ with $z$ the transcript on $C$. Define
+\[
+ h(a,z)=\EE_{s,y} f(a,z,s,y),\quad
+ q(a,z)=\EE_s\max_y f(a,z,s,y)
+\]
+with uniform independent $s,y$. We have
+$\sum_a h(a,z)\le\ell$ and $\sum_a q(a,z)\le M\ell$.
+For fixed $a,z$ let
+\[
+ D_{a,z}=\{x:\EE_s f(a,z,s,\Ext(x,s))>h(a,z)+\eta\}.
+\]
+A uniform source on this set would violate strong extraction
+if its size were at least $2^k$, so $|D_{a,z}|\le 2^k$.
+For every $a,z,x$, the real expectation over $s$ is at most
+\[
+ h(a,z)+\min(\eta,q(a,z))+q(a,z)1_{\{x\in D_{a,z}\}} .
+\]
+Average at $(a,z,x)=(W_A,Z_C,W_j)$. This step uses only the
+independence of $S_j$ from those variables. The middle term
+divided by $\eta$ has list size at most $M\ell/\eta$. The last
+term as a function of $(a,x)$ has list size at most $2^kM\ell$.
+Hence
+\[
+\begin{split}
+ G(A,B,\ell)\le{}&G(A,C,\ell)+\eta G(A,C,M\ell/\eta)\\
+ &+G(A\cup\{j\},C,2^kM\ell).
+\end{split}
+\]
+After division by $(\ell\,2^{-K|A|})^\theta(1+H)^{|C|}$ for
+$\ell>0$, the three inductive bounds give respectively $1$,
+$\eta(M/\eta)^\theta$ and $(M2^{k-K})^\theta$. Their sum is
+$1+H$, as claimed. For $\ell=0$ the claim is immediate.
+
+The weight $q$ in the last term matters. A separate list for every
+$a$ could be too large to sum over $a$. Maximizing over the
+output before averaging over the seed costs a factor $M$,
+independent of the seed length.
+
+\newpage
+\paragraph{From guessing to extraction.}
+Write $P_j,Q_j$ for the laws of the first $j$ pairs, real and
+uniform respectively. Let $d_j(z)$ be the conditional total variation
+of real pair $j$ from uniform at a real prefix $z$ of length $j-1$.
+For each such $z$, choose a test attaining that distance with positive
+sign. Strong extraction bounds its excess over uniform by $\delta$
+except on a list of at most $2^k$ inputs, as on page 2.
+Averaging over real prefixes and applying the guessing bound gives
+\[
+ \EE_{z\sim P_{j-1}}(d_j(z)-\delta)_+
+ \le G(\{j\},[j-1],2^k)
+ \le R:=2^{(k-K)\theta}(1+H)^t .
+\]
+Indeed the positive part at $z$ is bounded by the conditional
+probability of hitting its list. Put $a_j=\sum\min(P_j,Q_j)$.
+At each prefix the overlap of the two extensions is at least
+$\min(P_{j-1}(z),Q_{j-1}(z))(1-d_j(z))$, by taking the smaller
+prefix mass in every summand. Thus $a_j\ge(1-\delta)a_{j-1}-R$.
+Starting at $a_0=1$ and using $\TV(P_r,Q_r)=1-a_r$ gives
+\[
+ \TV(P_r,Q_r)\le 1-(1-\delta)^r+rR\le t(\delta+R).
+\]
+\paragraph{Row I.}
+Take $\eta=2^{-L}=\eps/(4t)$,
+$\theta=\log(2/\eps)/(m+L)$. Then
+$\eta(M/\eta)^\theta=1/(2t)$ and $(M2^{k-K})^\theta=\eta/2$,
+so $(1+H)^t\le\exp(5/8)<2$ and $R\le\eta$.
+The error is at most $\eps/2$.
+
+\paragraph{A sharper option.}
+Let $0<\rho<1$, $C=\max(1,t\delta)$ for $0\le\delta\le1$,
+$\eta=C/t$, $\theta=1/(m+\log t)$, and take
+\[
+ K=k+m+(m+\log t)\log(2t\,e^{2C+1}/\rho).
+\]
+Then $\eta(M/\eta)^\theta\le 2C/t$ and
+$(M2^{k-K})^\theta=\rho/(2t\,e^{2C+1})$. Thus $tH\le2C+1$
+and $R\le\rho/(2t)$.
+
+To replace exactly $s\le r$ output blocks in a dense piece,
+order them last and leave the first $r-s$ seed-output pairs
+real in both laws. Start at $a_{r-s}=1$. At each later step
+the reference law appends an independent uniform pair, so the same
+recursion gives error at most $1-(1-\delta)^s+\rho/2$.
+
+On each piece of page 4 take the first $s$ available dense
+coordinates in the original order, for any fixed integer
+\[
+ 0\le s\le\alpha t-(Kt+\log(2/\rho))/n.
+\]
+On the leftover mass use any $s$ coordinates. Taking $\gamma=\rho/2$
+gives total error at most $1-(1-\delta)^s+\rho$. Here we may
+reveal the chosen set, but we do not reveal the inputs of the
+remaining dense coordinates.
+
+
+\newpage
+\paragraph{Row II on dense sources.}
+Set $B=\log(4Mt/\eps^2)$ and $K=k+B$.
+\paragraph{The list bound.}
+For each fixed $x$, define
+\[
+ L_x=\{x':\Pr_S[\Ext(x,S)=\Ext(x',S)]>1/M+\delta\}.
+\]
+Then $|L_x|\le 2^k$. Otherwise the uniform law on $L_x$ would
+have min-entropy at least $k$ and the test comparing the output
+to $\Ext(x,S)$ would have advantage greater than $\delta$.
+This is the only use of strong extraction in Row II.
+
+\paragraph{A collision estimate.}
+Take a dense source $W$ as on page 2.
+More generally, suppose the exceptional lists
+have size at most $D$ and off-list agreement is at most $p$.
+Take $W'$ an independent copy. Conditional on $W=w$,
+\[
+ \Pr[W'_i\in L_{w_i}\text{ for all }i\in J]\le (D2^{-K})^{|J|},
+\]
+by summing over possible subtuples. For fixed $w,w'$ the
+seeds are independent, so the probability of equality of all
+output blocks using the same seeds is bounded by
+$\prod_i(p+1_{\{w'_i\in L_{w_i}\}})$. Expand and average.
+Writing $Y$ for the output tuple on $W$ and $S$ for its seeds,
+\[
+ \EE_s\Col(Y\mid S=s)
+    \le \sum_{J\subseteq[r]}p^{r-|J|}(D2^{-K})^{|J|}
+    =(p+D2^{-K})^r .
+\]
+Here $\Col$ is the sum of squared probabilities. By Cauchy--Schwarz
+for each seed tuple and then concavity of the square root,
+\[
+ \TV((S,Y),(S,U_{mr}))
+    \le \tfrac12\sqrt{(M(p+D2^{-K}))^r-1}.
+\]
+With $D=2^k$, $p=1/M+\delta$ and $r\le t$, the quantity under
+the root is at most
+$(1+\eps^2/(2t))^t-1\le\exp(\eps^2/2)-1\le\eps^2$.
+The last step uses convexity on $[0,1]$ as a function of $\eps^2$.
+
+This gives total variation at most $\eps/2$.
+
+\paragraph{Passing to dense sources.}
+While the remaining source mass is at least $\gamma>0$,
+normalize the remainder and take a largest set $J$ with some value
+$x_J$ of probability at least $2^{-K|J|}$. The empty set qualifies.
+Remove this entire event as one piece. Within the piece, the
+remaining coordinates are dense at level $K$, since a violating
+subtuple would enlarge $J$. There are finitely many pieces.
+Each piece has original mass at least $\gamma 2^{-K|J|}$ and
+at most $2^{n(t-|J|)-\alpha nt}$. With $I=[t]\setminus J$ this gives
+$|I|\ge\alpha t-(Kt+\log(1/\gamma))/n$.
+
+On each piece the unselected inputs are fixed and their seeds
+are independent. Hence the dense-source estimate also applies with
+those inputs, seeds and outputs retained. On the leftover mass
+take $I=[t]$ and charge its entire probability. Mixing the pieces,
+even revealing their labels, adds at most $\gamma$ to the dense
+error. Take $\gamma=\eps/2$ for Rows I and II. The variant on
+page 3 replaces only $s$ of the available dense coordinates.
+
+\newpage
+\paragraph{Short seeds by polynomial evaluation.}
+Here the list bound can be used directly with $D=1$, without
+first converting a collision estimate to an extractor error.
+Let $a$ be the least power of two at least $\lceil B+\log n\rceil$
+and work over $\mathbb F_{2^a}$. For an input $x$, view its $n$
+bits in order as coefficients of a polynomial $P_x$ of degree
+less than $n$. Take two independent uniform field elements $u,v$
+as seed and output the first $m$ binary coordinates of $vP_x(u)$.
+
+For distinct inputs, $P_x(u)=P_{x'}(u)$ with probability at most
+$(n-1)2^{-a}$. Otherwise $v(P_x(u)-P_{x'}(u))$ is uniform. Thus
+off-list agreement with $L_x=\{x\}$ is at most $1/M+2^{-B}$.
+Taking $K=B$ in the proof gives the claimed loss and uses $2a$
+seed bits. Compare [1, Cor.~3.4], whose short-seed option has
+length $O((\log n)(m+\log\log n+\log(t/\eps)))$ and loss
+bounded by that expression divided by $n$. The improvement here
+concerns that displayed parameter tradeoff. The hashing operations
+are standard.
+
+For completeness the field can be built recursively from
+$\mathbb F_2$ with $c=1$. At each doubling adjoin a root $z$
+of $Z^2+Z+c$ and replace $c$ by $cz$. The absolute trace of $c$
+remains one because the relative trace of $z$ is one. The image of
+$Z\mapsto Z^2+Z$ is the trace-zero subspace by its kernel size
+and trace invariance, so each quadratic is irreducible. Arithmetic
+is polynomial time by recursive quadratic multiplication.
+
+\paragraph{Why the entropy threshold matters.}
+Take $n$ divisible by four. Output the binary inner product of
+a uniform $n/2$-bit seed with the first half of the input.
+This is a strong average min-entropy extractor at $k=3n/4$
+with error at most $2^{-n/8}/2$. Indeed, the first half has average
+guessing probability at most $2^{n/2-k}$, since each prefix has
+$2^{n/2}$ extensions. For a law on that half, the mean squared
+bias over seeds is its collision probability by character
+orthogonality. This is bounded by its maximum point mass. Average
+over side information and use Cauchy--Schwarz, taking half the
+mean absolute bias for total variation.
+
+Take any fixed $t\ge1$ and independent blocks with zero first
+halves and uniform second halves. The entropy rate is $1/2$,
+yet all real outputs are zero. Replacing even one output gives
+a nonzero tuple with probability at least $1/2$. For $m=1$,
+$\eps=1/4$ and fixed $t$, every fixed finite function of
+$m,\log t,\log(1/\eps)$ divided by $n$ tends to zero. Hence no
+loss of the stipulated form works independently of $k$.
+
+\newpage
+\paragraph{Why the ordinary error matters.}
+Let $m=1$.
+On $n$-bit inputs take the binary inner product with a uniform
+$n$-bit seed, but return zero for seeds in a fixed set of density
+$p$. At entropy $k$ the ordinary error is at most
+\[
+ \delta_0=p/2+2^{-k/2}/2 .
+\]
+On the exceptional seeds the conditional distance from a uniform
+bit is $1/2$. On the other seeds the contribution is bounded by
+the full inner product error, by the same bias estimate as on page 5.
+
+For any input law and independent seeds, test if
+some output equals one at an exceptional seed. This never happens
+in the real experiment. Since the choice of $I$ precedes the seeds,
+for $|I|\ge\beta t$ the distance is at least
+\[
+ 1-(1-p/2)^{\lceil\beta t\rceil}.
+\]
+\paragraph{Matching limit.}
+Fix $c>0$ and $0<\alpha\le1$. Take $t=n$ tending to infinity,
+$m=1$ and $k=4\lceil\log t\rceil$. For example, take the inputs
+uniform on $\lceil\alpha nt\rceil$ bits and pad with zeros. Round $2c/t-1/t^2$ down to a multiple
+$p$ of $2^{-n}$, for sufficiently large $n$. Then $\delta_0\le c/t$.
+For every $\beta=\alpha-o(1)$ the last display tends to
+$1-e^{-\alpha c}$.
+
+Conversely, for \emph{every} strong extractor at these parameters,
+pages 3--4 with $\delta=c/t$ and $\rho=1/t$ give
+$K=O(\log^2 t)$ for every source of entropy rate at least
+$\alpha$. Taking the largest allowed $s$ gives
+$s/t=\alpha-o(1)$ and error at most
+$1-(1-c/t)^s+1/t\to 1-e^{-\alpha c}$. Thus the limit is sharp
+when the fraction replaced may approach $\alpha$ from below.
+The minimum entropy loss remains open.
+
+\paragraph{Many more uses.}
+Alternatively let $b=\lceil(\log n)^2\rceil$, $k=4b$, $p=2^{-b}$
+and $t=2^{2b}$. The ordinary error is negligible in $n$, yet
+the lower bound tends to one for every fixed $\beta>0$.
+
+\smallskip\noindent
+[1] J.~Guan, D.~Wichs and M.~Zhandry, \emph{Multi-Instance
+Randomness Extraction and Security against Bounded-Storage Mass
+Surveillance}, \href{https://eprint.iacr.org/2023/409}{ePrint
+2023/409}, Sections 1.2--1.3 and 3.
+
+\smallskip\noindent
+[2] I.~Dinur, U.~Stemmer, D.~P.~Woodruff and S.~Zhou,
+\emph{On Differential Privacy and Adaptive Data Analysis with
+Bounded Space}, \href{https://eprint.iacr.org/2023/171}{ePrint
+2023/171}, Lemmas 6.4, D.1 and D.2. See also the references
+for the dense-source decomposition in Lemma D.1.
+\end{document}

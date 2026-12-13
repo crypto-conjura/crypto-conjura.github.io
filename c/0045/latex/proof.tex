@@ -1,0 +1,285 @@
+\documentclass{aicr-solution}
+\runninghead{MIXED QUADRATIC MEASUREMENTS}
+\hypersetup{pdftitle={Recovery from a sum of matching and dense quadratic measurements}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\hh}{\widehat}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0045}
+\cjtitle{Recovery from a sum of matching and dense quadratic measurements}
+\cjresolves{For the fresh, independent coefficients of c/0045, revision 1,
+a deterministic polynomial-time estimator recovers both integer vectors
+with probability $1-o(1)$ from $O(n\log^6 n)$ samples.}
+
+\paragraph{What the two blocks hide.}
+Each observation mixes a random matching on one vector with a dense
+quadratic on another. A given pair in the matching block is visible with
+probability $1/(n-1)$, and its diagonal is never visible. We weight the
+two blocks differently and correct the current error using fresh samples.
+For the missing diagonal, the key is that the \emph{difference} of two
+sufficiently spread rank-one matrices has a small diagonal in operator
+norm, even when the two matrices are very close. We also estimate the
+linear part separately. This recovers the signs without ever having to
+select a square root of either matrix.
+
+\paragraph{A stronger target statement.}
+Fix polynomially bounded integer vectors $x,x'\in\mathbb Z^n$, independent
+of the measurements, with $n$ even. Our only shape condition is
+\begin{equation}\label{spread}
+  \|x\|_\infty \le (8/\sqrt n)\|x\|_2 .
+\end{equation}
+There is no shape condition on $x'$. To see why this suffices, let
+$L=\max(B_1,B_2)$. Each coordinate of the mixture in c/0045 has
+probability at least $1/4$ of having magnitude at least $L/2$.
+By independence, except with probability $\exp(-\Omega(n))$ at least
+$n/8$ coordinates do. Then $\|x\|_2^2\ge nL^2/32$, implying
+\eqref{spread}. All probability estimates below are uniform for targets
+satisfying \eqref{spread}. In particular the lower bound on $B_2$ is
+unnecessary.
+
+\paragraph{One observation.}
+Set $d=\lceil\sqrt n\rceil$ and work with the triple
+\[
+ T=(X,Y,z)=(xx^\top/d,\ x'x'^\top,\ (x,x')) .
+\]
+After subtracting the observed constant, the datum is $A(T)$, where
+for symmetric $F,G$ and a vector $h\in\mathbb R^{2n}$,
+\[
+ A(F,G,h)=d\sum_{\{i,j\}\in M}\alpha_{ij} F_{ij}
+          +\sum_{i\le j} c_{ij}G_{ij}+\ell^\top h .
+\]
+Here $M$ is a uniform perfect matching. Conditional on $M$, the displayed
+coefficients, including all entries of $\ell$, are independent uniform
+integers in $[-C,C]$, of variance $v=C(C+1)/3$. Draws are independent
+across observations. Form a triple $D=(D_X,D_Y,\ell)$ by setting
+\[
+ (D_X)_{ij}=
+ \begin{cases}(n-1)\alpha_{ij}/d & \{i,j\}\in M,\\
+ 0 & \text{otherwise},\end{cases}
+ \qquad (D_Y)_{ij}=c_{ij}\quad(i\le j),
+\]
+and filling both matrices by symmetry. A matching edge with coefficient
+zero need never be identified. For a fixed error $E=(F,G,h)$,
+\begin{equation}\label{mean}
+ \EE[D A(E)/v]=U(E):=(F-\diag F,G,h),
+\end{equation}
+where $\diag F$ keeps only the diagonal. Indeed cross terms vanish and
+the matching probability cancels $n-1$. Each unordered pair occurs only
+once in $A$, so copying an entry to both positions in $D$ costs no factor
+of two.
+
+\paragraph{Estimator.}
+Put $k=\lceil\log_2 n\rceil$, $b=nk^4$, $H=2^{k^2}$. Use $1+k^2$
+disjoint batches of $b$ observations each. Let $\hh v$ be the average
+of $\ell_1^2$ over the first batch. Start with $S=0$. For each subsequent
+batch compute
+\begin{equation}\label{update}
+ W=S+\frac{1}{b\hh v}\sum_{i=1}^b D_i\big(A_i(T)-A_i(S)\big).
+\end{equation}
+Round entries to the nearest multiple of $1/H$, preserving symmetry.
+Replace each rounded matrix by the rank-at-most-one estimate described
+below, using clipping only in the matching block. Retain the rounded
+vector unchanged. This gives the new $S$. Return its final vector rounded
+to integers. Fix ties deterministically. Return zero on insufficient
+samples, zero $\hh v$, or a raw entry of $W$ exceeding $H$ in magnitude.
+
+\paragraph{Control on every matching.}
+Write $E=T-S$ and $R=\|F\|_F+\|G\|_F+\|h\|_2$, with subscript $F$
+denoting Frobenius norm. The estimator maintains $S_X$ positive
+semidefinite of rank at most one, with unit direction $w$ satisfying
+$\|w\|_\infty\le32/\sqrt n$. Write $u$ for the direction of $X$.
+Use direction zero for a zero matrix. Decompose
+\[
+ F=(I-ww^\top)F+ww^\top F=a u^\top+w p^\top ,
+ \qquad \|a\|_2,\|p\|_2\le\|F\|_F .
+\]
+Indeed the first term kills $S_X$ on the left and has right factor $u$,
+and $p=F^\top w$. Consequently
+\begin{equation}\label{matching}
+ \|\diag F\|_{\op}\le \frac{40}{\sqrt n}\|F\|_F,\qquad
+ n\sum_{\{i,j\}\in M} F_{ij}^2\le 2(8^2+32^2)\|F\|_F^2 .
+\end{equation}
+For the second inequality orient each edge once, square
+$a_i u_j+w_i p_j$, and use that neither the first nor the second
+indices repeat. These bounds depend on the error itself, regardless of
+the relative sizes of the two targets.
+
+\paragraph{A fresh batch.}
+Let $\|\,\cdot\,\|_*$ on triples denote the maximum of the two operator
+norms and the vector Euclidean norm. In this paragraph condition on the
+target and all earlier batches, fixing $E$. We show that except with
+probability at most $n^{-3}$ for sufficiently large $n$,
+\begin{equation}\label{batch}
+ \left\|\frac1{bv}\sum_{i=1}^b D_i A_i(E)-U(E)\right\|_*
+       \le K k^{-1/2}R
+\end{equation}
+for an absolute $K$. The case $R=0$ is immediate.
+
+For any fixed matching, the squared weights on independent coefficients
+in $A(E)$ sum to $O(R^2)$ by \eqref{matching} and $d^2\le4n$.
+Hoeffding's bound gives a tail $2\exp(-t^2/(K_1 C^2R^2))$ at level $t$.
+Thus $\|A(E)\|_{L^{4k}}=O(C\sqrt k R)$, also unconditionally over $M$.
+Here $\|V\|_{L^s}=(\EE |V|^s)^{1/s}$.
+
+Deterministically $\|D_X\|_{\op}\le C\sqrt n$ by the matching structure
+and $\|\ell\|_2\le C\sqrt{2n}$. For every unit $q$, the squared weights
+on independent entries in $q^\top D_Y q$ sum to
+$\sum_i q_i^4+4\sum_{i<j}q_i^2q_j^2\le2$.
+A maximal $1/4$-separated set on the unit sphere has at most $9^n$
+points by packing balls of radius $1/8$. Approximating a maximizing
+unit vector on this net loses at most $\|D_Y\|_{\op}/2$. Hence
+\[
+ \Pr\{\|D_Y\|_{\op}>2t\}\le 2\cdot 9^n\exp(-t^2/(4C^2)).
+\]
+Above a sufficiently large constant times $C\sqrt n$ the prefactor is
+absorbed by halving the exponent. Integrating this tail gives
+$\big\|\|D\|_*\big\|_{L^{4k}}=O(C(\sqrt n+\sqrt k))=O(C\sqrt n)$.
+Both moment estimates use
+$\EE |V|^s=\int_0^\infty s t^{s-1}\Pr\{|V|>t\}\,dt$.
+
+Embed a triple as a block diagonal symmetric matrix with the two
+matrix blocks and the vector block
+$\left(\begin{smallmatrix}0&h^\top\\h&0\end{smallmatrix}\right)$.
+This realizes $\|\cdot\|_*$ as operator norm in dimension $4n+1$.
+Let $Z_i$ be the embedding of $D_iA_i(E)/v-U(E)$. By Cauchy--Schwarz
+on the $2k$-th moments and $v\ge C^2/3$,
+\[
+ \big\|\|Z_i\|_{\op}\big\|_{L^{2k}}\le K_2\sqrt{nk}\,R .
+\]
+There is no independence assumption between $D_i$ and its scalar
+multiplier. The $Z_i$ themselves are independent and centered.
+Expand $\EE\tr(\sum_i Z_i)^{2k}$. A word with an index occurring
+once vanishes by conditioning on all other matrices. The remaining
+words involve at most $k$ indices, so number at most
+$\sum_{s=1}^k b^s s^{2k}\le k b^k k^{2k}$. Each expected trace in
+absolute value is at most $(4n+1)(K_2\sqrt{nk}\,R)^{2k}$ by
+submultiplicativity and H\"older's inequality. The trace of the even
+power dominates the corresponding power of operator norm. Thus
+\[
+ \EE\left\|\frac1b\sum_i Z_i\right\|_{\op}^{2k}
+ \le (4n+1)k\left(K_2\sqrt{nk^3/b}\,R\right)^{2k}.
+\]
+Take $K=8K_2$ in \eqref{batch} and apply Markov's inequality, since
+$(4n+1)k\,8^{-2k}\le n^{-3}$ eventually.
+
+\paragraph{A rational rank-one estimate.}
+Suppose a rounded symmetric matrix $Q$ satisfies
+$\|Q-\lambda uu^\top\|_{\op}\le\delta$ for $\lambda\ge0$.
+Here $u$ is unit for positive $\lambda$, and satisfies
+$\|u\|_\infty\le8/\sqrt n$ when clipping is required.
+The following map returns a matrix within $64\delta$ in Frobenius
+norm of the target, for all sufficiently large $n$.
+
+Take a column $y$ of $Q^k$ of largest Euclidean norm. Return zero if
+$y=0$. In the dense block set $r=y$. In the matching block choose a
+power of two $a$ with
+\[
+ 8\|y\|_2/\sqrt n\le a<16\|y\|_2/\sqrt n
+\]
+and clip each coordinate to $[-a,a]$, obtaining $r$. Return zero if
+$\|r\|_2<\|y\|_2/2$. Otherwise set
+\[
+ P=\frac{rr^\top}{r^\top r},\qquad
+ \text{output }\ \max(0,\tr(QP))P .
+\]
+This enforces the required $32/\sqrt n$ bound on the matching direction.
+
+If $\delta\ge\lambda/16$, the output has norm at most $\lambda+\delta$,
+so its error is at most $33\delta$. Otherwise $Q$ has a top eigenvalue
+$\mu\ge\lambda-\delta$ and the other eigenvalues have magnitude at most
+$\delta$ by the variational principle. A top unit eigenvector $s$ has
+component orthogonal to $u$ of norm at most $\delta/\mu$, by projecting
+the eigenvector equation. The largest column norm is at least
+$\mu^k/\sqrt n$ by the Frobenius norm of $Q^k$, while the component of
+any column orthogonal to $s$ has norm at most $\delta^k$. Thus the sine
+of the angle of $y$ to $s$ is at most
+$\sqrt n(\delta/\mu)^k\le\delta/\mu$ for large $n$, since
+$\delta/\mu<1/15$. Choosing signs, $y/\|y\|_2$ is within
+$2\sqrt2\,\delta/\mu\le4\delta/\lambda$ of $u$.
+
+Clipping in these normalized units fixes $u$ and cannot increase the
+distance. Hence the norm test passes. Renormalization at most doubles
+the distance, so $\|P-uu^\top\|_F\le16\delta/\lambda$. Finally
+$|\tr(QP)-\lambda|\le\delta+\lambda\|P-uu^\top\|_F$.
+Taking the positive part cannot increase this scalar error.
+The triangle inequality now gives the claimed matrix bound.
+
+\paragraph{Contraction and bit complexity.}
+Since $0\le\ell_1^2/v\le3$, the calibration batch gives
+$|\hh v/v-1|\le1/k$ except with probability $\exp(-\Omega(b/k^2))$.
+On this event and \eqref{batch}, \eqref{mean}--\eqref{matching} give
+\[
+ \|W-T\|_*
+ \le (40/\sqrt n+4/k+2K/\sqrt k) R
+\]
+for large $n$, using $\|U(E)\|_*\le2R$. Grid rounding costs at most
+$2n/H$ in this norm. By the two matrix estimates and the vector update,
+for sufficiently large $n$ the new total error satisfies
+\[
+ R_{\rm new}\le R/2+258n/H .
+\]
+Indeed the multiplier from the maximum norm to total error is at most
+$64+64+1$. The initial error $R_0$ is polynomially bounded. Induction
+therefore bounds all raw entries by a polynomial, below $H$ eventually,
+so the cutoff never interferes on these events. A union bound using
+the conditional batch estimates costs at most $k^2 n^{-3}$ in addition
+to calibration failure. After $k^2$ steps the error is at most
+$(R_0+516n)/H=o(1)$. In particular each vector coordinate is within
+$1/2$ of the planted integer.
+
+The estimator uses $(1+k^2)nk^4$ samples, eventually at most
+$n^{1+\varepsilon}$ for each fixed $\varepsilon>0$. It needs no input
+bounds or value of $\varepsilon$. All comparisons of norms, including
+the dyadic threshold search, use squares. The entries of $(HQ)^k$ are
+integers of $O(k(\log n+\log H))$ bits by the cutoff. Thus the column,
+clipping and rational projection have polynomial bit cost. Each update
+uses a polynomial number of additions and products of input values and
+these bounded rationals, with a common calibration denominator. The
+grid resets the bit bound before each projection, also on unsuccessful
+inputs. This proves the required worst-case polynomial running time.
+
+\paragraph{More blocks and other pairings.}
+The same proof works for any fixed number of independent matching and
+dense blocks of size $n$, with \eqref{spread} on each matching input
+and fresh linear terms on all coordinates. Use one matrix per block
+and concatenate all the linear terms. Cross terms still vanish in
+\eqref{mean}, the squared weights add in the conditional tail bound,
+the embedding still has dimension $O(n)$, and the factor $129$ in
+the contraction becomes $64$ times the block count plus one. This
+includes two matching blocks and one dense block.
+
+Here is one precise random sparse variant. In place of a perfect
+matching take a uniform set of $s=\Theta(n)$ distinct unordered pairs
+without loops, with $s$ known, independently in each sample.
+Use $\binom n2/s$ in place of $n-1$ in $D_X$. For this variant set
+$b=nk^7$. With probability $1-o(1)$ all the supports used have maximum
+degree at most $k$. Indeed the chance that a given vertex has at least
+$k$ neighbors is bounded by
+$\binom{n-1}k(s/\binom n2)^k\le (O(1)/k)^k$.
+Condition on these degree bounds. Samples remain independent and,
+by symmetry and fixed size, all pair probabilities are unchanged.
+The matching sum in \eqref{matching} now costs a factor $k$ since
+each index occurs at most $k$ times on either side. Thus the scalar
+moment estimate costs $\sqrt k$ extra, and $\|D_X\|_{\op}$ costs
+at most a factor $O(k)$ by the absolute row sum bound. The resulting
+factor $O(k^{3/2})$ in the centered moment bound is absorbed by the
+larger $\sqrt b$ in the trace estimate. The rest of the proof gives
+exact recovery from $O(n\log^9 n)$ samples in this variant.
+
+\paragraph{Scope and antecedents.}
+Barak, Hopkins, Jain, Kothari and Sahai,
+\emph{Sum-of-Squares Meets Program Obfuscation, Revisited}
+(\href{https://eprint.iacr.org/2018/1237}{ePrint 2018/1237},
+Theorem~2 and Sections~4.2, 6.2 and~6.3), describe the mixed model and report
+experiments with a trace constraint. The proof here concerns the
+sampling law of c/0045, not the success threshold of that SDP.
+For low-rank projection with sample splitting in matrix completion see
+Jain and Netrapalli, \emph{Fast Exact Matrix Completion with Finite
+Samples} (\href{https://proceedings.mlr.press/v40/Jain15.html}{COLT 2015}).
+Here the estimates for a matching hold for every pairing, and fresh
+linear coefficients supply a separate vector estimate. The argument
+does not address coefficients shared across samples or the general
+existence question in c/0044.
+\end{document}

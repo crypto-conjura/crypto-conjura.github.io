@@ -9,12 +9,10 @@ A tree-based encrypted index puts every file at a leaf, tagged with the set of k
 
 Etemad, Mahmoody and Evans reduce that design choice to one number. For a query distribution $\mathcal{Q}$ and a tree $T$, the *search-leakage cost* $\mathrm{SLC}_{\mathcal{Q}}(T)$ is the sum, over internal nodes $u$, of the probability that a random query is satisfied by $u$'s tag; the expected search cost is $1 + 2\,\mathrm{SLC}_{\mathcal{Q}}(T)$. Write $\mathrm{Opt}_{\mathcal{Q}}(L)$ for the minimum of $\mathrm{SLC}_{\mathcal{Q}}$ over *all* trees on the leaf set $L$, unbalanced ones included. The design question becomes an approximation question: how close to $\mathrm{Opt}_{\mathcal{Q}}(L)$ does a given construction get?
 
-[c/0016](/c/0016/) gives a logarithmic guarantee for level-optimal on mixtures of arbitrary disjunctions and monotone queries that use a bounded common set of keywords. Its all-monotone version has the linear counterexample from [c/0015](/c/0015/).
-
 The paper offers two constructions and proves something about only one of them.
 
 - **Level-optimal.** Build bottom-up, one level at a time, pairing the current nodes by a minimum-weight perfect matching whose edge weights are the probability that a random query is satisfied by the merged node. The output is balanced, which is what encrypted search wants: an unbalanced tree leaks its own shape and costs more rounds of interaction.
-- **Best-first.** The Huffman-style greedy: repeatedly merge the two current nodes whose merged tag has the smallest query probability. It wins every experiment the paper runs and, on eight files, is essentially indistinguishable from brute-force search over all binary trees. Nothing at all is proved about it.
+- **Best-first.** The Huffman-style greedy: repeatedly merge the two current nodes whose merged tag has the smallest query probability. It wins every experiment the paper runs and, on eight files, is essentially indistinguishable from brute-force search over all binary trees. The paper gives no worst-case bound for best-first.
 
 ## The lattice
 
@@ -22,14 +20,20 @@ Two axes: which algorithm, and how wide a class of query distributions the guara
 
 | | Disjunctive queries | A broader class | All monotone queries |
 |---|---|---|---|
-| **Level-optimal** | **Theorem** — $O(\log n)$ against $\mathrm{Opt}$, and the $\log n$ is shown necessary. | [Bounded classes](/c/0016/) | [Maximal reading](/c/0016/). |
-| **Best-first** | Open — no bound is proved for any class. | Open | [Best-first conjecture](/c/0015/) |
+| **Level-optimal** | Tight $O(\log n)$ guarantee | [Bounded common keywords](/c/0016/) | Linear gap |
+| **Best-first** | No guarantee in the source | Depends on the class | [Linear gap](/c/0015/) |
 
-The asymmetry between the rows is the interesting part, and it is not an accident of effort. The proof for disjunctions never looks at the algorithm: if a query is a disjunction, a node can be consistent with it only when some matching file sits beneath that node, so *every* balanced tree is automatically within a logarithmic factor. The argument is about shape alone.
+For disjunctions, every consistent node has a matching leaf beneath it.
+That gives a logarithmic bound for every balanced tree. A conjunction
+can match an internal node without matching any leaf below it.
+The [level-optimal argument](https://github.com/crypto-conjura/crypto-conjura.github.io/pull/268)
+uses minimum-weight matchings to handle mixtures of disjunctions and
+monotone queries on a bounded common set of keywords.
 
-That collapses the moment conjunctions are allowed. A node can be consistent with an AND of two keywords while no single file below it contains both, and the paper exhibits an arrangement where such a query sweeps the whole tree and returns nothing. So beyond disjunctions no shape-only argument can work, and a proof has to use something about the matchings the algorithm actually picks — which is why the level-optimal cell is a genuine conjecture rather than a missing lemma.
-
-The best-first row is open for a different reason: the paper's technique is layered and best-first is not, so the existing proof has nothing to say about it, and the authors name no obstruction. Note also that best-first is *not* exactly optimal — exhaustive search beats it on some inputs — so the only question available is the approximation ratio, and an unbounded-ratio workload settles it as decisively as a proof would.
+For arbitrary monotone queries, the [same distribution](https://github.com/crypto-conjura/crypto-conjura.github.io/pull/266)
+forces both algorithms to make expensive merges. For a power-of-two
+number of matched pairs, even the cheapest first matching forces a
+linear approximation gap.
 
 ## Statements
 

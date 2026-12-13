@@ -9,21 +9,22 @@ topics: [pseudorandom-generators, backdoored-primitives, black-box-separations]
 model: standard
 form: separation
 assumption_class: falsifiable
-category: research-open
+category: research-solved
 revision: 1
 status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
-  reach: adaptation
+  reach: new-idea
   by: ai
-  note: "The source reduces it to a construction task with a clean specification -- two pseudorandom public-key encryption schemes, under independent keys, whose ciphertexts of the same message XOR to something decodable from both secret keys -- and reports that it suspects such a pair exists. The strong-case analogue was done with Alekhnovich's scheme, and the source states that scheme does not work here. So this is adapting a known technique to a two-key setting, not inventing one, and no obstruction is claimed."
-status_summary: "The single unresolved cell in the source's own table: XOR fails as a strong 2-immunizer under Alekhnovich, a bilinear pairing fails as a weak one under SXDH, a random oracle succeeds even with auxiliary input. The weak case for XOR is left open with a conjectured answer and a concrete route to it."
-status_updated: 2026-08-28
+  note: "Arrange codewords along different axes so that the two independently chosen parity checks cancel different code terms in the XOR."
+status_summary: >-
+  Under low-noise LPN, a rectangle parity distinguishes the XOR of two independently keyed generators from uniform.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
@@ -31,29 +32,27 @@ sources:
   - {cite: "Ball, Dodis, Goldin, Immunizing Backdoored PRGs, IACR ePrint 2023/1778", url: "https://eprint.iacr.org/2023/1778"}
   - {cite: "Dodis, Ganesh, Golovnev, Juels, Ristenpart, A Formal Treatment of Backdoored Pseudorandom Generators, EUROCRYPT 2015, Part I, LNCS 9056, pages 101-126"}
   - {cite: "Alekhnovich, More on Average Case vs Approximation Complexity, Computational Complexity 20(4):755-786, 2011"}
+  - {cite: "Ishai, Kushnir, Rothblum, Combinatorially Homomorphic Encryption, Section 5.2, IACR ePrint 2023/1973", url: "https://eprint.iacr.org/2023/1973"}
 statement_sha: "d6b4d3f5f610af8b3ff7d02e58fabc9248fc338497dec4b6bebd3a52ad2af148"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/backdoored-primitives/">Backdoored Primitives</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/pseudorandom-generators/">Pseudorandom Generators</a></div>
 <!-- topics:end -->
 
-A backdoored pseudorandom generator looks random to everyone except the saboteur
-who chose its public parameters. One defence is to run two of them and combine
-their outputs with a fixed function; if the result is secure whatever backdoors
-were planted, the function is an *immunizer*. XOR is the obvious candidate, and it
-demonstrably fails when both generators come from the same saboteur. The remaining
-case is the one where two *independent* designers — say two national standards
-bodies — each plant their own backdoor and only afterwards pool what they know.
-The source conjectures XOR fails there too, and reduces the question to a concrete
-construction task.
+Can two independent generators each look random given their public
+parameters, yet have an XOR that is easy to distinguish given both secret
+keys? Under low-noise learning parity with noise (LPN), the answer is yes.
+Arrange one output by columns and the other by rows. Checking the same
+rectangle in their XOR cancels both code terms, even though neither
+generator knows the other's key.
 
 ::: {.panel-tabset}
 
@@ -109,79 +108,56 @@ suspect that its existence is likely."
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Four-page proof](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Finite checks](check.py)
 
-Open. A proof is a construction; a refutation would be a surprise.
+**Two independent keys.** In dimension $d=\lambda^3$, let $m=2d+1$.
+The first key has a secret binary vector $u$ of weight $\lambda$ and
+a public $m\times d$ matrix $B$ of independent uniform columns orthogonal
+to $u$. The second key independently uses $v,D$. Generate the two blocks
+$X=BS+E$ and $Y=(DT+H)^\top$, with uniform seed matrices and independent
+noise columns of weight $\lambda$. All arithmetic is binary.
 
-**Why the strong case does not settle it.** The implication runs from strong
-security to weak security, so a counterexample to the strong notion says nothing
-here — and the counterexample is exactly where the two settings come apart. To
-break the strong notion one needs a single pseudorandom scheme that is
-$\oplus$-homomorphic *with itself*: two ciphertexts under the *same* public key
-whose XOR decrypts. Alekhnovich's LPN-based scheme is, which is what the source's
-Theorem 3.1 uses. To break the weak notion one needs two schemes with
-*independent* keys whose ciphertexts of the same message XOR to something decodable
-from both secret keys, and the source states plainly that Alekhnovich's scheme is
-not jointly $\oplus$-homomorphic with itself.
+**Public view.** Assume decisional LPN for a uniform $m\times d$ matrix
+and a uniform weight-$\lambda$ error. Taking a basis of the orthogonal
+complement of an augmented LPN matrix hides the constraint on each public
+key. With a uniform matrix, replacing output columns one at a time is the
+same LPN problem. The proof also gives an alternative with Bernoulli
+noise of rate $1/(4d^{2/3})$.
 
-**What a proof looks like.** Two pseudorandom public-key encryption schemes,
-jointly $\oplus$-homomorphic, under any assumption at all. The source's
-expectation is that these exist, and the honest reading is that nobody has written
-one down rather than that anything is known to block it.
-
-**What a refutation would have to be.** A proof that XOR *is* a weak 2-immunizer.
-By the source's own black-box separation — no 2-immunizer "highly dependent on
-both inputs", XOR included, can be proved secure by reduction to an efficiently
-falsifiable assumption — such a proof would have to be non-black-box or rest on a
-non-falsifiable assumption. That is the more surprising outcome.
-
-**Checked against the literature, 2026-08-28.** No follow-up settling either
-direction was found.
+**Pooled view.** For the combined output $Z$ one has
+$$
+u^\top Z v = u^\top E v + v^\top H u.
+$$
+The sign of this bit is a product of $2\lambda$ independent signs,
+each of mean at least $1-2\lambda^2/m$. The product has mean at least
+$1/16$ and a uniform matrix gives mean zero. Choosing a public orientation
+bit independently at each key generation gives identical algorithms with
+a distinguishing gap of at least $1/64$ up to negligible sampling loss.
 
 ## Discussion
 
-**The one worked instance of the route, in the weak setting.** A bilinear pairing
-$e : \mathbb{G}_X \times \mathbb{G}_Y \to \mathbb{G}_T$ — which, as an operation
-on two independently keyed sources, "looks similar to XOR" — is not a secure weak
-2-immunizer under SXDH. The source gets there by building schemes jointly
-homomorphic under a related operation, which is exactly the shape Corollary 3.13
-asks for. So the route is not hypothetical; it has been carried out once, for a
-different operation.
+Ball, Dodis and Goldin prove the shared-key case in Theorem 3.1.
+The construction here uses their Figure 1 and Alekhnovich's dual
+subspace idea. The weight is smaller than the square-root weight of
+their Proposition 3.7. At that larger weight the rectangle test has
+negligible bias. No reduction from that proposition is claimed.
 
-**What the separation does and does not say.** The source's Theorem 1.4 shows no
-2-immunizer that is highly dependent on both inputs can be proved secure by
-black-box reduction to an efficiently falsifiable assumption. That rules out one
-kind of positive answer, not the positive answer: XOR could still be a weak
-2-immunizer with no such proof available. So the conjecture does not follow from
-the separation, and the gap between them is what this page is about.
+The Bernoulli assumption follows by adding noise under the circuit
+version of the hypothesis used by [Ishai, Kushnir and Rothblum,
+Section 5.2](https://eprint.iacr.org/2023/1973). Under that hypothesis
+the same argument with one array axis per generator works for any
+fixed number of independently keyed generators.
 
-**The rest of the table is settled.** A random oracle is a secure 2-immunizer even
-in the auxiliary-input ROM, where the saboteur preprocesses the oracle without
-bound. Concatenation, which works in the stateless models of earlier work, is
-blatantly insecure here for any number of generators, because the attacker sees
-each generator's full output and can run the standard Dual EC attack on each
-separately.
-
-**The separate question the source calls fascinating, not published here.** "Is
-there a 2-immunizer $C$ in the standard model whose security can be black-box
-reduced to an efficiently falsifiable assumption?" The separation excludes every
-natural candidate including cryptographic hash functions, and the source names two
-possible ways round: a non-black-box reduction from a function like a strong
-two-source extractor, or a non-falsifiable assumption in the style of universal
-computational extractors. Different statement, posed separately.
-
-**What a reviewer should be suspicious of, in order.** First, weak versus strong —
-the two differ precisely in whether the public parameters are shared. Second,
-whether a claimed impossibility of jointly $\oplus$-homomorphic pairs is being
-presented as a refutation, which it is not: Corollary 3.13 is only sufficient.
-Third, whether a claimed positive result is really a black-box reduction to a
-falsifiable assumption, which the source has already ruled out.
+Encoding zero by structured blocks and one by uniform blocks gives a
+joint decoder for the OR of two encrypted bits from their ciphertext
+XOR and the two secret keys. On equal bits this realizes the sufficient
+condition in Corollary 3.13 of Ball, Dodis and Goldin. The broader
+question of a standard-model immunizer with a black-box proof from a
+falsifiable assumption remains separate.
 
 ## Open obligations
 
-- [ ] Construct two pseudorandom public-key encryption schemes that are jointly $\oplus$-homomorphic, under any assumption.
-- [ ] Or find some other route to a weak-2-immunizer counterexample for XOR.
-- [ ] Or prove XOR *is* a weak 2-immunizer, necessarily non-black-box or from a non-falsifiable assumption.
-- [ ] Formalize the definitions of weak and strong 2-immunizer in Lean; nothing here has been formalized.
+- [ ] Independently review the key distribution, the two noise assumptions and the joint decoder.
+- [ ] Formalize the independent-key game and reductions in Lean.
 
 :::

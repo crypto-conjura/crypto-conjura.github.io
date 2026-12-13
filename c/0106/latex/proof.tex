@@ -1,0 +1,242 @@
+\documentclass{aicr-solution}
+\runninghead{INDEPENDENT KEYS AND XOR}
+\hypersetup{pdftitle={A rectangle parity for two independent keys}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\T}{\top}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0106}
+\cjtitle{A rectangle parity for two independent keys}
+\cjresolves{Under either low-noise LPN assumption below, XOR fails
+as a weak 2-immunizer in the one-output game of Ball, Dodis and
+Goldin [1]. The two generators can have identical algorithms.}
+
+\paragraph{The question.}
+Each of two independently keyed generators has pseudorandom
+output given its public key. Does the XOR of their outputs still
+look uniform to an observer given both secret keys? A single
+inner product need not cancel two independently chosen codes.
+Instead, arrange one output by columns and the other by rows.
+The two checks then act on opposite sides of one matrix. What
+survives is a parity on a small rectangle of the noise.
+
+\paragraph{Assumption.}
+All arithmetic is over $\F_2$. Let $\lambda\ge2$ be the security
+parameter, $d=\lambda^3$ and $m=2d+1$. Take $A$ uniform in
+$\F_2^{m\times d}$, $s$ uniform in $\F_2^d$ and $e$ uniform of
+weight $\lambda$ in $\F_2^m$, independently. Assume
+\[
+              (A,As+e)\ \approx_c\ (A,U_m)
+              \tag{1}
+\]
+against polynomial-size circuits, with $U_m$ independent uniform.
+We give a separate Bernoulli alternative below. Neither assumption
+is deduced here from the square-root weight in [1, Prop.~3.7].
+In particular our exact weight is $d^{1/3}$. We use the dual
+subspace idea of Alekhnovich [2] and the zero versus uniform
+encoding in [1, Fig.~1].
+
+\paragraph{One key and one block.}
+Choose a secret $u$ of weight $\lambda$ uniformly. Publish a matrix
+$B$ of $d$ independent uniform columns in $u^\perp\subset\F_2^m$.
+Independently across $m$ columns generate
+\[
+               X_j=B s_j+e_j,\qquad 1\le j\le m ,
+\]
+using fresh $s_j,e_j$ as in (1). The second generator independently
+uses $v,D$ in place of $u,B$, and transposes its result. Write the
+two outputs as $X=BS+E$ and $Y=(DT+H)^\T$.
+
+\paragraph{Relation to prior assumptions.}
+The Bernoulli assumption below follows from the circuit formulation
+of the low-noise assumption in Ishai, Kushnir and Rothblum [3,
+Def.~5.8 and Thm.~5.9]. In dimension $d$ they use noise rate
+$q=\log^2(d)/d$ and allow polynomially many samples. Here
+$m=2d+1$ suffices. For large $d$, $q<p=1/(4d^{2/3})$. Add
+independent noise of rate $(p-q)/(1-2q)$ to the right-hand side.
+This converts rate $q$ to $p$ and preserves the uniform alternative.
+Polynomially many bits of precision suffice by a union bound.
+The restriction to cube dimensions is harmless since $\lambda$
+and $d$ are polynomially related. We use only the assumption
+from [3]. The OR decoder below handles two independently keyed
+ciphertexts, with no claim about general OR circuits.
+
+\newpage
+\paragraph{Public security.}
+First, $B$ alone is computationally indistinguishable from an
+unconstrained uniform matrix. Given $(A,b)$ from (1), take a
+uniform ordered basis of $\operatorname{span}(A,b)^\perp$ as the
+columns of the proposed public key. Use a fixed fallback if the
+span has dimension other than $d+1$.
+
+For uniform $b$, conditional on full rank, this is a uniform
+ordered $d$-frame in $\F_2^m$, by invariance under invertible
+linear maps. For $b=As+u$, the span is $\operatorname{span}(A,u)$.
+For each fixed nonzero $u$, conditional on full rank, it is
+uniform among the $(d+1)$-spaces containing $u$. Indeed, the
+group fixing $u$ is transitive on these spaces and preserves the
+law of $A$. Orthogonal complementation gives a uniform $d$-space
+inside $u^\perp$, so the basis has precisely the law of $B$ given
+$u$ and full rank. The success probability is independent of $u$.
+The failure probabilities are at most $2^{d+1-m}$ by exposing
+columns successively, starting with $u$ in the structured case.
+The rank conditioning on either output matrix also costs at most
+$2^{d+1-m}$. This proves the key claim by (1).
+
+Now compare $(B,X)$ and $(B,U_{m^2})$. Replace $B$ by a uniform
+matrix on both sides, since either second component can be
+sampled from the public matrix alone. Between these two hybrids
+replace columns one at a time by uniform strings. Each step is
+exactly (1) with the challenge matrix reused to sample all other
+structured columns. Transposition preserves this conclusion.
+
+\paragraph{The pooled check.}
+For any fixed keys in the construction,
+\[
+         u^\T(X+Y)v=u^\T E v+v^\T H u .
+\]
+This is the sum of $2\lambda$ independent parities. Each is
+the intersection parity of a fixed $\lambda$-set with a uniform
+$\lambda$-set. Its sign, $+1$ on even and $-1$ on odd, has mean
+at least $1-2\lambda^2/m$, since an odd intersection has size
+at least one. Thus
+\[
+  \E\,(-1)^{u^\T(X+Y)v}
+   \ \ge\ (1-2\lambda^2/m)^{2\lambda}
+   \ \ge\ (1-1/\lambda)^{2\lambda}\ \ge\ 1/16 .
+\]
+The last inequality uses monotonicity of $(1-1/x)^x$ for $x\ge2$,
+immediate by differentiating its logarithm. The sign has mean zero
+on a uniform matrix since $uv^\T$ is nonzero. Accepting even parity
+gives a probability gap of at least $1/32$.
+
+\paragraph{Why the weight matters.}
+If each weight were $w\sim c\sqrt m$ for a fixed $c>0$, a
+single intersection would have probabilities
+\[
+  P_0=\prod_{i=0}^{w-1}\left(1-\frac{w}{m-i}\right)
+  \to e^{-c^2},\qquad
+  P_1=P_0\frac{w^2}{m-2w+1}\to c^2 e^{-c^2}
+\]
+of sizes zero and one. The first limit follows by expanding the
+logarithm. Both parities have constant mass, so raising the sign
+mean to the power $2w$ gives negligible bias for this test.
+
+\newpage
+\paragraph{Identical algorithms.}
+Each key independently includes a fair public bit telling the
+generator whether to transpose. Keep the bit in the secret key too.
+When the bits differ, put the column key on the left and the row
+key on the right. Otherwise output an independent fair guess.
+The resulting gap is at least $1/64$ before negligible sampling
+loss. The public hybrid conditions on the bit. No shared key,
+common random string or correlated seed is used.
+
+\paragraph{Finite coins and state.}
+These are one-output generators in [1, Defs.~2.3--2.8]. Use the
+uniform initial state for the $m$ independent seeds and errors,
+and return the all-zero state. No later call is needed. Write
+$N=\binom m\lambda$. For each error and for $u$, reduce
+$\lceil\log_2 N\rceil+\lambda$ random bits modulo $N$ and unrank a
+subset by binomial counts. This costs at most $2^{-\lambda}$ in
+total variation per choice. The state thus uses
+$m(d+O(\lambda\log m))<m^2$ bits for large $\lambda$. Sample
+columns of $B$ by solving one parity constraint per column.
+In the reduction a uniform ordered basis can be sampled by
+multiplying a fixed basis by a uniform invertible matrix. Sample
+its columns successively outside their previous span, stopping
+with a fallback after $\lambda$ attempts per column. Each attempt
+succeeds with probability at least $1/2$. These polynomially many
+approximations together change every probability by negligibly
+little. All algorithms run in polynomial time. For any polynomial
+time bound large enough for generation and the test, public
+advantage is negligible while pooled advantage is bounded below
+by a constant. This is the claimed failure of weak immunization.
+
+\paragraph{A joint decoder for OR.}
+In fact one pseudorandom bit encryption scheme suffices on both
+sides of [1, Def.~3.11]. A key consists of $\lambda$ independent
+keys with their orientation bits. For zero output independent
+structured blocks under those keys. For one output independent
+uniform matrices. The preceding hybrids give pseudorandom
+ciphertexts for either bit given the public key. A single recipient
+undoes each transpose and takes the sign of the first column
+against its check vector. The mean is at least $1/2$ for zero,
+and zero for one. Decode zero if the average exceeds $1/4$.
+
+Given only the XOR of two ciphertexts and both secret keys, score
+each block by the pooled sign for opposite orientations and by zero
+otherwise. For two zero bits its mean is at least $1/32$ over the
+independent keys and coins. For either bit one, the XOR is uniform
+given the keys and its score has mean zero. Decode zero if the
+average exceeds $1/64$. In both decoders the scores are independent
+across blocks and in $[-1,1]$, so Hoeffding gives exponentially
+small error, up to the negligible sampling loss.
+
+Thus the joint output is the OR of the two bits. On equal bits
+it is their common value, as required in [1, Cor.~3.13]. This
+uses fresh independent keys on the two sides even though the
+algorithms coincide.
+
+\newpage
+\paragraph{Alternative hypothesis with independent noise bits.}
+One may instead assume (1) with independent Bernoulli errors of
+rate $p=1/(4\lambda^2)$. Draw $u,v$ from this noise law restricted
+to weights in $[1,\lambda]$. The mean weight before restriction
+is $m p=\lambda/2+1/(4\lambda^2)$. The probability of a discarded
+weight is $\exp(-\Omega(\lambda))$ by the binomial tail bound.
+This changes the key reduction negligibly. Use the unrestricted
+noise law for the output columns in the ideal calculation. The
+public proof is unchanged under this alternate (1). For fixed
+nonzero $u,v$, the exact pooled sign mean is
+\[
+  (1-2p)^{2\wt(u)\wt(v)}
+       \ \ge\ (1-1/(2\lambda^2))^{2\lambda^2}\ \ge\ 1/4 .
+\]
+The single-column mean is at least $1-2p\lambda\ge 1/2$.
+Thus the same tests and decoder thresholds work. For bounded
+coins restrict each error to the same weight range at negligible
+cost. Sample its weight by inverting the rational binomial
+cumulative probabilities on a grid of mesh $2^{-\lambda}$, at
+cost at most $\lambda 2^{-\lambda}$ in total variation. Then
+unrank a uniform subset of that size as above, padding the
+randomness to the maximum length. The same state bound holds.
+
+\paragraph{More generators.}
+For each fixed $r\ge2$, take $d=\lambda^{r+1}$ and assume (1)
+with exact weight $\lambda$ at this dimension and $m=2d+1$.
+Generator $i$ places independent structured vectors along every
+line parallel to axis $i$ of an $m^r$ binary array, using one
+independent key for that axis. The public hybrid costs $m^{r-1}$
+steps per generator. Contract the XOR with the tensor product
+of the $r$ secret vectors. Every code term vanishes. The remaining
+$r\lambda^{r-1}$ independent parity signs give mean at least
+\[
+ (1-2\lambda^2/m)^{r\lambda^{r-1}}
+    \ \ge\ (1-1/\lambda^{r-1})^{r\lambda^{r-1}}\ \ge\ 4^{-r}.
+\]
+A single Bernoulli assumption also works for every fixed $r$.
+Use the rate $q$ of [3] directly, with $m=2d+1$, and restrict
+the secret weights to $[1,\lceil \log^3 d\rceil]$. The discarded
+probability is negligible by binomial tails. The earlier sampler
+works with this cutoff and polynomial precision. At most
+$r\lceil\log^3 d\rceil^r$ noise bits contribute, so the probability
+that any is one is at most $rq\lceil\log^3 d\rceil^r=o(1)$. In
+both versions a uniform array gives mean zero since the product
+check is nonzero. There is no claim for growing arity.
+
+\smallskip\noindent
+[1] M.~Ball, Y.~Dodis and E.~Goldin, \emph{Immunizing Backdoored
+PRGs}, TCC 2023, \href{https://eprint.iacr.org/2023/1778}{ePrint
+2023/1778}, Sections 2--3.
+
+\smallskip\noindent
+[2] M.~Alekhnovich, \emph{More on Average Case vs Approximation
+Complexity}, FOCS 2003, Section 4.4, Cryptosystem 1 and Theorem 4.4.
+
+\smallskip\noindent
+[3] Y.~Ishai, E.~Kushnir and R.~D.~Rothblum, \emph{Combinatorially
+Homomorphic Encryption}, \href{https://eprint.iacr.org/2023/1973}{ePrint
+2023/1973}, Section 5.2.
+\end{document}

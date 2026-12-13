@@ -1,0 +1,107 @@
+\documentclass{aicr-solution}
+\runninghead{ARITHMETIC PRIVATE INFORMATION RETRIEVAL}
+\hypersetup{pdftitle={Cube-root communication is optimal for quadratic arithmetic PIR},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0078}
+\cjtitle{Cube-root communication is optimal with quadratic replies}
+\cjresolves{Two-server arithmetic PIR with perfect privacy and correctness
+requires $\Omega(n^{1/3})$ field elements if even one server's replies
+have degree at most two in its query, for each fixed database. A
+division-free construction with two quadratic reply maps attains this order
+over every finite field.}
+
+\paragraph{Fix one server's query.}
+Let $F$ be a finite field, and let $x\in F^n$ be the database.
+Server $j$ receives $a_j$ field elements and returns $b_j$.
+For each response coordinate $v$ of server $2$, suppose that for each
+fixed database the response is given by a polynomial in its query
+of total degree at most $d_v$. The coefficient list can depend
+arbitrarily on the database. We prove
+\[
+ n\ \le\ b_1+\sum_{v=1}^{b_2}\binom{a_2+d_v}{d_v}. \tag{1}
+\]
+The opposite-server version also holds if degree bounds are available there.
+
+Select one query $q^*$ in the support of the marginal sent to server 1.
+Perfect privacy gives the same marginal for every desired index. Hence
+for every $i$ there is a client seed $r_i$ that produces $q^*$ as its
+first query. Fix these seeds once, independently of $x$.
+
+Encode $x$ by the reply of server 1 to $q^*$ and the coefficient lists
+of all response polynomials of server 2. Use a common monomial order,
+with zero coefficients as needed. For any index $i$, a decoder with
+this encoding can reconstruct the second query using $r_i$, evaluate
+the reply polynomials there, and apply the original client decoder.
+Perfect correctness gives $x_i$. Thus the encoding is injective on
+$F^n$. Its length is the right-hand side of (1), so comparing the
+cardinalities gives (1). The argument can also use any fixed spanning
+list of functions for the reply coordinates on the query support,
+in place of all monomials.
+
+In particular, if server 2 is quadratic, then
+$n\le b_1+b_2\binom{a_2+2}{2}$. Writing $L=a_1+a_2+b_1+b_2$
+gives $n\le L+L\binom{L+2}{2}$ and thus $L=\Omega(n^{1/3})$.
+The degree of server 1 is unrestricted. Applebaum and Nir use a
+common supported query in their reduction to advisor--verifier--prover
+games and give a related arithmetic-server bound in Corollary
+4.9~\cite{AN}. Here the actual reply and a coefficient list suffice to
+recover the entire field-valued database directly.
+
+\paragraph{Encode a database by a trilinear polynomial.}
+The upper bound adapts the Woodruff--Yekhanin line construction~\cite{WY}
+and its arithmetic version in Section 5.2 of Applebaum, Ishai and
+Shechter~\cite{AIS}. Use $m=\lceil n^{1/3}\rceil$ and pad the
+database by zero to an $m\times m\times m$ array. Over $F$, simulate
+the ring $R=F[T]/(T^2-T-1)$ by pairs giving the coefficients of
+$1,t$, where $t$ is the class of $T$. Its arithmetic is independent of
+the field, for example
+\[
+(a,b)(c,d)=(ac+bd,\,ad+bc+bd).
+\]
+The class $t$ is a unit with inverse $t-1$. The interpolation below
+uses only ring operations and the quadratic relation.
+
+For three vectors $u,v,w$ of length $m$ over $R$, define
+$G(u,v,w)=\sum_{i,j,k} x_{ijk}u_i v_j w_k$, embedding $F$ in $R$
+as constants. The target index $(i,j,k)$ corresponds to
+$e=(e_i,e_j,e_k)$. Draw a uniform random vector $r$ in $R^{3m}$
+and send $q_1=e+r$ and $q_2=e+tr$. Each query individually is uniform
+over $R^{3m}$, since its affine map of $r$ is a bijection.
+
+Each server returns only the $3m$ formal first partial derivatives of
+$G$ at its query. For a fixed database, all these answers have degree
+two in the query. The claim also holds after expanding each coordinate
+of $R$ into its two $F$ coordinates, since multiplication of pairs is
+bilinear. The client recovers $G(q_s)$ by dotting the first block of
+$q_s$ with the corresponding gradient block. This is the Euler identity
+for degree one in that block and needs no division by three.
+It also computes $r\cdot\nabla G(q_s)$.
+
+\paragraph{Recover the selected entry without division.}
+Let $f(z)=G(e+zr)$, a polynomial of degree at most three over $R$.
+The two replies give $f(1),f'(1),f(t),f'(t)$ by the preceding step.
+In $R$ one has
+\[
+ f(0)=(-7t-4)f(1)+(-3t-2)f'(1)
+      +(7t+5)f(t)+(-2t-1)f'(t).
+\]
+This identity follows by testing $1,z,z^2,z^3$ and reducing with
+$t^2=t+1$. It holds over every characteristic. Its result is
+$G(e)=x_{ijk}$ embedded as a constant in $R$. Take the first coordinate.
+Every operation is an addition, subtraction or multiplication in $F$,
+with fixed integer constants. Both server queries and replies count
+$6m$ field elements each, for $24m$ total. This is a sharp bound in the
+quadratic-reply class. The c/0078 conjecture allows higher reply degrees.
+
+\begin{thebibliography}{3}\small
+\bibitem{AN} Applebaum and Nir.
+\emph{Advisor-Verifier-Prover Games and the Hardness of Information
+Theoretic Cryptography}. \href{https://eprint.iacr.org/2023/1378}{ePrint 2023/1378}.
+\bibitem{WY} Woodruff and Yekhanin.
+\emph{A Geometric Approach to Information-Theoretic Private Information
+Retrieval}. \href{https://doi.org/10.1137/06065773X}{SIAM J. Comput., 2007}.
+\bibitem{AIS} Applebaum, Ishai and Shechter.
+\emph{On Arithmetic Private Information Retrieval: Why Code-Based PIR (Usually) Fails}.
+\href{https://eprint.iacr.org/2026/1224}{ePrint 2026/1224}.
+\end{thebibliography}
+\end{document}

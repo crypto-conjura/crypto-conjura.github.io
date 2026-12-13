@@ -1,0 +1,71 @@
+\documentclass{aicr-solution}
+\runninghead{SHIFTED TRANSVERSAL HINTS}
+\hypersetup{pdftitle={Perfect preprocessing PIR for a prescribed query budget},pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0069}
+\cjtitle{Perfect preprocessing PIR for a prescribed query budget}
+\cjresolves{Shifted transversals give square-root storage, bandwidth and
+server reads for a prescribed polylogarithmic number of distinct targets, with
+perfect correctness and perfect query privacy.}
+
+\paragraph{One query.}
+Index the rows of an $R\times C$ bit array by $\mathbb Z/R\mathbb Z$.
+Choose independent uniform offsets $a_1,\ldots,a_C$. In one full download,
+retain the offsets, reference bits $b_j=D(a_j,j)$, and the parities
+\[
+ P_d=\bigoplus_{\ell=1}^C D(a_\ell+d,\ell),\quad d\in\mathbb Z/R\mathbb Z.
+\]
+A streamed entry in row $x$, column $j$ updates parity $P_{x-a_j}$.
+Every database position belongs to exactly one transversal.
+
+For target $(x,j)$ take $d=x-a_j$ and send the row vector with $q_j=a_j$
+and $q_\ell=a_\ell+d$ for $\ell\ne j$. The server returns the parity $B$
+of the $C$ selected bits. Cancelling their contributions gives
+$D(x,j)=P_d\oplus B\oplus b_j$. For each target the query map is a
+bijection, with inverse $a_j=q_j$ and $a_\ell=q_\ell-(x-q_j)$ for
+$\ell\ne j$. Hence the transmitted vector is exactly uniform, even
+against a server with unlimited computation. The initial download is
+fixed and independent of the target and offsets.
+
+\paragraph{A prescribed budget.}
+Prepare $T$ independent offset vectors and their hints in the same
+streaming pass. Use one per query. An unused vector is independent of
+the previous history, so the conditional query law is uniform even
+when the target depends on previous answers. The client retains
+$T(R+C+C\lceil\log_2R\rceil)$ bits, apart from a round counter. Each
+upload takes $C\lceil\log_2R\rceil$ bits and the server reads $C$ bits
+and sends back one bit. A balanced grid with public zero padding has
+$R,C=O(\sqrt n)$. For prescribed polylogarithmic $T$, the three costs
+are $\widetilde O(\sqrt n)$.
+
+Cache each recovered bit with its address. On a cache hit, send a fresh
+uniform row vector and discard its reply. Conditional on the past, the
+sent vector is uniform in both branches, so the server learns nothing
+about the pattern of repeated targets. This supports any sequence length
+with at most $T$ distinct targets. The cache takes $O(T\log n)$ more bits.
+
+\paragraph{Static banks require linear seed entropy in the budget.}
+Allow an arbitrary joint offset law, keeping the same query maps and
+one scheduled bank per round. Write $v_j$ for the vector of ones except
+at column $j$, where it is zero. The query is
+$a\mapsto (a-a_jv_j)+xv_j$. Its linear part is invertible and fixes
+$v_j$. Varying only the target row in one round and pulling back the
+equal transcript laws forces the joint offset law to be invariant
+under translation by each $xv_j$ in that round. With $g=\gcd(R,C-1)$,
+the generated subgroup $K$ consists of vectors with coordinate sum zero
+modulo $g$. Indeed, $v_j-v_k$ generates the zero-sum subgroup as $j,k$
+vary, and adding $v_j$ shifts the sum by $C-1$. This includes $C=1$,
+where $K=\{0\}$. The joint law is uniform within each occupied coset of
+$K^T$, so its entropy is at least $T(C\log_2 R-\log_2 g)$. Independent
+uniform draws from $K$ attain equality since every query map is an
+affine bijection of $K$.
+
+\paragraph{Scope and prior work.}
+\href{https://eprint.iacr.org/2023/452.pdf}{Piano, Section 2} gives the
+parity replacement rule. The shared offset vector gives a compact
+partition with deterministic coverage. \href{https://iacr.org/archive/eurocrypt2020/12105113/12105113.pdf}{Corrigan-Gibbs and Kogan, Construction 16}
+also use shifts of a base set in a two-server protocol. The static seed
+bound does not cover general refresh mechanisms. The polynomial-query
+question of \href{https://eprint.iacr.org/2024/976}{Ishai, Shi and Wichs}
+remains open.
+\end{document}

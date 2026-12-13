@@ -1,0 +1,205 @@
+\documentclass{aicr-solution}
+\runninghead{EXTRACTION FROM CORRELATED BLOCKS}
+\hypersetup{pdftitle={Strong seeded extractors on correlated blocks}}
+\newcommand{\Ext}{\mathrm{Ext}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Col}{\operatorname{Col}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0103}
+\cjtitle{Strong seeded extractors on correlated blocks}
+\noindent\textbf{Result.}
+Every strong seeded extractor admits a multi-instance bound
+in terms of its entropy threshold and error. Omitting these two
+parameters, as in the quantitative conjecture in c/0103, makes
+that statement false. Guan, Wichs and Zhandry [1, Section 1.3]
+ask the underlying question without specifying a parameter loss.
+
+\paragraph{Theorem.}
+Write $M=2^m$ and use logarithms to base two. Suppose
+$\Ext:\{0,1\}^n\times\{0,1\}^d\to\{0,1\}^m$ is a strong
+$(k,\delta)$ seeded extractor. That is, if $W$ has min-entropy
+at least $k$ and $S$ is an independent uniform seed then
+$(S,\Ext(W,S))$ is within total variation $\delta$ of $(S,U_m)$
+with $U_m$ independent uniform. Take $t\ge1$, $0<\eps<1$ and set
+\[
+       B=\log(4Mt/\eps^2),\qquad K=k+B .
+\]
+If $\delta\le 2^{-B}$, then for every source $X$ on $t$ blocks
+of $n$ bits with min-entropy at least $\alpha nt$, there is a
+set $I=I(X)\subseteq[t]$ chosen before the seeds with
+\[
+             |I|\ \ge\ \alpha t-\frac{Kt+\log(2/\eps)}{n}.
+\]
+For independent uniform seeds $S_i$, put $Y_i=\Ext(X_i,S_i)$.
+Replacing $Y_i$ for $i\in I$ by independent uniform strings changes
+the joint law of $(S_1,\ldots,S_t,Y_1,\ldots,Y_t)$ by at most
+$\eps$ in total variation. The same bound holds even if the set
+$I$ and the unselected inputs $X_{[t]\setminus I}$ are revealed.
+The choice of $I$ may depend on the source law.
+
+Thus for $k=O(m+\log(t/\eps))$ and the stated error, the loss
+in the fraction of good coordinates is $O((m+\log(t/\eps))/n)$,
+uniformly in the extractor and seed length. Page 3 gets this
+loss with seed length $O(\log n+m+\log(t/\eps))$ by using the
+same proof for almost universal hashing.
+
+\paragraph{Idea and credit.}
+Dinur, Stemmer, Woodruff and Zhou [2, Lemma 6.4 and Appendix D]
+use a decomposition into dense sources and count collisions
+for universal hashing. Their exceptional pairs are equal inputs.
+For a general extractor, each input instead has a short list of
+inputs with excessive agreement. The same density condition
+bounds the cost of hitting many such lists simultaneously.
+
+\newpage
+\paragraph{The list bound.}
+For each fixed $x$, define
+\[
+ L_x=\{x':\Pr_S[\Ext(x,S)=\Ext(x',S)]>1/M+\delta\}.
+\]
+Then $|L_x|\le 2^k$. Otherwise the uniform law on $L_x$ would
+have min-entropy at least $k$ and the test comparing the output
+to $\Ext(x,S)$ would have advantage greater than $\delta$.
+This is the only use of strong extraction.
+
+\paragraph{A collision estimate.}
+Call a source $W$ on $r$ blocks dense at level $K$ if every
+subtuple indexed by $J\subseteq[r]$ has maximum point mass at
+most $2^{-K|J|}$. More generally, suppose the exceptional lists
+have size at most $L$ and off-list agreement is at most $p$.
+Take $W'$ an independent copy. Conditional on $W=w$,
+\[
+ \Pr[W'_i\in L_{w_i}\text{ for all }i\in J]\le (L2^{-K})^{|J|},
+\]
+by summing over possible subtuples. For fixed $w,w'$ the
+seeds are independent, so the probability of equality of all
+output blocks using the same seeds is bounded by
+$\prod_i(p+1_{\{w'_i\in L_{w_i}\}})$. Expand and average.
+Writing $Y$ for the output tuple on $W$ and $S$ for its seeds,
+\[
+ \EE_s\Col(Y\mid S=s)
+    \le \sum_{J\subseteq[r]}p^{r-|J|}(L2^{-K})^{|J|}
+    =(p+L2^{-K})^r .
+\]
+Here $\Col$ is the sum of squared probabilities. By Cauchy--Schwarz
+for each seed tuple and then concavity of the square root,
+\[
+ \TV((S,Y),(S,U_{mr}))
+    \le \tfrac12\sqrt{(M(p+L2^{-K}))^r-1}.
+\]
+With $L=2^k$, $p=1/M+\delta$ and $r\le t$, the quantity under
+the root is at most
+$(1+\eps^2/(2t))^t-1\le\exp(\eps^2/2)-1\le\eps^2$.
+The last step uses convexity on $[0,1]$ as a function of $\eps^2$.
+
+\paragraph{Passing to dense sources.}
+While the remaining source mass is at least $\gamma=\eps/2$,
+normalize the remainder and take a largest set $J$ with some value
+$x_J$ of probability at least $2^{-K|J|}$. The empty set qualifies.
+Remove this entire event as one piece. Within the piece, the
+remaining coordinates are dense at level $K$, since a violating
+subtuple would enlarge $J$. There are finitely many pieces.
+Each piece has original mass at least $\gamma 2^{-K|J|}$ and
+at most $2^{n(t-|J|)-\alpha nt}$. Comparing gives the claimed
+bound for $I=[t]\setminus J$, using $K|J|\le Kt$.
+
+\newpage
+On each piece the unselected inputs are fixed and their seeds
+are independent. Hence the estimate on page 2 also applies with
+those inputs, seeds and outputs retained. On the leftover mass
+take $I=[t]$ and charge its entire probability. Mixing the pieces,
+even revealing their labels, gives total error at most
+$\eps/2+\gamma=\eps$. This proves the theorem.
+
+\paragraph{Short seeds by polynomial evaluation.}
+Here the list bound can be used directly with $L=1$, without
+first converting a collision estimate to an extractor error.
+Let $a$ be the least power of two at least $\lceil B+\log n\rceil$
+and work over $\mathbb F_{2^a}$. For an input $x$, view its $n$
+bits in order as coefficients of a polynomial $P_x$ of degree
+less than $n$. Take two independent uniform field elements $u,v$
+as seed and output the first $m$ binary coordinates of $vP_x(u)$.
+
+For distinct inputs, $P_x(u)=P_{x'}(u)$ with probability at most
+$(n-1)2^{-a}$. Otherwise $v(P_x(u)-P_{x'}(u))$ is uniform. Thus
+off-list agreement with $L_x=\{x\}$ is at most $1/M+2^{-B}$.
+Taking $K=B$ in the proof gives the claimed loss and uses $2a$
+seed bits. Compare [1, Cor.~3.4], whose short-seed option has
+length $O((\log n)(m+\log\log n+\log(t/\eps)))$ and loss
+bounded by that expression divided by $n$. The improvement here
+concerns that displayed parameter tradeoff. The hashing operations
+are standard.
+
+For completeness the field can be built recursively from
+$\mathbb F_2$ with $c=1$. At each doubling adjoin a root $z$
+of $Z^2+Z+c$ and replace $c$ by $cz$. The absolute trace of $c$
+remains one because the relative trace of $z$ is one. The image of
+$Z\mapsto Z^2+Z$ is the trace-zero subspace by its kernel size
+and trace invariance, so each quadratic is irreducible. Arithmetic
+is polynomial time by recursive quadratic multiplication.
+
+\paragraph{Why the entropy threshold matters.}
+Take $n$ divisible by four. Output the binary inner product of
+a uniform $n/2$-bit seed with the first half of the input.
+This is a strong average min-entropy extractor at $k=3n/4$
+with error at most $2^{-n/8}/2$. Indeed, the first half has average
+guessing probability at most $2^{n/2-k}$, since each prefix has
+$2^{n/2}$ extensions. For a law on that half, the mean squared
+bias over seeds is its collision probability by character
+orthogonality. This is bounded by its maximum point mass. Average
+over side information and use Cauchy--Schwarz, taking half the
+mean absolute bias for total variation.
+
+\newpage
+Now take $t=n^2$ independent blocks with zero first halves and
+uniform second halves. The joint entropy rate is $1/2$, yet all
+real outputs are zero. Replacing even one output makes a nonzero
+tuple with probability at least $1/2$. For $m=1$ and $\eps=1/4$
+every fixed polynomial in $m,\log t,\log(1/\eps)$ is $o(n)$.
+Hence no loss of the stipulated form works independently of $k$,
+even with exponentially small ordinary error.
+
+\paragraph{Why the ordinary error matters.}
+There is also an obstruction with small $k$. For large $n$ put
+$b=\lceil(\log n)^2\rceil$, $t=2^{2b}$, $k=4b$. Take the inner
+product on all $n$ bits, but return zero whenever the first $b$
+seed bits vanish. By the same bias estimate and a change on at
+most $2^{-b}$ of the seeds, this is strong even for average
+min-entropy, with ordinary error at most $2^{-2b}/2+2^{-b}$,
+negligible in $n$.
+
+Take uniform independent input blocks, so $\alpha=1$. Consider
+the observable event that some output equals one at a seed with
+zero prefix. This never occurs in the real experiment. In the
+replacement experiment $I$ is chosen before the seeds. If
+$|I|\ge\beta t$, the probability is at least
+\[
+  1-(1-2^{-b-1})^{\lceil\beta t\rceil}
+      \ \ge\ 1-\exp(-\beta 2^{b-1}) .
+\]
+It tends to one for any fixed positive $\beta$, whereas every
+polynomial in $\log t$ is still $o(n)$. Thus even a negligible
+ordinary error must be compared with the number of blocks.
+
+\paragraph{Scope.}
+These examples address the unrestricted loss in the AICR
+formulation. They do not contradict a transfer with calibrated
+parameters, or the constructions in [1]. The proof leaves room
+to improve the requirement $\delta\le\eps^2/(4Mt)$, particularly
+its dependence on the output length.
+
+\smallskip\noindent
+[1] J.~Guan, D.~Wichs and M.~Zhandry, \emph{Multi-Instance
+Randomness Extraction and Security against Bounded-Storage Mass
+Surveillance}, \href{https://eprint.iacr.org/2023/409}{ePrint
+2023/409}, Sections 1.2--1.3 and 3.
+
+\smallskip\noindent
+[2] I.~Dinur, U.~Stemmer, D.~P.~Woodruff and S.~Zhou,
+\emph{On Differential Privacy and Adaptive Data Analysis with
+Bounded Space}, \href{https://eprint.iacr.org/2023/171}{ePrint
+2023/171}, Lemmas 6.4, D.1 and D.2. See also the references
+for the dense-source decomposition in Lemma D.1.
+\end{document}

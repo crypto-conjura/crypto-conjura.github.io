@@ -1,0 +1,107 @@
+\documentclass{aicr-solution}
+\runninghead{STATISTICAL UNIFORMITY OF PERMUTED CODES}
+\hypersetup{pdftitle={Polynomially many statistically uniform permuted codewords},
+  pdfauthor={Sarvesh Kapre and OpenAI Codex}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0108}
+\cjtitle{Polynomially many statistically uniform permuted codewords}
+\cjresolves{A large-alphabet parameter range of Conjecture~3.1 of Christ,
+Golowich, Gunn, Moitra and Wichs, ePrint 2025/2222.}
+
+Let $C\subseteq\mathbb F_q^n$ be linear of dual distance $d\ge2$, and let
+$P$ be the distribution in Definition~3.1 of the source with $T\ge2$
+samples and substitution probability $\eta$. Put $a=1-\eta$ and
+$M=\binom T2$. Let $U$ be uniform on all $T\times n$ arrays. For
+$1\le L\le d-1$, we prove
+\begin{equation}
+ d_{\mathrm{TV}}(P,U)\le
+ nT\left(1+q^{T-1}\sum_{j=0}^{L-1}(2M)^j\right)a^{d-1}
+ +\binom{nM}{L}q^{-L} .
+ \label{eq:main}
+\end{equation}
+In particular, for any constants $b\ge1$, $\delta>0$, $\eta_0>0$ and
+$0<\varepsilon<1/2$, if $n\le q\le n^b$, $d\ge n^\delta$,
+$\eta\ge\eta_0$ and $T\le d^{1/2-\varepsilon}$, the distance is
+$\exp(-\Omega(d))$. For $T=1$ the distribution is exactly uniform.
+
+\paragraph{Extra independence from the reused alphabet permutations.}
+Before substitution, any set of at most $2d-1$ array cells contains
+at most one row with $d$ or more specified cells. Fix the index and
+alphabet permutations. All other rows have independent uniform
+specified cells by the dual-distance condition. This joint law is the
+same for every fixed key, and the rows use independent codewords.
+The possible remaining row is uniformly distributed on its specified
+cells once the independent uniform alphabet permutations at those
+columns are averaged. It follows that the entire specified tuple is
+uniform. Substitution noise preserves this property. This argument also
+works for nonlinear codes whose uniform codeword law is $(d-1)$-wise
+uniform.
+
+\paragraph{Equality patterns.}
+In a column, the pattern is the partition of the sample indices into
+blocks with equal symbols. The law $P$ is invariant under independently
+permuting the alphabet of each column and under permuting columns.
+Indeed the sampling key is uniform and substitution commutes with these
+operations. The same holds for $U$. Two arrays with the same histogram of
+column patterns are in the same orbit. First match the columns, then
+extend the bijection between the used alphabet symbols at each column.
+Thus an event attaining total variation may be chosen to depend only on
+the histogram.
+
+For a column with $s$ blocks, its contribution to the repeat count $R$
+is $T-s$. Represent each non-singleton block by a star of equalities from
+its least index to all other indices in the block. These stars give a
+forest with exactly $T-s$ edges. If $R\ge L$, select $L$ edges from the
+forests of the columns. Any fixed forest of $L$ such edges uses at most
+$2L$ cells and imposes $L$ independent equalities, so its probability is
+$q^{-L}$ by the uniform marginal just proved. There are at most
+$\binom{nM}{L}$ possible edge sets. Under either $P$ or $U$,
+\[
+    \Pr[R\ge L]\le \binom{nM}{L}q^{-L} .
+\]
+
+\paragraph{The small-repeat test.}
+Restrict the optimal event to $R<L$. A branching program reads the
+array column by column, storing the histogram of the nontrivial column
+patterns seen so far. Discrete patterns are implicit from the layer.
+After any number of completed columns, encode the nontrivial patterns
+in a fixed sorted order by concatenating their canonical star edges,
+with one bit on each edge indicating the start of a new pattern.
+An encoding with $j$ edges has at most $(2M)^j$ possibilities. From the
+marked edges, one recovers the list of partitions, including singleton
+blocks. The program rejects as soon as $R\ge L$. Within a column it
+stores up to $T-1$ raw symbols to compute that column's pattern.
+Including the rejecting state, its width is at most
+$1+q^{T-1}\sum_{j<L}(2M)^j$.
+
+Theorem~4.2 of the source bounds the difference in acceptance
+probabilities for a length-$nT$, width-$w$ read-once branching program
+on noisy $2k$-wise uniform input and on uniform input by
+$nTw a^k$. Here $k=d-1$. The theorem applies after a fixed relabeling of
+the alphabet, since uniform marginals and substitution noise are
+preserved. The discarded part of the optimal event contributes at most
+the larger of the two repeat-tail probabilities. This proves
+\eqref{eq:main}.
+
+\paragraph{Polynomial sample count.}
+Assume the parameters in the stated large-alphabet range and let
+$\beta=-\log(1-\eta_0)$ for $0<\eta_0<1$. The case $\eta_0=1$ is
+uniform. Choose $L=\lfloor c(d-1)/\log(2M)\rfloor$ for a fixed positive
+$c\le\min\{\log 2/2,\beta/4\}$. Then $L\le d-1$, $L=\Omega(d/\log d)$,
+and $\log(nT)+T\log q+\log(L+1)=o(d)$.
+The branching-program term in\ \eqref{eq:main} is $\exp(-\Omega(d))$.
+For the tail use $\binom{nM}{L}\le(enM/L)^L$ and
+$enM/(qL)=O(d^{-2\varepsilon}\log d)\le d^{-\varepsilon}$ for large
+$d$. This gives the same exponential bound for the tail.
+
+\paragraph{Scope.}
+Corollary~4.3 of \href{https://eprint.iacr.org/2025/2222}{Christ et al.}
+uses the histogram of raw columns and gives a logarithmic sample
+regime for constant alphabets. Here the alphabet permutations allow
+one to use equality patterns, and the repeat tail controls the width
+at polynomial sample counts. This covers, for example, ordinary
+Reed--Solomon codes of positive constant rate over polynomial alphabets
+of size at least $n$. The unrestricted conjecture remains open.
+The finite checks use exact arithmetic, and Lean verifies the count of
+assignments constant on the components of an equality forest.
+\end{document}

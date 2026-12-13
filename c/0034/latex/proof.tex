@@ -1,0 +1,162 @@
+\documentclass{aicr-solution}
+\runninghead{EXACT BINOMIAL HALVING}
+\hypersetup{pdftitle={Parity recovery with exact binomial marginals}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0034}
+\cjtitle{Parity recovery with exact binomial marginals}
+\noindent\textbf{Partial result.}
+For every ring and prime in c/0034, three calls to an oracle with
+average parity success $\varepsilon$ give full error recovery with
+probability at least $\max(0,3\varepsilon-2)$. The conjecture
+requires polynomial loss for \emph{every} $\varepsilon>0$ and
+remains open.
+
+\paragraph{Restoring the distribution.}
+Duman et al.\ [1, pp.~19--20] suggest subtracting the parity and
+halving. The quotient has a different distribution. One can
+correct it by drawing a small shift whose law depends only on the
+parity just removed. The shift is recorded, so the bits still
+determine the original error.
+
+The law $\psi_2$ of $e$ assigns masses
+$(1,4,6,4,1)/16$ on $-2,-1,0,1,2$. Put $X=e+2$, $b=X\bmod 2$.
+Using only $b$ and fresh coins, draw $J_b$ with these masses.
+\[
+\begin{array}{c|rrrr}
+ &0&1&2&3\\ \hline
+  b=0 &4/16&8/16&4/16&0\\
+  b=1 &3/16&5/16&5/16&3/16
+\end{array}
+\]
+Then $X'=\lfloor X/2\rfloor+J_b$ has exactly the law of $X$.
+Indeed, separating the even and odd terms in the probability
+generating polynomial gives the identity
+\[
+ (1+6z+z^2)\frac{1+2z+z^2}{4}
+ + (4+4z)\frac{3+5z+5z^2+3z^3}{16}
+ = (1+z)^4 .
+\]
+Consequently $e'=(e-b)/2+J_b-1$ has law $\psi_2$. This is an
+unconditional identity averaging over the true parity. It makes
+no assertion about conditioning on an oracle's success.
+
+\paragraph{A property of the noise law.}
+This construction applies to arbitrary linear observations with
+uniform coefficients stable under scalar halving, independent
+secret and independent $\psi_2$ errors. It needs no factorization
+of a polynomial or of the ring. Page 2 gives the reduction and a
+limit on its success analysis. Page 3 characterizes the other
+binomial laws admitting this form of correction.
+
+\newpage
+\paragraph{Three queries.}
+Work in $R=\mathbb F_q[x]/(x^d-x^{d/2}+1)$ with $q>4$ prime.
+Initially $h_0$ is uniform, $r,e_0$ have independent $\psi_2$
+coefficients, all three are independent, and $y_0=h_0r+e_0$.
+Query on $(h_i,y_i)$ for $i=0,1,2$, with fresh oracle coins,
+and call the returned vector $b_i$. Treat malformed answers as
+failure. After each of the first two calls draw $J_i$ independently
+per coordinate from the corresponding row and put
+\[
+  a_i=b_i+2\iota-2J_i,\qquad
+  h_{i+1}=h_i/2,\qquad y_{i+1}=(y_i-a_i)/2 .
+\]
+Here $\iota$ denotes the all-ones coefficient vector.
+Halving in $R$ uses the inverse of the scalar $2$.
+Return the coefficientwise lift of
+\[
+                 a_0+2a_1+4b_2\pmod 8
+\]
+to $[-2,2]$, reporting failure if no such lift exists. All shifts
+and this last computation use integers. The overhead beyond three
+calls is polynomial in $d,\log q$.
+
+\paragraph{Why adaptive calls suffice.}
+Couple this procedure to an ideal sequence which always
+\emph{updates} using the true parity of $e_i$ and the same shift
+coins. At each ideal point also record the oracle's answer without
+using it in the update. In this sequence $e_{i+1}=(e_i-a_i)/2$
+over the integers. Page 1 gives the product law $\psi_2^d$ at
+each step, independent of $h_i,r$, and scalar halving preserves
+uniform $h_i$. Thus the three ideal queries separately have the
+promised input law. The probability of any incorrect answer is
+at most $3(1-\varepsilon)$ by the union bound. Until the first
+error the two procedures coincide. With three correct answers
+$e_0=a_0+2a_1+4e_2$, so the lift returns $e_0$. This proves
+the bound without any independence between success events.
+
+\paragraph{Why the three probabilities cannot simply be multiplied.}
+Take primes $q$ for which $2$ has order divisible by three. On
+each nonzero orbit under $h\mapsto h/2$ mark every third point.
+An oracle can refuse all marked points and zero. It can still have
+success approaching $2/3$. Indeed, exhaustive enumeration finds
+a unique generating pair except with probability at most $25^d/q$. For any different secret the equality of observations requires at
+least one nontrivial linear equation on uniform $h$, and changing
+only the error cannot preserve the observation. A union bound
+suffices. Arbitrarily large such primes exist. Any prime divisor
+of $2^{2\cdot3^j}+2^{3^j}+1$ has order $3^{j+1}$ for $2$, since
+it is not $3$ and $2^{3^j}$ has order three. Choose $q\gg25^d$.
+Every three consecutive public elements meet a refusal. This
+limits the all-correct argument only, with no lower bound on
+other reductions.
+
+\newpage
+\paragraph{Which centered binomials allow this correction?}
+Let $X$ be binomial with $2k$ fair trials, $k\ge1$. Ask whether
+\[
+    \lfloor X/2\rfloor+J_{X\bmod 2}
+       \ \stackrel{\rm law}{=}\ X ,
+\]
+where the integer shift uses only the parity and independent coins.
+Knowing the parity of $X-k$ is equivalent to knowing that of $X$.
+The answer is yes precisely for $k=1,2,3$. The following rows give
+the probabilities in increasing order starting at zero.
+\[
+\begin{array}{c|cc}
+ k & J_0 & J_1\\ \hline
+ 1 & (1,1)/2 & (1,2,1)/4\\
+ 2 & (1,2,1)/4 & (3,5,5,3)/16\\
+ 3 & (1,7,7,1)/16 & (5,8,6,8,5)/32
+\end{array}
+\]
+To check existence and prove necessity, write $P,Q$ for the
+probability generating polynomials of $J_0,J_1$. The extreme
+values of $X$ of each parity force their supports into $[0,k]$
+and $[0,k+1]$, respectively. Averaging a solution with its
+reflection $X\mapsto 2k-X$, $J_b\mapsto k+b-J_b$ makes both
+polynomials reciprocal in these degrees.
+
+Set $F(t)=(1+t)^{2k}(tP(t^2)+Q(t^2))$. Its odd part records
+$2\lfloor X/2\rfloor+2J_b+1$, with weights scaled by $4^k$.
+Thus the condition, directly verified by the table, is
+\[
+        F(t)=A(t^2)+t(1+t^2)^{2k}
+\]
+for some polynomial $A$. For a symmetric solution $F$ is reciprocal
+in degree $4k+2$, so $A$ is reciprocal in degree $2k+1$. Also
+$P(1)=Q(1)=1$, giving a zero at $t=-1$ of order at least $2k+1$.
+Substitute $t=-\sqrt z$ near $z=1$ and put $x=(1-z)/(1+z)$.
+Then
+\[
+ \frac{2A(z)}{(1+z)^{2k+1}}
+     =\sqrt{1-x^2}+O(x^{2k+1}).
+\]
+The left side is a polynomial in $x$ of degree at most $2k+1$,
+even by reciprocity. Hence it equals the Taylor polynomial through
+degree $2k$. At $x=1$ this gives
+\[
+ 2Q(0)=2A(0)=\sum_{j=0}^k(-1)^j\binom{1/2}{j}
+     =\binom{2k}{k}/4^k
+\]
+by Pascal's identity. The linear coefficient of $F$ now forces
+$P(0)=1-k\binom{2k}{k}/4^k$. This is negative at $k=4$ and
+decreases thereafter since the subtracted quantity grows by a
+factor $(2k+1)/(2k)$. This excludes only parity-dependent
+additive shifts of the indicated quotient.
+
+\smallskip\noindent
+[1] J.~Duman, K.~H\"ovelmanns, E.~Kiltz, V.~Lyubashevsky,
+G.~Seiler and D.~Unruh, \emph{A Thorough Treatment of
+Highly-Efficient NTRU Instantiations},
+\href{https://eprint.iacr.org/2021/1352}{ePrint 2021/1352}, Section 4.1.
+\end{document}

@@ -1,0 +1,149 @@
+\documentclass{aicr-solution}
+\runninghead{A FIXED ERROR BOUND IN DEFINITION A.2}
+\hypersetup{pdftitle={A fixed bound on local answers}}
+\begin{document}
+\cjkicker{AICR 0092 \textperiodcentered{} READING THE PCP HYPOTHESIS}
+\cjtitle{A fixed bound on local answers}
+
+\noindent Consider Figure 5 of
+Kalai, Vaikuntanathan and Zhang [1]. Once the verifier reveals the
+queries $Q$, can \emph{any} answers make the underlying PCP accept
+a false instance? Appendix A imposes a quantitative condition beyond
+somewhere statistical soundness (SSS).
+
+\paragraph{Two different scales.}
+Write $\Omega=\Omega(\kappa)$ for the indistinguishability scale.
+Assume $\Omega\to\infty$ and $2^{-\kappa}$ is negligible in
+$\Omega$, as in [1, Theorem 3.6]. For example, take
+$\Omega=2^{\kappa^\gamma}$ for fixed $0<\gamma<1$.
+Use the following reading of Definitions 2.1, A.1 and A.2.
+\begin{itemize}[leftmargin=1.2em,nosep,label=$\bullet$]
+\item An answer family is admissible if the distributions on shared
+positions for any two query lists are computationally indistinguishable
+up to negligible advantage in $\Omega$. There is a dummy shared
+position for the adaptively chosen instance.
+\item Every admissible family must have probability at most
+$2^{-\kappa}$ of returning a false instance and accepting answers.
+The ceiling is fixed across families. We only need it eventually
+for each family.
+\end{itemize}
+
+\paragraph{Consequence.}
+Assume arbitrary families of distributions as written, with a
+fixed allowed instance length and ordered lists of distinct queries
+as in the set formulation. The PCP verdict uses just $Q,x,a$. Put
+\[
+ \beta_\kappa=\Pr_Q[\exists x\notin L,\ \exists a:
+                         V_{\rm PCP}(Q,x,a)=1].
+\]
+Then $\beta_\kappa\le 2^{-\lceil\kappa/2\rceil}$ eventually.
+Thus independent public constants suffice for this Figure 5
+instantiation. Page 2 gives the proof and the efficient-family
+variant. Page 3 explains why the exact ceiling matters. This leaves
+the general Conjecture 1.3 and the broader BMW-compatible case open.
+
+\paragraph{A diagnostic for this reading.}
+Some supported $Q$ works for all instances at a given large
+length. No false instance has accepting answers, and perfect
+completeness on finite support covers every true instance. With
+polynomial lengths and verification time, $Q$ gives polynomial
+advice for an NP verifier.
+
+\newpage
+\section*{The mixture argument}
+
+\paragraph{A family that barely changes any marginal.}
+For every list use a baseline replying with fixed zero strings of
+the required types, including the instance. For every possible full
+query list, choose a pair $(x,a)$ witnessing the event on page 1
+whenever one exists. Else use the baseline. Call the resulting
+family $B$, extending by the baseline to all other lists.
+There is no need to decide membership in $L$ efficiently here.
+
+With probability $\alpha=2^{-\lfloor\kappa/2\rfloor}$ use $B$,
+otherwise the baseline. For any two lists and any test on their
+common positions, the baseline terms cancel. The absolute gap is
+at most $\alpha$, even for an unbounded test. This is negligible
+in $\Omega$, since $\alpha\le 2\sqrt{2^{-\kappa}}$.
+The mixture is therefore admissible. Its false acceptance is at
+least $\alpha\beta_\kappa$. Definition A.2 gives
+\[
+       \alpha\beta_\kappa\le 2^{-\kappa},
+       \qquad \beta_\kappa\le 2^{-\lceil\kappa/2\rceil}.
+\]
+More generally, an admissible mixing probability $\alpha>0$ and
+ceiling $s$ give $s/\alpha$. A useful bound requires $s\ll\alpha$.
+
+\paragraph{Figure 5.}
+Sample the first hash key as in the protocol and sample the
+ordinary PCP query list independently. Use these as the outputs
+of two public constant functions, one per verifier turn. A single
+family can store both samples and select by turn, with independent
+keys for the two turns. This uses the existential hash convention
+of [1, Section 1.2.2] and efficient sampling at the protocol's scale.
+Perfect completeness carries over. Any accepting transcript on
+a false instance supplies a witness to the event on page 1, even
+when $x$ was chosen after seeing both constants. The additional
+opening checks can only reduce this probability.
+
+\paragraph{If only efficient families are allowed.}
+For a given efficient non-interactive prover, on input $Q$ sample
+the rest of the public description independently as above, using
+$Q$ itself as the active second value. Run the prover and copy
+its instance and answer fields, with a default on malformed input.
+Mix this efficient family as before. No test for falsity is needed.
+The same bound holds for that prover if the fixed ceiling still
+applies and sampling, including the mixing coins, fits the budget.
+
+\newpage
+\section*{Why a negligible ceiling is different}
+
+Here is a PCP with perfect completeness and soundness $2^{-\kappa}$
+against fixed proofs. Against computationally non-signaling
+families the error is negligible, but the specific bound in A.2
+fails. This example concerns the PCP hypothesis only.
+
+\paragraph{Queries.}
+Let $L$ contain the strings beginning in one. Use a binary proof
+of length $3\kappa$. Read the first $\kappa$ positions and then
+one position from each of $\kappa$ disjoint pairs, the choice in
+each pair specified by one bit of a uniform $u\in\{0,1\}^\kappa$.
+Accept true instances. For a false instance accept exactly when
+the first $\kappa$ answers equal $u$. A fixed proof succeeds on a
+false instance with probability $2^{-\kappa}$. Yet every query list
+admits accepting answers for a false instance, so $\beta_\kappa=1$.
+
+\paragraph{Non-signaling test.}
+Assume $\kappa\le\mathrm{poly}(\Omega)$. Write $Z_u$ for the first
+$\kappa$ answers on list $u$. Compare each list to the all-left
+list $0$. Their common positions include the first $\kappa$.
+An equality test with $u$ hardwired implies
+\[
+ \Pr[Z_u=u]\le \Pr[Z_0=u]+\mu(\Omega).
+\]
+The bound can be taken uniform over $u$ by choosing a maximizing
+list and test at each length in the circuit formulation.
+Averaging gives $2^{-\kappa}+\mu(\Omega)$ as an upper bound on
+false acceptance. The mixture on page 2 still exceeds the fixed
+ceiling. In particular, replacing that ceiling by a family-dependent
+negligible error changes the implication.
+
+\paragraph{Scope of the comparison.}
+Kalai, Raz and Rothblum [2] parameterize the statistical
+non-signaling error separately. Brakerski, Holmgren and Kalai [3]
+give a local assignment theorem for efficient provers at an
+inverse-polynomial success threshold. Neither comparison establishes
+the fixed ceiling for the intended PCPs. Whether those PCPs meet
+the literal hypothesis requires separate verification.
+
+\smallskip
+{\scriptsize [1] Y. T. Kalai, V. Vaikuntanathan and R. Y. Zhang.
+\href{https://eprint.iacr.org/2021/788.pdf\#page=41}{Somewhere Statistical Soundness, Post-Quantum Security, and SNARGs}, Definitions A.1--A.2. See also
+\href{https://www.iacr.org/archive/tcc2021/130420119/130420119.pdf\#page=31}{TCC 2021, Definitions 16--17}.\par
+[2] Y. T. Kalai, R. Raz and R. D. Rothblum.
+\href{https://www.ias.edu/sites/default/files/math/csdm/13-14/KalaiRaRo.pdf}{How to Delegate Computations}, Section 4.5.\par
+[3] Z. Brakerski, J. Holmgren and Y. Kalai.
+\href{https://eprint.iacr.org/2016/459}{Non-Interactive RAM and Batch NP Delegation from any PIR}, Definitions 7--9, Theorem 1.\par
+Sarvesh Kapre directed the research. OpenAI Codex developed the
+comparison. Independent review and priority checks remain open.}
+\end{document}

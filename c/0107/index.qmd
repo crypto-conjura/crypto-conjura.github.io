@@ -15,15 +15,18 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
   note: "The proved case is information-theoretic and uses two features that both disappear in general: with a passive server the client's query is a set of positions, and with two rounds there are no later queries depending on earlier answers. The source's own active-to-passive conversion is round-preserving only in the passive case, so the two restrictions cannot be removed one at a time. What is missing is a compression or counting argument for an adaptive, multi-round client against a secret random function."
-status_summary: "Stated by the source as its own conjecture and proved for two-round passive-server schemes. Its main theorem -- that any crypto oracle can be stripped out of a SK-DEPIR and replaced by a one-way function -- is stated conditionally on this, so the conjecture is the single remaining hypothesis between that compiler and a clean statement that no idealized generic primitive helps."
-status_updated: 2026-08-28
+status_summary: >-
+  Open. A proposed lower bound allows adaptive requests and a computing server.
+  With near-linear preprocessing and a polynomial saving in stored reads,
+  each lookup needs logarithmically many distinct oracle inputs in the worst case.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
@@ -34,13 +37,13 @@ sources:
   - {cite: "Boyle, Ishai, Pass, Wootters, Can We Access a Database Both Locally and Privately?, TCC 2017, Part II, LNCS 10678, pages 662-693"}
   - {cite: "Canetti, Holmgren, Richelson, Towards Doubly Efficient Private Information Retrieval, TCC 2017, Part II, LNCS 10678, pages 694-726"}
 statement_sha: "688c95b553db16a8d4d612d23d11ab7c2ac4b661adab7b0fd9c2b3dc955b909f"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -106,39 +109,27 @@ breaks $Q^{P}$.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proposed partial bound (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean inequalities](lean/PrefixLearning.lean) · Full formal proof — *open*
 
-Open in general; proved in one case.
+**The general conjecture remains open.** Lin, Mook and Wichs prove the two-round passive-server case in Theorem 5.1 and Corollary 5.2. The proposed bound below allows polynomially many rounds and a computing server. It adds restrictions on the number of distinct oracle inputs.
 
-**The proved case (Theorem 5.1 with Corollary 5.2).** For negligible $\delta$,
-$\varepsilon \le 1/20$ and $\ell(\lambda,N) = o(N) + \mathrm{poly}(\lambda)$, no
-two-round passive-server SK-DEPIR with these parameters exists in the model where
-the client alone holds a secret random function — hence none relative to any
-crypto oracle, and none from one-way functions in a black-box way. The argument is
-information-theoretic, generalising a secret-key-size lower bound of Canetti,
-Holmgren and Richelson.
+**A tradeoff for adaptive lookups.** Assume a fully black-box construction with worst-case error at most $1/20$ and negligible distinguishing advantage after any polynomial number of learning lookups. Let $P$ bound the number of distinct one-way function inputs used in preprocessing outside the key generation log. Let $q\ge 1$ bound the distinct inputs used by both parties together in a lookup, and let $\ell$ bound the number of distinct stored bits read. All three are worst-case bounds.
 
-**Why it does not extend, and why the two restrictions come together.** In the
-passive two-round shape the client's query is a set of positions and a counting
-argument over the secret random function applies. With many rounds the client's
-later queries depend on earlier answers; with an active server the positions read
-are not the ones the client named. The source does convert any DEPIR into a
-passive-server one, but that conversion is round-preserving only in the passive
-case — which is why Theorem 5.1 carries both restrictions rather than one.
+For sufficiently large parameters with $\ell+q\le N/256$, the note proposes
 
-**What a proof needs.** A compression or counting argument against an adaptive,
-multi-round client interacting with a secret random function. That is the missing
-technique, and nothing in the source claims a barrier to it.
+$$
+2^q P(\ell+q)> N^2/2^{32}.
+$$
 
-**What a refutation would be.** A black-box construction of secret-key DEPIR from
-one-way functions — a major positive result, and not what the source expects.
+For example, if $P\le N^{1+o(1)}$ and $\ell\le\sqrt N$, then $q\ge(1/2-o(1))\log_2 N$. For fixed $q$ and the same locality, $P=\Omega(N^{3/2})$. The bound leaves larger oracle budgets open.
 
-**Checked against the literature, 2026-08-28.** No resolution found. The nearest
-follow-up located, *Black-Box Crypto is Useless for Pseudorandom Codes*
-(arXiv:2506.01854), transplants the technique to a different primitive rather than
-settling this.
+**How the proof works.** A decoder tries to replay one private transcript at each target index. It needs to know which oracle answers were used in preprocessing. Earlier transcripts help it learn likely addresses. If replay misses a relevant address, another training lookup has a measurable chance to reveal it. The proof charges these discoveries against $P$ and encodes the training transcripts by their replies and short instructions.
+
+The Lean file checks finite inequalities, including the final numerical implication given the discovery, coding and entropy estimates. The probabilistic argument, the reduction and the correspondence with the conjecture await independent review.
 
 ## Discussion
+
+**Related bounds.** [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3) treat oracle-free encoding in Theorem 4.1. Remark 4.10 also discusses sublinear or predictable preprocessing queries. The proposed tradeoff permits database-dependent oracle inputs even when their count is near-linear or larger.
 
 **The reading the source itself gives.** "The main interpretation of our result is
 that DEPIR requires concrete hardness assumptions about real-world problems (e.g.,
@@ -172,9 +163,10 @@ client alone, which is what makes the proved case information-theoretic.
 
 ## Open obligations
 
+- [ ] Check the adaptive table revelations in Sections 4–7 and the prefix code and conditional replay in Sections 8–9.
 - [ ] Prove there is no black-box construction of SK-DEPIR from one-way functions, in the general multi-round active-server case.
 - [ ] Or extend the proved case one restriction at a time, and say which restriction is being removed.
 - [ ] Or refute it with a black-box construction of SK-DEPIR from one-way functions.
-- [ ] Formalize the definition of SK-DEPIR and the black-box notion in Lean; nothing here has been formalized.
+- [ ] Formalize the definition of SK-DEPIR and the black-box notion in Lean. The current formal checks cover finite inequalities only.
 
 :::

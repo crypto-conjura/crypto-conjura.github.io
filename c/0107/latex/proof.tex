@@ -1,0 +1,493 @@
+\documentclass{aicr-solution}
+\runninghead{PREPROCESSING AND LOCALITY}
+\hypersetup{pdftitle={A logarithmic oracle lower bound for adaptive private retrieval}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\II}{\mathrm I}
+\newcommand{\negl}{\mathrm{negl}}
+\begin{document}
+\cjkicker{AICR 0107 \textperiodcentered{} PROPOSED PARTIAL RESULT}
+\cjtitle{A logarithmic oracle lower bound\\for adaptive private retrieval}
+\vspace{.65em}
+\noindent Suppose preprocessing an $N$-bit database takes
+$N^{1+o(1)}$ calls to a one-way function. Can a private
+lookup read only $\sqrt N$ stored bits and use a handful
+of function inputs? We propose that even with adaptive
+requests, a fully black-box construction needs at least
+$(1/2-o(1))\log_2 N$ distinct inputs per lookup.
+
+\section*{1. Statement}
+
+\noindent Use secret-key private information retrieval as in
+Lin, Mook and Wichs (LMW) [1, Definitions 2.1--2.3].
+Take $N$ polynomial in the security parameter $\lambda$ and
+tending to infinity. Assume a fully black-box construction
+from a one-way function, worst-case error at most $1/20$
+and negligible distinguishing advantage after any polynomial
+number of learning lookups. Key generation is independent
+of the database. The encoding has fixed public length. Each lookup
+starts afresh. We count three
+quantities in the worst case.
+\begin{enumerate}
+\item $P$ distinct function inputs in preprocessing outside
+the key generation log,
+\item $q\ge1$ distinct inputs in one lookup across both
+parties, and
+\item $\ell$ distinct stored bits read by the server.
+\end{enumerate}
+For all sufficiently large parameters with $\ell+q\le N/256$
+we claim
+\[
+             2^q P(\ell+q)>N^2/2^{32}.                \tag{1}
+\]
+Thus for fixed $q$, reading only $\sqrt N$ stored bits
+requires $\Omega(N^{3/2})$ preprocessing inputs. More
+generally, for $P\le N^{1+o(1)}$ and $\ell\le N^{1-\alpha}$
+with fixed $0<\alpha<1$ we obtain
+$q\ge(\alpha-o(1))\log_2 N$. If $q>N^{1-\alpha}$ this
+is immediate. Otherwise take logarithms in (1).
+
+The conjecture permits polynomial preprocessing and a
+polynomial number of online calls. It remains
+open.
+
+\newpage
+\section*{2. Learning which answers to keep}
+
+\noindent The encoder knows a database and shares a random
+table with a decoder. One private transcript should help
+answer any requested index. The difficulty is knowing which
+oracle answers to use when replaying the transcript. Answers
+already used in preprocessing must be kept. At the other
+inputs we want fresh answers, so that disclosing the shared
+table does not reveal the index.
+
+\paragraph{Two kinds of evidence.}
+From the visible requests and replies so far, estimate
+which inputs a client might try next. If an address
+accumulates enough probability, call it heavy. At the
+final lookup send a membership bit for every heavy address
+in a specified order, subject to a budget. Its position
+must be determined before later replies are known.
+
+Earlier training lookups cost much less. Send their
+transcripts with short replay instructions, omitting the
+membership bits. During training, branch both ways at
+heavy inputs and use fresh answers at light inputs.
+This covers the honest execution up to the first light
+input that needed a logged answer. The $r$th new input
+costs at most a factor $2^{r-1}$ in probability. Summing
+over positions costs less than $2^q$.
+
+\paragraph{Why learning is possible.}
+A missed logged input gives the decoder a chance to learn
+that address from one more training transcript. Query the
+shared table at every heavy address and a sample of light
+ones. Remember them all, including addresses absent from
+the original log. Future references now retain those answers
+too. This avoids having to distinguish a frequently visited
+fresh address from an original preprocessing address.
+
+The delicate point is the shared table itself. Enumerating
+all possible client paths could read exponentially many
+entries. Our branching rule needs original answers only
+at already known addresses and newly heavy ones. This
+keeps the revealed record polynomial. A short additional
+code corrects for the difference between the probability
+of a prefix in the branching experiment and its probability
+in an actual lookup.
+\newpage
+\section*{3. The reference transcript}
+
+\noindent Take a uniform database $X$. The client has a secret table $R$ of independent
+uniform answers [1, Definitions 4.1--4.2]. The client requests
+bits of a fixed-length array $E$ adaptively. A transcript
+records requests, replies and termination. Fix a cut after
+all observable decisions. Local decoding may follow the cut.
+Keep honest polynomial caps on running time, reads and
+request-phase probes. On invalid actions end a simulation
+with a failure marker and a default bit. The table can
+be taken finite. Request one bit on each first read and
+cache repeats. There are at most $\ell$ exchanges.
+
+Let $F$ record the offline tapes, key and full oracle log.
+Let $J_0$ contain the key generation and preprocessing
+inputs. Initially $K$ consists of key generation inputs.
+Training grows $K$ by adaptive revelations, using independent
+coins and previously revealed data. Write $J=J_0\cup K$.
+Include the extra entries in $F$ without changing $E$.
+Count only first uses outside the current $K$ before the cut.
+Given $X,F,E$, answers outside $J$ are still independent
+uniform, since every completion replays the record.
+
+\paragraph{Disclosure.}
+For fixed $X=x$, honest transcripts $T_i$ satisfy
+\[
+ \TV((F,E,T_i),(F,E,T_j))\le\delta=\negl(\lambda) .   \tag{2}
+\]
+As in [2] and [1, Section 5.3], choose between $i,j$ by
+$B$ independent fair bits $M$. Let $V$ be $E$ and the $B$
+transcripts. Conditional laws of $V$ for any two strings
+are within $2B\delta_B$, by a hybrid moving each challenge
+to the end, with $\delta_B$ the repeated-game advantage.
+Couple $M$ given $V$ to a uniform string independent of
+$V$. Describing mismatches gives
+$\II(M;V)\le1+2B^2\delta_B$. If the distance in (2) is $d$,
+each bit can be guessed from $F,V$ with error $(1-d)/2$.
+Thus $Bd^2/(2\ln 2)\le |F|+1+2B^2\delta_B$. Take $B$
+polynomially larger than the polynomial record by any
+desired polynomial factor. This uses unbounded tests
+without table access. The record need not be efficient to
+compute.
+
+\paragraph{Reference.}
+Use $R$ on $J$ and independent filler $G$ elsewhere.
+The transcript has the honest law conditional on $X,F,E$.
+We can adjoin the original $R$ in (2) since this transcript
+is independent of its off-log completion. In local decoding,
+keep all replies already given and use $R$ on unused inputs.
+Averaging over unused entries gives the honest output law.
+
+\newpage
+\section*{4. The branching experiment}
+
+\noindent At the start of a stage fix $X,F,E$ and a completion
+$R$. Use a uniform index. Let $\mu$ be the reference
+transcript law of Section 3. Set
+\[
+             M=2^q,\qquad w=N/(4096M).
+\]
+A prefix $u$ consists of completed exchanges, possibly
+none. The interval at $u$ runs until the next request,
+termination or cut. We define a second transcript law
+$Q$ by forward induction. Use the same distribution of
+indices, client coins and filler. Always use $R$ on $K$
+and cache every answer.
+
+\paragraph{At entry to $u$.}
+The chance $Q(u)$ to reach $u$ is already determined.
+Write $\mu(u)$ for its reference counterpart. Put
+\[
+ e(u)=\min\{e\in\{0,\ldots,q\}:\mu(u)\le2^eQ(u)\},
+ \qquad Z(u)=2^{e(u)}Q(u),
+\]
+using $e=q$ if the set is empty. Thus
+$\min(\mu(u),M Q(u))\le Z(u)\le\max(Q(u),2\mu(u))$.
+The encoder supplies the exponents along the transmitted
+path. Section 8 bounds their cost.
+
+\paragraph{Within the interval.}
+Process the ordinal numbers $r=1,\ldots,q$ in order.
+These count new inputs outside $K$ since the start of the
+lookup. Let $H_{u,r,a}$ be $2^{r-1}$ times the joint
+$Q$-probability that input number $r$ is $a$ and occurs
+in the interval at $u$. Add
+\[
+                 x_{u,r,a}=w H_{u,r,a}/Z(u)            \tag{2a}
+\]
+to the cumulative load of $a$, initially zero. Use zero
+when $Z(u)=0$. Loads follow the prefix path and persist
+across intervals. List all addresses as soon as their load
+reaches one, breaking simultaneous ties lexicographically.
+
+Now answer input $r$ on each branch that makes it here.
+For a listed address use $R$ or filler by a fair coin.
+For an unlisted address always use filler. A decision
+about input $r$ uses only earlier answers. This completes
+the induction, even for several calls between two requests.
+
+\newpage
+\section*{5. Which table entries are needed?}
+
+\noindent Fix a compatible transcript $t$. The decoder knows
+the shared table, offline tapes, $K$, replies in $t$ and
+the exponents along $t$. It enumerates client paths with
+their probability weights. At each request keep only those
+matching the recorded request and feed them the recorded
+reply. All surviving paths of the true branching experiment
+have exactly these weights, since the server is passive.
+
+Within an interval, advance each path up to its next
+new input or visible decision. Paths already past ordinal
+$r$ at entry to the interval cannot contribute to
+$H_{u,r,a}$. For paths waiting at ordinal $r$, compute
+their total weights by address before answering any of
+them. This recovers (2a) without observing the hidden
+path that produced $t$. The $Q$-weights are joint masses,
+with no renormalization after a request. Stop at the cut. No
+suffix evaluation is needed in training.
+
+\paragraph{Size of the list.}
+At each $(u,r)$ the sum of loads added is at most
+$w2^{r-1}$, since $Z(u)\ge Q(u)$. Therefore on every
+path the final loads $D_a(t)$ satisfy
+\[
+          \sum_a D_a(t)\le(\ell+1)w(M-1).              \tag{3}
+\]
+Only a polynomial number of addresses can reach one.
+The decoder looks up $R$ only on $K$ and listed addresses.
+It can average over arbitrarily many hypothetical filler
+tables without any other access to $R$.
+
+\paragraph{Learning after the transcript.}
+Put $f_t(a)=\min(1,D_a(t))$ for addresses outside $K$.
+Select a set with inclusion probabilities $f_t(a)$ and
+size at most $\lceil\sum_a f_t(a)\rceil$. Lay intervals
+of these lengths end to end in fixed order. Select each
+half-open interval containing a point of a uniformly
+shifted integer lattice. Use fresh shared randomness.
+All probabilities are rational and a common finite grid
+suffices.
+
+This includes all listed addresses. Add the selected set
+and its answers to the known log for the next stage.
+There is no change to $K$ or the reference law during
+the stage itself.
+\newpage
+\section*{6. The first missed input}
+
+\noindent On a reference path call a counted input a miss
+if it belongs to $J_0\setminus K$ but is still unlisted
+when answered. Survival means no previous miss. For a
+prefix $u$, let $S(u)$ be the reference mass reaching
+its entry alive. Let $p_{u,r,a}$ be the mass of a first
+miss at this position and address. Then
+\[
+               S(u)\le Z(u),\qquad
+               p_{u,r,a}\le H_{u,r,a}.                 \tag{4}
+\]
+Indeed fix the reference tape, index and filler. Until a
+miss, an unlisted input uses filler correctly. At listed
+inputs at least one fair branch is correct. Prescribing at most
+$q$ choices to reach $u$ and at most $r-1$ to reach
+the specified input proves $S(u)\le M Q(u)$ and the
+second inequality. Also $S(u)\le\mu(u)$.
+
+\paragraph{Cost of the list before a miss.}
+Charge all load added in intervals entered alive, including
+the whole interval containing a first miss. Its expectation
+is at most
+\[
+ \sum_{u,r,a} S(u)x_{u,r,a}
+ \le w\sum_{u,r,a} H_{u,r,a}\le w(M-1).               \tag{5}
+\]
+Under $Q$ each ordinal occurs at most once, which gives
+the geometric sum. Thus the probability of exceeding
+$B=\lceil N/64\rceil$ listed addresses before a miss is
+at most $1/64$. This estimate does not need to control
+the list after a miss.
+
+\paragraph{Cost of a miss.}
+Call $u$ bad if $Q(u)>64\mu(u)$. First bad prefixes are
+disjoint, so reaching one costs at most $1/64$. Elsewhere
+$Z(u)\le64\mu(u)$. For a fixed $a$, sum over good
+positions $(u,r)$ at which $a$ is still unlisted just after
+the load update. Then
+\[
+  w\sum p_{u,r,a}\le64\sum\mu(u)x_{u,r,a}
+       \le64\,\E_{t\sim\mu} f_t(a).                   \tag{6}
+\]
+Along a path these increments occur before the threshold
+and sum to at most the capped final load. This is why
+training on one more reference can find a missed input.
+
+\newpage
+\section*{7. Training and the final simulation}
+
+\noindent Take $m=\lceil N/(256(\ell+q))\rceil$. Consider
+$m$ successive stages. Each generates a reference with
+a fresh uniform target, tape and filler, then updates
+$K$ by Section 5. At stage $j$ with $j$ previous updates,
+write $c_j$ for the probability of a first miss at a good
+prefix and $b_j$ for the expected number of original
+preprocessing inputs learned so far. Count only inputs
+outside the initial key generation log.
+
+Summing (6) over $J_0\setminus K$ and averaging over the
+history and completion gives
+\[
+        w c_j\le64(b_{j+1}-b_j),\qquad b_m\le P.      \tag{7}
+\]
+The right side counts actual new revelations, including
+those obtained along a transcript after a miss.
+This argument needs no independence between stages.
+
+Suppose $P\le mw/4096$. Choose $j$ uniformly from
+$0,\ldots,m-1$ in advance and use just the first $j$
+stages for training. By (7), the next reference has a
+good-prefix miss probability at most $1/64$ on average.
+
+\paragraph{Final lookup.}
+For the last transcript send membership in $J$ for the
+first $B$ listed addresses, padded with zeros. Simulate
+a client on the true array as follows. At each prefix
+use Section 4 to generate the list, including the updates
+within this interval. Use $R$ on $K$. At a counted
+address use $R$ exactly when it is already listed within
+budget and its membership bit is one. Otherwise use
+filler. Keep answers through local decoding and use $R$
+on unseen suffix inputs. The list always comes from
+$Q$, independently of this simulation's hidden path.
+
+Supply the exact exponents and membership bits at each
+prefix reached by this simulator, even on paths that
+differ from the reference. Coupling to the reference with
+common tape and filler, the first disagreement requires
+overflow, a bad prefix or a good-prefix miss. Hence the
+average disagreement probability is at most $\rho=3/64$.
+Every learned address joins both logs. Future stages use the
+same answer there, even if preprocessing never saw that address.
+
+\newpage
+\section*{8. The cost of the exponents}
+
+\noindent The encoder and decoder share the original table
+$R$, offline tapes, the stopping count $j$, uniform targets,
+client tapes, independent fillers and lattice shifts. These
+public coins are independent of the uniform database.
+For each of the $j+1$ references, send $q$ selector bits
+specifying the table at each counted input, then the bits
+at first stored reads in order. Pad to $q+\ell$ bits.
+The decoder replays that reference, including stopping,
+and so knows the visible prefixes needing exponents.
+
+The empty prefix has exponent zero. For every subsequent
+prefix send the signed change in exponent with a sign
+bit and unary magnitude. Let $u$ be the current prefix.
+For any $h\ge1$ the conditional probability under $\mu$
+of reaching a next prefix $v$ with $e(v)\le e(u)-h$ is
+at most $2^{1-h}$. Indeed if $e(u)\ge h$ and $Q(u)>0$,
+\[
+ \mu(u)>2^{e(u)-1}Q(u),\qquad
+ \mu(v)\le2^{e(u)-h}Q(v)
+\]
+on those children. Their $Q$-masses sum to at most $Q(u)$.
+If $Q(u)=0$ all reached children also have exponent $q$.
+For $e(u)<h$ there is no such drop.
+
+Thus expected downward variation is at most two per
+exchange. Total absolute variation is the final exponent
+plus twice the downward variation. The expected exponent
+cost per stage is at most $q+6\ell$. This estimate holds
+given the history and completion, since the current
+reference has law $\mu$.
+
+The decoder uses these codes to reconstruct each training
+list and its update before replaying the next transcript.
+Since $j$ is public and each transcript determines the
+number of signed changes, the message is prefix-free for
+fixed public coins. Including the final $B$ bits, expected
+length is at most
+\[
+         m(7\ell+2q)+B\le 9N/128+1.                  \tag{8}
+\]
+Here $m\le N/(128(\ell+q))$ under the size assumption.
+No membership advice is sent during training.
+
+\newpage
+\section*{9. Why the message predicts every bit}
+
+\noindent The disclosure argument of Section 3 applies to
+the record just before the last lookup. To see this,
+generate a training stage with the oracle answers already
+recorded and an independent filler. The reference transcript
+requires no new table probes. Its prefix probabilities
+$\mu(u)$ can be computed by enumerating tapes and filler,
+without reading outside $J$. Compute $Q$ along this
+transcript as in Sections 4--5. All new table probes
+occur at addresses selected for the update, and (3) bounds
+their number. In particular the decision to read each
+new entry is made before seeing it.
+
+Thus after a polynomial number of stages the record of
+actual table probes and answers is polynomial. Conditioning
+on that record, $X,F,E$ leaves independent uniform
+answers outside the final $J$. This follows by fixing
+training coins and replaying the probes, then averaging
+over compatible coins. The training coins themselves
+need not be disclosed. The decoder subsequently uses
+only $K$, offline tapes, $R$, the final transcript and
+its exponents and membership advice.
+
+\paragraph{Posterior replay.}
+For a desired target $i$, sample the final simulator's
+output conditional on the transmitted transcript. Enumerate
+paths of that simulator with target $i$, feeding recorded
+replies and rejecting request or stopping mismatches.
+On every surviving path, exponents and membership answers
+are exactly those of the transmitted prefixes. The order
+of visits within an interval can be hidden, since the
+list updates for every ordinal are reconstructed. Thus
+the surviving weights are correct without any other
+stored bits. Guess arbitrarily at zero mass.
+
+For fixed setup, training, completion and target, let the
+coupled disagreement probability be $d$. Simulation error
+is at most reference error plus $d$. Feeding its posterior
+a target reference transcript instead costs at most another
+$d$ by total variation. Replace that transcript by the
+one for the shared random target at average cost at most
+$\delta$ by Section 3. Discard the final target, selectors,
+tape and filler before prediction. Given $X,F,E,R$, the
+extra final advice is a common function of the transcript.
+Average error is at most $1/20+2\rho+\delta<1/4$ eventually.
+
+\newpage
+\section*{10. Conclusion and scope}
+
+\noindent For independent uniform bits, the entropy of the
+database conditional on the message and public coins is
+at most $Nh(1/4)$ by optimal bit prediction, conditional
+subadditivity and concavity of binary entropy $h$.
+Expected prefix-free message length is therefore at least
+$(1-h(1/4))N>N/8$, contradicting (8). Consequently
+\[
+ P>mw/4096\ge
+    \frac{N^2}{2^{32}\,2^q(\ell+q)} ,
+\]
+as claimed. The dependence on $q$ comes from branching
+on uncertain inputs. For logarithmically many calls (1)
+can already be weak.
+
+\paragraph{Black-box transfer.}
+Use [1, Definitions 2.2--2.4 and Lemma 2.5] with a random
+length-preserving function. A uniform challenge input
+can be programmed to a fresh uniform challenge value.
+An inverter using $u$ calls and a final guess hits that
+input or finds another preimage with probability at most
+$2(u+1)2^{-\lambda}$ by deferred decisions. Thus the
+oracle implements a one-way function against unbounded
+polynomial-query adversaries. Use [1, Lemma 4.4] to have
+the client emulate both parties, requesting each stored
+bit needed by the server. A semi-honest server could
+reproduce this view. Count both parties' calls through
+the cut. One function input reads one table entry.
+
+\paragraph{Relation to earlier bounds.}
+LMW prove the two-round passive lower bound [1, Theorem 5.1].
+We use their simulation and disclosure argument. Hoover,
+Persiano and Yeo [3, Remark 4.10] also discuss sublinear or
+predictable encoding probes. The bound here permits adaptive
+database-dependent probes, including near-linear preprocessing.
+The proposed step is learning from earlier prefixes while
+branching only at inputs above a moving threshold.
+
+\texttt{PrefixLearning.lean} checks finite inequalities,
+including (6) for supplied masses and the implication from
+(7), the coding estimates and the entropy premise to (1).
+The probability model and information proof are informal.
+Sarvesh Kapre directed the research. OpenAI Codex developed
+the argument. Independent review is pending.
+
+{\small
+\noindent [1] W.-K. Lin, E. Mook and D. Wichs.
+\href{https://eprint.iacr.org/2025/552}{Black Box Crypto is Useless
+for Doubly Efficient PIR}. EUROCRYPT 2025.\par
+\noindent [2] R. Canetti, J. Holmgren and S. Richelson.
+\emph{Towards Doubly Efficient Private Information Retrieval}.
+TCC 2017, Theorem 3.\par
+\noindent [3] A. Hoover, G. Persiano and K. Yeo.
+\href{https://arxiv.org/abs/2607.06451v3}{Lower Bounds for PIR with
+Preprocessing from Blackbox Cryptography}. Theorems 4.1 and 4.15.\par}
+\end{document}

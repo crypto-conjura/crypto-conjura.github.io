@@ -1,0 +1,439 @@
+\documentclass{aicr-solution}
+\runninghead{REPLAYING THE SALT ROW IN TWO-BLOCK SPONGE}
+\hypersetup{pdftitle={Replaying the salt row in two-block Sponge}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathrm{1}}
+\begin{document}
+\cjkicker{AICR 0052 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Replaying the salt row\\in two-block Sponge}
+\vspace{.65em}
+
+\noindent In a game with many challenges a player can retain
+every answer from the previous rounds. Akshima, Duan,
+Guo and Liu [1] use this history to find short collisions.
+Can a single advice string fixed before the challenge
+achieve the same success scale?
+
+We give a proposed obstruction. Even if all $T$ inverse
+queries may specify the same output rate, the player
+also needs many choices of the other coordinate as
+the permutation changes. These choices can be scattered
+arbitrarily. Only one row of the permutation needs to
+vary in each test.
+
+\paragraph{An example.}
+Let $S=T^2$ be the number of advice bits and take
+$R=C=2T^4$ for growing powers of two $T$. These
+parameters meet the side condition of [1, Theorem 11].
+The scale $S^2T^4/C^2$ asked about in AICR 0052
+is $1/4$ before logarithmic factors.
+
+Suppose the advice and salt prescribe for each rate a
+set of at most $T^2$ capacities for inverse queries.
+The sets may differ across rates and salts. Allow
+fully adaptive queries within them, interleaved with
+arbitrary forward queries. We obtain success $O(1/T)$.
+The same estimate holds if the sets are chosen after
+preliminary work avoiding the salt row, counting the
+earlier inverse calls in the sets and in the time budget.
+
+The proof relabels a random set of input rows. It turns
+many salts into repeated tests at one fixed salt with
+different physical rows. Sections 2--4 give the reduction
+and Sections 5--8 bound those tests. The unrestricted
+two-block question remains open.
+
+\newpage
+\section*{1. Model and proposed theorem}
+
+\noindent Use [1, Sections 2.3--2.4]. Let $F$ be a uniform
+permutation of $[R]\times[C]$, with $R,C$ powers of
+two. A uniform salt $a\in[C]$ gives initial state $(0,a)$.
+Each block XORs its label into the first coordinate and
+applies $F$. The digest is the last first coordinate.
+A win consists of two distinct nonempty messages of at
+most two blocks with equal digests. The online player
+has $S\ge1$ bits of arbitrary preprocessing advice and
+$T\ge1$ forward or inverse queries. An entry is
+$(x,y)\mapsto(r,z)$. Its input row is $y$ and its
+output rate is $r$.
+
+\paragraph{The bound.}
+Suppose inverse arguments $(r,z)$ use at most $h$ possible
+values of $z$ per $r$, fixed given the salt, advice and
+online tape, with $h\ge1$. No limit on the number of
+rates is needed. The proposed success bound is
+\[
+ O\left(\frac{ST}{C}+\frac{T^2}{\min(R,C)}
+                  +\frac{ST^3h}{C^2}\right).       \tag{1}
+\]
+It gives the two-block upper bound of AICR 0051 for
+$h\le C/T^2$. Section 3 states a more general condition
+on successful executions only. In particular the limit
+is on the union of inverse choices under changes of the
+salt row. A per-execution cap alone does not suffice
+for this proof.
+
+\paragraph{Conventions.}
+Fix the online randomness by averaging, using the
+same tape for all salts. For each $F$ take the best of
+at most $2^S$ advice strings. Impose the time and query
+rules on every guess. Cache answers in both directions
+within each execution. Append up to four forward calls
+to check the messages. Put $n=T+4$, $m=S$ and $Q=mn$.
+We may assume $C\ge16Q$ and $\min(R,C)\ge16n^2$,
+since otherwise (1) with a sufficiently large constant
+is immediate.
+
+\newpage
+\section*{2. Isolating the salt row}
+
+\noindent Call an execution dirty if an uncached inverse
+query returns an input in row $a$. A call answered by
+the execution's own cache never counts as dirty.
+
+Fix an advice guess. Let $p(F)$ be the fraction of
+salts with a dirty execution. Its $m$th moment is the
+probability that $m$ independent uniform salts all give
+dirty executions, using the same $F$ and guess but
+starting each execution afresh. Expose the permutation
+lazily across these tests. At most $Q$ entries are known.
+The next salt matches an old input row with probability
+at most $Q/C$. Otherwise a fresh inverse answer is
+needed to be dirty, with conditional probability at
+most $2/C$ per draw. Thus
+\[
+              \E p(F)^m\le ((Q+2n)/C)^m.
+\]
+The expected maximum over advice is at most twice the
+displayed root since $m=S$. This already fits (1).
+
+\paragraph{A random set of rows.}
+Take a uniform $H$-set $A$ of rows, independent of $F$,
+where $H=\lfloor C/(2n)\rfloor\ge2m$. For a salt $a\in A$
+stop on a forward call to another row of $A$ or an
+uncached inverse call returning any row of $A$.
+Include verification. For a fixed clean win, conditional
+on $a\in A$, at most $n$ other rows must be avoided.
+The chance of survival is at least
+\[
+                  1-n(H-1)/(C-1)\ge1/2.
+\]
+Write $d(F,A)$ for the fraction of $A$ won without a
+stop. For any fixed $F$ and advice the fraction of clean
+wins over all salts is at most $2\E_A d(F,A)$.
+In particular there is no factor $C/H$ lost here. The
+normalization is by the size of the sampled set.
+
+It remains to bound $\E_{F,A}d(F,A)^m$ for each fixed
+guess. Jensen's inequality and the same maximum over
+advice then cost at most a factor four on the root.
+
+\newpage
+\section*{3. Change one row, keep the salt}
+
+\noindent Fix $A$ and the guessed advice. Define an $H$ by
+$H$ zero-one matrix $W$. In cell $(a,b)$ run the stopped
+test for virtual salt $a$, redirecting each uncached
+forward call $(x,a)$ to physical input $(x,b)$. Other
+allowed forward calls use $F$ unchanged. For an
+uncached inverse call use $F^{-1}$, stopping if the
+physical answer lies in $A$. Maintain the local cache in
+virtual coordinates. Set $W_{ab}=1$ exactly on a win
+without a stop. Originally $Hd=\sum_a W_{aa}$.
+
+\paragraph{Why relabelling works.}
+Let $\pi$ permute $A$, fix the other rows, and put
+$F^\pi(x,y)=F(x,\pi(y))$. The stopped test on $F^\pi$
+at $a$ gives exactly cell $(a,\pi(a))$ on $F$. An inverse
+answer outside $A$ is unchanged, and one inside $A$
+causes an immediate stop. Induction gives identical
+local transcripts even for adaptive calls. For uniform
+$F$, the relabelled $F^\pi$ is uniform. We can therefore
+average the diagonal over independent uniform $\pi$.
+
+\paragraph{The general hypothesis.}
+For each $F,A,a$, consider any $m$ distinct columns
+winning in row $a$. For every rate $r$, the union of
+their uncached inverse arguments at rate $r$ must have
+size at most $h$. Require this for every guess and fixed
+tape. No restriction is imposed on losing columns.
+The sets need not be given to the player or enumerated
+in the proof.
+
+For example a common prefix of queries may choose
+the sets. Before the first forward call in the virtual
+salt row, all surviving columns see the same answers.
+The earlier inverse queries and later choices together
+must fit the bound. More generally, if a selector can
+take at most $J$ values across the surviving columns
+and each value permits $w$ capacities per rate, take
+$h=Jw$ when these sets cover every inverse argument.
+
+One can also retain just a subset of winning cells
+satisfying this union condition, provided its selection
+commutes with column permutations. The moment bound
+then controls the retained diagonal. Section 8 gives an
+application to unrestricted players.
+
+\newpage
+\section*{4. A permutation diagonal estimate}
+
+\noindent For a fixed matrix let $k_a=\sum_b W_{ab}$,
+$D_\pi=\sum_a W_{a,\pi(a)}$ and $(x)_m$ denote the
+falling factorial, zero for an integer $0\le x<m$.
+Counting ordered tuples of $m$ successful diagonal
+positions gives
+\[
+     \E_\pi (D_\pi)_m\le\frac{(\sum_a k_a)^m}{(H)_m}.
+\]
+Indeed for given distinct rows we have at most the
+product of their row sums as choices of distinct
+winning columns. Each choice has probability $1/(H)_m$.
+Dropping the distinctness condition on the rows in the
+resulting sum only increases it.
+
+For integers $x\ge0$, $x^m\le (2m)^m+2^m(x)_m$.
+The second term alone suffices when $x\ge2m$.
+Using this first for $D_\pi$, then for each $k_a$, and
+Jensen on the mean of the $k_a$, yields
+\begin{align*}
+ \E_\pi (D_\pi/H)^m
+ &\le (2m/H)^m+\frac{4^m}{H}\sum_a(k_a/H)^m\\
+ &\le (2m/H)^m+4^m(2m/H)^m\\
+ &\quad+\frac{8^m}{H}\sum_a\frac{(k_a)_m}{(H)_m}.
+\end{align*}
+We used $(H)_m\ge(H/2)^m$ and $(H)_m\le H^m$.
+
+\paragraph{What remains.}
+The ratio $(k_a)_m/(H)_m$ is the chance of winning at
+$m$ distinct random physical rows for a \emph{single}
+virtual salt. Average over $F$ after the matrix inequality.
+Since $m/H=O(ST/C)$, it suffices to bound the chance
+of winning all $m$ such tests by the $m$th power of (1).
+We will do so even for fixed distinct columns. At no
+point do we expose the matrix and then assume the
+remaining permutation is uniform.
+
+\newpage
+\section*{5. A history of distinct physical rows}
+
+\noindent Start afresh with a uniform permutation and the
+fixed advice, $A,a$ and distinct columns $b_1,\ldots,b_m$.
+Run the tests in order. Only the analysis retains the
+history. Classify each newly exposed physical entry by
+the direction of its first exposure. End the experiment
+on a loss or stop. Also stop before a new inverse
+exposure would make the number at any one rate exceed
+$h$. This last stop cannot remove an all-win tuple by
+Section 3, since the fresh inverse arguments are distinct.
+
+At every surviving stage the new private row $b_i$ has
+no old entries. Previous tests could only use their own
+private rows and rows outside $A$. Use $f_r,g_r$ for
+old forward and inverse counts of output rate $r$.
+They satisfy $\sum_r(f_r+g_r)\le Q$, $g_r\le h$.
+Set
+\[
+ L=C/n,\qquad d(j)=\sum_{u=0}^{j-1}\min(1,u/L).
+\]
+Count a duplicate on a new entry if an earlier one has
+the same input row $y$ and output rate $r$. Add one
+to $D_0$ for each such duplicate in the following cases.
+\begin{enumerate}
+\item The new entry is forward and at most $\sqrt R$
+old entries were in its input row.
+\item It is inverse and either an earlier inverse entry
+has the same pair $(y,r)$ or the pre-draw forward count
+at rate $r$ is at most $L$.
+\end{enumerate}
+Here the counts are updated after each exposure, even
+within a stage. Set $D=D_0+\sum_r d(f_r)$.
+
+Call a rate heavy when $f_r>L$. At heavy rates discard
+all \emph{forward} entries for the pair count. There are at
+most $8D$ such entries since $d(j)\ge j/8$ for $j>L$
+and $L\ge 16$. Retain every inverse entry, including
+those at heavy rates.
+
+\newpage
+\section*{6. The last steps}
+
+\noindent Use the history at the start of a stage. Put aside
+all input rows containing more than $\sqrt R$ old entries
+and all input rows of the discarded heavy-rate forward
+entries. There are at most $Q/\sqrt R+8D$ such rows.
+A same-row equal-rate pair left after these exclusions
+must have its later entry counted in $D_0$. If that entry
+is forward, the input row was light at exposure. If the
+pair is mixed and the later entry is inverse, its forward
+partner survived, so the earlier forward count was at
+most $L$. For two inverse entries the duplicate counts
+even at a heavy rate. Thus at
+most $D_0$ additional rows support such pairs. Among
+remaining entries, ordered equal-rate pairs number at most
+\[
+ 2\sum_{r:f_r\le L}f_r^2+2\sum_r g_r^2
+ \le 2Q+4LD+2hQ,
+\]
+since $j^2=j+2Ld(j)$ for $j\le L$.
+
+\paragraph{Fresh draws.}
+At most $n$ new entries occur in this stage. Each
+answer is a pair, in the direction queried. Charge
+equality of either coordinate at different draws and
+a second coordinate equal to $a$. With uniform
+independent answer pairs their total probability is
+$O(n^2/\min(R,C))$. Section 7 justifies this comparison.
+
+Outside these events all first steps are fresh forward
+entries, since the physical row is untouched and inverse
+answers inside $A$ stop the run. A second step has
+input row outside $A$. A fresh inverse entry cannot
+supply it, since its input row would match the second
+coordinate of a first step. Final entries must be distinct.
+A shared second step forces equal first-step capacities,
+hence identical first entries. XOR then forces both labels
+to coincide. The other lengths follow from distinct rows
+or distinct first labels.
+
+\newpage
+\section*{7. A bound for one stage}
+
+\noindent Two fresh final entries need equal rates, already
+charged. With one old and one fresh, some fresh second
+coordinate equals the old input row and some fresh
+first coordinate equals its rate. This costs $O(n^2Q/(RC))$,
+including when the slots coincide. With two old final
+entries, charge any fresh second-coordinate hit on an
+excluded row at cost $O(n(D+Q/\sqrt R)/C)$. Otherwise
+two separate slots must hit the two distinct input rows
+of a counted pair. This costs $O(n^2(Q+hQ+LD)/C^2)$.
+
+The sum of these witness probabilities is $O(P+nD/C)$,
+where
+\[
+ P=\frac{mn}{C}+\frac{n^2}{\min(R,C)}
+                    +\frac{mn^3h}{C^2}.
+\]
+Each witness constrains at most two answer slots. The
+bounds hold before conditioning on any win.
+
+\paragraph{The cost of a growing history.}
+Use independent uniform answer pairs for the new
+exposures and pad to $n$ slots. Stop on inconsistency
+and freeze the counts after stopping. On valid paths the
+true permutation law has likelihood ratio at most
+\[
+          (1-Q/(RC))^{-n}\le e^{2nQ/(RC)}=O(1)
+\]
+against these independent draws, since there are at
+most $Q$ exposed entries throughout.
+
+Even after pinning the values of up to two slots, every
+unpinned slot remains uniform given its past. Its
+expected increase in $D$ is bounded by
+\[
+ 1/\sqrt R+Q/(RL)+(h+L)/C .
+\]
+For a forward draw the first two terms pay for a row
+duplicate and the increase in $d$. For an inverse draw
+the rate is fixed before its answer. At most $h$ earlier
+inverse rows and at most $L$ earlier forward rows can
+trigger a counted duplicate. At heavy rates only the
+inverse rows count. Thus the sum of the bounds is
+$O(U)$ with $U=1+nh/C$.
+
+\newpage
+\section*{8. Iteration and scope}
+
+\noindent Write $\Delta$ for the stage increase of $D$.
+Each increment $X$ lies in $[0,2]$. For $0\le u\le1/U$
+we have $e^{uX}\le1+4uX$. Multiplying conditional
+bounds over unpinned slots gives $\E e^{u\Delta}=O(1)$
+even with two pinned slots, which cost at most $e^4$.
+Average over the pinned values of each witness and
+sum. With $W_i$ the event of winning this stage without
+stopping, the likelihood bound gives
+\[
+ \E[\1_{W_i}e^{u\Delta}\mid\text{past}]
+                    \le K(P+nD/C)
+\]
+for an absolute $K$. This compares the weight and the
+win jointly.
+
+Let $\eta=1/(mU)$, $u=(m-i)\eta$ at stage $i$. Since
+$e^{-\eta D}(P+nD/C)\le P+n/(C\eta)\le 2P$,
+the expected weight $e^{u(D+\Delta)}$ on surviving
+paths is at most $2KP$ times the previous weight
+$e^{(u+\eta)D}$. Initially $D=0$ and the final exponent
+is zero. Hence the all-win probability is at most
+$(2KP)^m$. Sections 2--4 now prove (1).
+
+\paragraph{What a general solution would require.}
+In the example on page 1, (1) reads $O(1/T+h/T^3)$.
+An inverse-polylogarithmic success probability would
+force some set of $S$ successful replacements at one
+virtual salt to use $T^3$ distinct inverse arguments up
+to logarithmic factors at a common rate. A bound of $T$
+queries per run alone permits $ST=T^3$ such arguments.
+This is where the method stops.
+
+\paragraph{Even for unrestricted players.}
+For each matrix row choose, after seeing all its tests,
+up to $h$ capacities per rate that cover as many wins as
+possible. A win is covered if all its inverse arguments
+fit. Break ties by the first collection of sets in a fixed
+order, independent of the column labels. Relabelling the
+columns preserves the optimizer and permutes its
+covered cells. Hence Sections 3--7 bound the expected
+fraction of the sampled set $A$ with covered diagonal
+wins by (1), even after choosing the advice. In Section 5
+we only need that winning the retained cells implies
+success under the cap. We never condition the oracle
+on the optimizer. This does not bound discarded wins.
+
+\newpage
+\section*{9. Prior work and verification}
+
+\noindent Freitag, Ghoshal and Komargodski [2] give the
+baseline lower bound. Akshima, Duan, Guo and Liu [1,
+Theorem 9] include $S^2T^4/C^2$ in the two-block upper
+bound. Their Theorem 11 attains that scale up to logs
+in the root of the sequential success probability for
+$ST^2/C\le1/2$. They explicitly suggest stateless
+multi-instance games in Section 1.3. Ghoshal [3]
+studies a bound on pre-salt queries with a three-block
+separation. This differs from retained advice.
+
+The accompanying proposal for AICR 0051 controls the
+sum of squared inverse counts within one execution.
+Here the distinction concerns changes across different
+physical rows. In particular one run may use all $T$
+calls inversely at one rate. The declining exponential
+weight is shared with the proposals for 0050 and 0051.
+The row permutation and diagonal count are the additional
+steps in this argument.
+
+\paragraph{Checks and limitations.}
+\texttt{RowReplay.lean} verifies the stopped oracle identity,
+a counting injection for the diagonal estimate, falling
+factorial comparisons and a rate count. It does not
+formalize the full probabilistic argument. The Python
+checks include every binary square matrix up to order
+four and small permutation and history examples.
+Independent mathematical and prior-work review remain
+open. Sarvesh Kapre directed the inquiry. OpenAI Codex
+developed the proposed proof and checks.
+
+{\small
+\noindent [1] Akshima, X. Duan, S. Guo and Q. Liu.
+\href{https://eprint.iacr.org/2023/1444}{On Time-Space Lower Bounds for
+Finding Short Collisions in Sponge Hash Functions}. TCC 2023.\par
+\noindent [2] C. Freitag, A. Ghoshal and I. Komargodski.
+\href{https://eprint.iacr.org/2022/1009}{Time-Space Tradeoffs for Sponge Hashing:
+Attacks and Limitations for Short Collisions}. CRYPTO 2022.\par
+\noindent [3] A. Ghoshal.
+\href{https://eprint.iacr.org/2026/2695}{Short Collisions Separate Sponge
+from Merkle-Damg\aa rd}. 2026.\par}
+\end{document}

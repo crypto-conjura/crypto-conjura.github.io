@@ -20,17 +20,18 @@ status:
 difficulty:
   reach: new-idea
   by: ai
-  note: "The refuting construction spends a constant number of invariants read off a constant number of wires, and its authors state the approach is not viable once omega(1) invariants must be maintained, so a counterexample needs a mechanism that scales. A proof cannot be unconditional: the source paper records that one would imply one-way functions exist and P != NP."
+  note: "Formula lower bounds constrain the number of rounds. The step from logarithmic independence to security against polynomial-time oracle algorithms remains open."
 status_summary: >-
-  Open at independence order $\log n$. The same implication is refuted at order 4 and at
-  every constant order by an explicit construction; the logarithmic-order form is untouched,
-  and no unconditional proof of it can be expected.
-status_updated: 2026-08-19
+  Open at logarithmic independence. A proposed necessary condition
+  bounds the formula size for predicting any output bit and hence
+  the number of local rounds. The implication fails at constant order.
+status_updated: 2026-12-15
 relations:
   - {kind: variant-of, target: "0012", note: "Both ask whether an unconditional statistical result about a simplified cipher licenses a conclusion about the real one; this one weakens the cipher's independence order, c/0012 weakens its diffusion."}
 lean:
   mode: none
 sources:
+  - {cite: "Bogdanov, Small Bias Requires Large Formulas, ICALP 2018, Proposition 2", url: "https://doi.org/10.4230/LIPIcs.ICALP.2018.22"}
   - {cite: "Dujmovic, Pelecanos, Tessaro, When Simple Permutations Mix Poorly: Limited Independence Does Not Imply Pseudorandomness, EUROCRYPT 2026", url: "https://eprint.iacr.org/2025/2282"}
   - {cite: "Hoory, Magen, Myers, Rackoff, Simple permutations mix well, Theoretical Computer Science 348(2-3):251-261, 2005", url: "https://doi.org/10.1016/j.tcs.2005.09.016"}
   - {cite: "Liu, Tessaro, Vaikuntanathan, The t-wise Independence of Substitution-Permutation Networks, CRYPTO 2021", url: "https://eprint.iacr.org/2021/507"}
@@ -84,30 +85,38 @@ Three parts of the quantification carry weight.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean lemma](lean/Restriction.lean) · [Finite checks](check.py)
 
-Open. Nothing proves any instance of the implication at logarithmic order; what is settled is its failure at every constant order.
+**The implication remains open.** The note gives a necessary condition on the number of local rounds. Put $K=\lfloor\log_2 n\rfloor$ and $\eta=\varepsilon+\binom K2 2^{-n}$, where $\varepsilon$ bounds the distance in the statement. Define
+$$H=\min\{K,\log_2(1/\eta)/\log_2 K\}.$$
+
+**Prediction after sampling.** Fix $a\ge 1$ and a fan-in bound $\ell\ge 2$. The proposed bound holds with overwhelming probability over the whole permutation sample, simultaneously for all output bits. Even a Boolean formula chosen after seeing the sample has agreement at most $(1+K^{-a})/2$ on uniform inputs if it has at most $c(a,\ell)nH$ leaves and fan-in at most $\ell$, for a sufficiently small positive constant $c(a,\ell)$.
+
+**Round count.** Unrolling $T$ local rounds computes each bit exactly with at most $\ell^T$ leaves. Hence $\ell^T=\Omega_\ell(nH)$. Since $\varepsilon$ is negligible, this is $\omega(nK/\log K)$. If $\eta\le 2^{-\Omega(K\log K)}$, it gives $\Omega(nK)$.
+
+**Prior work.** [Bogdanov, Proposition 2](https://doi.org/10.4230/LIPIcs.ICALP.2018.22) gives $\Omega_\ell(nK/\log K)$ for the maximum exact formula size in the support by taking his parameter to be $\lfloor\log_2 K\rfloor-1$. The note uses larger blocks in the same restriction method. A moment of the correlation between two rows of a truth table can be bounded term by term with at most $K$ evaluations, even when an entire row is much longer.
+
+**A limit of the method.** Section 7 gives a matching bound up to constants for one-way communication across a fixed partition. The example uses an unrestricted distribution on permutations. It gives no formula or round upper bound.
+
+Lean checks the deterministic inequality in Section 2. The probability estimate, formula count, asymptotic conclusions and matching construction are informal. The conjecture itself has no proposed proof here.
 
 **Refuted at every constant order.** For each constant $k$, the source paper constructs a local randomized permutation over a constant-size alphabet, the size depending on $k$, whose $(n-2)$-fold composition is negligibly far from $k$-wise independent and is nonetheless distinguished from random, with constant probability, by an efficient adversary querying only $k + 1$ points. The construction carries a unary round counter inside the state, drives $k + 1$ families of "special" strings deterministically around cycles of length $n - 2$, one cycle per special value, while a conditional brickwork circuit randomizes everything else; in the last round it sends the $k+1$ strings whose counter has run out to $k+1$ values obeying a single linear relation that a random permutation would not obey.
 
-**Why the mechanism stops.** The attack consumes a constant amount of structure: a constant number of invariants, each detectable from a constant number of wires. At order $\log n$ the same approach would have to maintain $\omega(1)$ invariants simultaneously, which the authors state it cannot do. That is the entire positive evidence for the conjecture, and it is evidence about one attack rather than about all attacks.
-
-**No unconditional proof.** The source paper records that a proof of this statement, or of its siblings, would imply that one-way functions exist and that $\mathrm{P} \neq \mathrm{NP}$. So a proof must be conditional, and the honest reading of the conjecture is "true under standard assumptions" rather than "true".
+**Scope.** The source authors explain why their construction does not extend directly to logarithmically many independent outputs. They also observe that proving the implication would imply one-way functions and $\mathrm{P}\ne\mathrm{NP}$. This does not rule out an unconditional proof.
 
 **A smaller target for a refutation.** Gowers' conjecture, made explicit by Barak and connected to obfuscation candidates by Canetti, Chamon, Mucciolo and Ruckenstein, is weaker in the precise sense that refuting it would also refute this statement.
 
 ## Discussion
 
-The point of proving $k$-wise independence for a concrete cipher is that one hopes it is evidence of something stronger. The source paper shows that at any constant order the hope is formally unfounded, which leaves the field with a technique that proves limited independence for real constructions, a theorem saying limited independence is not evidence, and no threshold at which the evidence becomes real. This cell is that threshold, at the first order where the known refutation runs out of room.
-
-The two outcomes are both worth having. A conditional proof restores the evidential reading of unconditional independence results at an order that existing techniques can plausibly reach. A refutation says that this whole style of result should not be read as a security argument at all, however high the order.
+The note controls prediction on one uniform input by formulas of bounded size. A polynomial-time algorithm can use much larger computations and make adaptive queries. It remains open whether the statistical hypothesis controls such algorithms.
 
 **Checked against the literature, 2026-08-19.** Fetched the source paper (Dujmović, Pelecanos, and Tessaro, EUROCRYPT 2026, eprint 2025/2282) directly — it confirms the counterexample extends to $k$-wise independence for any constant $k$ but says nothing about the $\log n$ case — and fetched Stefano Tessaro's own publications page and DBLP entries for Tessaro, Dujmović, and Pelecanos individually; none shows a newer paper resolving this question, so the conjecture remains open, checked with high confidence.
 
 ## Open obligations
 
+- [ ] Review the moment estimate and compare the approximation bound with other formula lower bounds.
 - [ ] Settle the implication at $k(n) = \lfloor \log_2 n \rfloor$, or refute it. A refutation needs a construction whose distinguishing structure scales with the number of invariants rather than staying constant.
-- [ ] State and prove a conditional version. Since an unconditional proof would imply $\mathrm{P} \neq \mathrm{NP}$, the useful question is which standard assumption suffices.
+- [ ] State and prove a conditional version. Which standard assumption would suffice?
 - [ ] Establish where the threshold actually sits, if it is not $\log n$. The refutation covers every constant and the conjecture claims $\log n$; nothing is known in between.
 - [ ] Check whether refuting Gowers' conjecture is strictly easier, or whether the two are closer to equivalent than the one-way implication suggests.
 - [ ] Formalize the statement in Lean. Nothing exists: locality, sequential composition, distance from $k$-wise independence over distinct tuples, and the PRP definition all need writing first.

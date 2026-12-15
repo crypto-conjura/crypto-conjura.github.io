@@ -21,18 +21,18 @@ status:
 difficulty:
   reach: new-idea
   by: ai
-  note: "The non-interactive case is now done and the route is fully explicit, which localizes the difficulty precisely: both steps lean on the entropy-approximation structure of the NISZK-complete problems, and SZK's complete problem is statistical difference instead. Whether 4-wise independent hashing preserves the relevant quantities there, and whether the derandomized cascade survives, are concrete questions rather than a blank wall. But no part of the existing argument transfers as written, and the weaker sub-linear-in-k target is also open, which suggests the obstruction is real rather than notational."
+  note: "Hashing the outputs of a parity mixture has a restricted obstruction. A circuit-dependent reduction or a different interactive protocol could avoid it."
 status_summary: >-
-  Named by the source as the most pressing open question its work leaves. Its Theorem 1.1
-  gives the NISZK analogue: communication and CRS length $\mathrm{poly}(n,\log k)$ for $k$
-  up to $2^{n^{0.01}}$. A $\mathrm{poly}(n)$ dependence is unavoidable even at $k=1$ under a
-  sub-exponential hardness assumption, so $\log k$ is the aggressive part of the bound. The
-  source also offers a weaker fallback target: any sub-linear dependence on $k$.
-status_updated: 2026-08-28
+  Open for general statistical zero knowledge. A proposed sharp bound
+  measures how much statistical distance a common map can retain
+  when compressing several samples of a parity mixture.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Sahai and Vadhan, A Complete Problem for Statistical Zero Knowledge, JACM 2003, Lemma 3.5", url: "https://doi.org/10.1145/636865.636868"}
+  - {cite: "Acharya, Canonne, Han, Sun and Tyagi, Domain Compression and its Application to Randomness-Optimal Distributed Goodness-of-Fit, COLT 2020, Theorem 5", url: "https://proceedings.mlr.press/v125/acharya20a.html"}
   - {cite: "Mu, Nassar, Rothblum, Vasudevan, Strong Batching for Non-Interactive Statistical Zero-Knowledge, IACR ePrint 2024/229", url: "https://eprint.iacr.org/2024/229"}
   - {cite: "Goldreich, Vadhan, Wigderson, On Interactive Proofs with a Laconic Prover, Computational Complexity, 2002", url: "https://doi.org/10.1007/s00037-002-0169-0"}
   - {cite: "Goldreich, Hastad, On the Complexity of Interactive Proofs with Bounded Communication, Information Processing Letters, 1998", url: "https://doi.org/10.1016/S0020-0190(98)00116-1"}
@@ -130,21 +130,21 @@ than one matching the $\mathsf{NISZK}$ theorem's reach.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Restricted result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean inequalities](lean/Compression.lean) · [Finite checks](check.py)
 
-Open, with the obstruction localized in one reduction step.
+**The conjecture remains open.** The note tests one way to compress the [Sahai–Vadhan XOR construction](https://doi.org/10.1145/636865.636868). The encoder sees samples and public coins. It uses the same map for all input circuits and both signs. It can process the samples jointly.
 
-**The concrete question underneath.** Does $4$-wise independent hashing preserve
-the quantities that matter for the statistical difference problem, the way it
-does for entropy approximation? And does the derandomized cascade survive that
-substitution? Those are answerable questions rather than a blank wall, which is
-what makes this a promising target despite the fallback also being open.
+**A family of disjoint pairs.** For $k\ge2$ let $D=2^d$. In pair $i$, sampler $a\in\{-1,1\}$ returns a uniform label $y\in[D]$ and the sign $a\sigma_i(y)$ for a fixed sign table $\sigma_i$. The XOR mixtures have distance one. Replacing one pair by identical samplers gives distance zero.
 
-**Why the fallback being open is informative.** If the difficulty were merely
-that the $\mathsf{NISZK}$ machinery is tuned too tightly, one would expect a
-crude version to give *some* sub-linear dependence on $k$ for
-$\mathsf{SZK}$. That nothing of the kind is claimed suggests the obstruction is
-structural rather than a matter of constants.
+**Compression bound.** For $1\le q\le D/2$ independent samples and $M\ge2$ possible messages, the best worst-case distance retained on this family is, up to absolute constants,
+$$\min\{1,\sqrt{q(M-1)/D^k}\}.$$
+In particular, keeping constant distance requires at least $kd-\log_2 q-O(1)$ message bits. This applies to any publicly seeded hash of the samples. The matching construction uses four-wise independent signs on bins of label tuples. [Acharya et al., Theorem 5](https://proceedings.mlr.press/v125/acharya20a.html) gives the related single-sample domain compression bound.
+
+**Short hints.** Sections 6 and 7 allow a hint chosen from the tables before any samples arrive. Even with $kd$ hint bits, if $q(2d-1)\le D/8$, keeping constant distance requires at least $kd-k\log_2(4d)-\log_2 q-O(1)$ message bits.
+
+**Limits.** The hard examples have sampler size polynomial in $q,d$ for both displayed message bounds. A map allowed to evaluate the tables can recover the sign from one sample. The note gives no communication lower bound for general interactive proofs or circuit-dependent reductions.
+
+Lean checks three finite inequalities. The character expansion, repeated-label count, matching construction and hint bound are informal.
 
 **Checked against the literature, 2026-08-28.** No $\mathrm{poly}(n,\log k)$
 bound and no sub-linear-in-$k$ bound for all of $\mathsf{SZK}$ found. Targeted
@@ -181,8 +181,8 @@ Third, the range of $k$ covered.
 
 - [ ] Give an $\mathsf{SZK}$ proof for $\Pi^{\otimes k}$ with communication $\mathrm{poly}(n, \log k)$ for every $\Pi \in \mathsf{SZK}$ — or rule it out.
 - [ ] Failing that, achieve any sub-linear dependence on $k$, the source's stated fallback.
-- [ ] Determine whether $4$-wise independent hashing preserves the relevant quantities for $\mathsf{SZK}$'s complete problem as it does for $\mathsf{NISZK}$'s.
+- [ ] Check whether hashing inside a circuit-dependent composition can preserve the statistical difference needed by the reduction.
 - [ ] State the range of $k$ covered by any result.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Formalize the general statement in Lean. The supporting inequalities concern the restricted model only.
 
 :::

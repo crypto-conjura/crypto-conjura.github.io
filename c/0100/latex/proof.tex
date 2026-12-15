@@ -1,0 +1,328 @@
+\documentclass{aicr-solution}
+\runninghead{COMPRESSING PARITY MIXTURES}
+\hypersetup{pdftitle={Compressing parity mixtures in statistical difference}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\sg}{\{-1,1\}}
+\newcommand{\ind}{\mathrm{1}}
+\linespread{1.12}
+\begin{document}
+\cjkicker{AICR 0100 \textperiodcentered{} RESTRICTED RESULT FOR REVIEW}
+\cjtitle{Compressing parity mixtures in statistical difference}
+
+\noindent Can one first combine $k$ statistical difference instances
+by parity and then hash the resulting sample down to a short message?
+We give a sharp tradeoff for one natural version of this plan. It
+allows a common randomized map to see $q$ independent samples at
+once. It does not allow the map to inspect the input circuits.
+The general batching question of Mu et al.\ [1] remains open.
+
+\section*{1. The experiment}
+
+Take $D=2^d$, $d\ge1$, $k\ge2$ and $1\le q\le D/2$. Write $N=D^k$.
+Fix $k$ sign tables $\sigma_i:[D]\to\sg$. In pair $i$ the sampler
+with sign $a_i$ returns
+\[
+                 (y_i,a_i\sigma_i(y_i)),\qquad y_i\sim U_{[D]}.
+\]
+The two distributions in each pair are disjoint. In the XOR
+construction [2], draw signs uniformly subject to $\prod_i a_i=b$
+and sample the $k$ components independently given their signs.
+Write $P_b$ for the resulting law. Its sufficient data are
+\[
+       y\sim U_{[D]^k},\qquad
+       z=b\,g(y),\qquad g(y)=\prod_{i=1}^k\sigma_i(y_i).
+\]
+Indeed $z$ is the product of the returned signs. Given $y,z$ the
+signs are uniform subject to that product, so they can be regenerated
+without the tables. The laws $P_+$ and $P_-$ have distance one.
+If any one pair is replaced by identical samplers, the two mixtures
+coincide by flipping that pair's selector.
+
+The encoder sees $q$ independent draws from $P_b$ for a common
+unknown sign $b$. It uses the same channel for both signs and all
+tables, and sends one of $M\ge2$ symbols. Independent public coins
+are allowed and included in the observed output. Write $\Delta_\sigma$
+for total variation between the two resulting laws at fixed tables.
+The test measuring distance can know all the tables.
+
+\newpage
+\section*{2. The tradeoff}
+
+\textbf{Theorem.} For every such channel some tables give
+\[
+           \Delta_\sigma^2\le
+             \frac{8}{5}\frac{q(M-1)}{N}.                  \tag{1}
+\]
+Conversely a public-coin channel independent of the tables gives,
+simultaneously for every choice of tables,
+\[
+           \Delta_\sigma\ge
+             \frac{1-e^{-1/2}}{\sqrt{6}}\,
+             \min\{1,\sqrt{q(M-1)/N}\}.                   \tag{2}
+\]
+Consequently, retaining constant distance in the worst case requires
+$\log_2 M\ge kd-\log_2 q-O(1)$, and this length suffices for a
+positive absolute constant. This conclusion holds even if computation
+is unbounded. The upper bound on retained distance includes any
+publicly seeded four-wise independent hash of the samples.
+
+\textbf{Circuit size and quantifiers.} To prove (1) we average over
+independent uniform table entries. Within each table only $2q$-wise
+independence is needed. For a compact realization identify $[D]$
+with the field of $D$ elements. Evaluate a polynomial with $2q$
+independent uniform coefficients and take a fixed nonzero binary
+linear functional of the value to specify the sign. Interpolation
+on any $2q$ or fewer distinct points gives independent uniform values.
+Use independent coefficients across tables. With a field representation
+fixed, each sampler has size polynomial in $q,d$. Thus the examples
+do not require writing a full truth table. This is a construction
+for prescribed $q,d$, with no claim that the description size is
+independent of the sample budget.
+
+\textbf{Short hints.} Even if an $a$-bit function of the tables selects
+one of $2^a$ encoders before the samples are drawn, the right side
+of (1) need only be multiplied by $2^a$. The selection may also depend
+on the public coins. Section 4 proves this. Sections 6--7 improve it for small $q$. Access to
+the tables changes the experiment completely. One can then recover
+$b$ from just one row by evaluating $g$.
+
+\newpage
+\section*{3. A bound for one test}
+
+Use as reference law $U$ a matrix $Y$ of $q$ independent uniform
+rows in $[D]^k$ and independent fair signs $Z_1,\ldots,Z_q$.
+For a real test $f(Y,Z)$ define
+\[
+ \widehat f_Y(T)=\E_Z f(Y,Z)\prod_{r\in T}Z_r,\qquad
+ \delta_f=\tfrac12\big(\E_{P_+^{\otimes q}}f-\E_{P_-^{\otimes q}}f\big).
+\]
+Here $P_b$ is represented by its sufficient data. Expanding the two
+densities $\prod_r(1+bZ_rg(Y_r))$ relative to $U$ gives
+\[
+   \delta_f=\sum_{|T|\ {\rm odd}}
+             \E_Y\widehat f_Y(T)\prod_{r\in T}g(Y_r).
+\]
+For each $i$ let $A_i(Y,T)$ be the set of labels appearing an odd
+number of times in column $i$ on rows $T$. Write $A=(A_1,\ldots,A_k)$.
+The product is exactly the sign character
+$\chi_A=\prod_i\prod_{x\in A_i}\sigma_i(x)$. Distinct occurring
+characters are orthogonal over the random tables, since two terms
+together inspect at most $2q$ entries per table.
+
+For each tuple of sets $\alpha$ put
+\[
+ w_\alpha=\sum_{|T|\ {\rm odd}}\Prb_Y(A(Y,T)=\alpha),
+ \qquad L=\max_\alpha w_\alpha.
+\]
+Grouping equal characters and applying Cauchy--Schwarz within each
+group yields
+\begin{align*}
+ \E_\sigma\delta_f^2
+ &=\sum_\alpha\left(\sum_{|T|\ {\rm odd}}
+      \E_Y\ind_{\{A(Y,T)=\alpha\}}\widehat f_Y(T)\right)^2\\
+ &\le L\sum_{|T|\ {\rm odd}}\E_Y\widehat f_Y(T)^2
+ \le L\,\mathrm{Var}_U(f).                               \tag{3}
+\end{align*}
+For the last step apply Parseval to $f-\E_U f$, which has the same
+nonempty coefficients. This argument keeps all repeated labels.
+Conditioning the entire matrix on having distinct labels would
+introduce an additive error that can exceed the desired distance.
+
+\newpage
+\section*{4. Counting repeated labels}
+
+Fix $|T|=2j-1$. In one column the odd-occurrence set has the law
+of the endpoint of a walk starting at the empty set and toggling
+one independent uniform label at every step.
+
+For any specified odd endpoint set $A$, choose $x\in A$. To end at
+$A$ there must be an occurrence of $x$. Choose its position and remove
+it. By a union bound, the probability is at most $(2j-1)/D$ times
+the largest endpoint probability of the remaining $2j-2$ steps.
+This latter maximum is attained at the empty set. Indeed, split the
+steps into two equal halves. For half-walk law $\pi$ the mass at
+$B$ is $\sum_C\pi(C)\pi(C\mathbin{\triangle}B)\le\sum_C\pi(C)^2$
+by Cauchy--Schwarz. To return to the empty set the labels must pair
+off, so the return probability is at most $(2j-3)!!/D^{j-1}$,
+including the empty walk with $(-1)!!=1$. Thus
+\[
+ L\le\sum_{2j-1\le q,\ j\ge1} B_j,\qquad
+ B_j=\binom q{2j-1}\left(\frac{(2j-1)!!}{D^j}\right)^k
+\]
+by independence of the columns. For consecutive terms,
+\[
+ \frac{B_{j+1}}{B_j}=
+ \frac{(q-2j+1)(q-2j)}{2j(2j+1)}
+ \left(\frac{2j+1}{D}\right)^k
+ \le \frac32(q/D)^k\le\frac38 ,
+\]
+using $2j+1\le q$ and $k\ge2$. Hence $L\le 8q/(5N)$.
+
+\textbf{Messages.} Fix the public coins. Let $f_r$ be the conditional
+probability of message $r$ given the data and set $p_r=\E_U f_r$.
+Omit symbols of zero mass. Since $0\le f_r\le1$, (3) gives
+\[
+ \E_\sigma\left(\sum_r|\delta_{f_r}|\right)^2
+ \le \sum_r\frac{\E_\sigma\delta_{f_r}^2}{p_r}
+ \le L\sum_r(1-p_r)\le L(M-1).
+\]
+The sum of absolute differences here uses half-differences, hence is
+the conditional distance. For a hint, bound the maximum squared
+distance by the sum over the possible channels. Average over public
+coins and use Jensen to bound the square of the average. Averaging
+over tables then proves (1) and the hint variant.
+
+\newpage
+\section*{5. A matching encoder}
+
+Choose $m=\min\{\lfloor M/2\rfloor,\lfloor N/q\rfloor\}$ and
+$s=\lfloor N/(qm)\rfloor$. Fix $m$ disjoint bins of size $s$ in
+$[D]^k$ using any public ordering. The public seed gives a four-wise
+independent fair sign $h(y)$ for each label tuple. This can again be
+done by polynomial evaluation, now over the field of size $N$.
+
+Use the first row with label tuple in a bin. Send its bin index
+and the sign $Z_r h(Y_r)$. If no row hits, send a uniform message
+among the same $2m$ symbols. The hit probability $\rho$ is
+\[
+     \rho=1-(1-ms/N)^q\ge 1-e^{-1/2},
+\]
+since $ms\ge N/(2q)$. On a hit, the chosen tuple is uniform on the
+union. Given the public seed the two laws differ in distance by
+\[
+     \frac{\rho}{m}\sum_{\text{bins }B}
+     \left|\frac1s\sum_{y\in B}g(y)h(y)\right|.
+\]
+For any fixed tables, the sum $W$ inside a bin before division by $s$
+has $\E W^2=s$ and $\E W^4=3s^2-2s$. H\"older gives
+$(\E W^2)^3\le(\E|W|)^2\E W^4$, so $\E|W|\ge\sqrt{s/3}$.
+Averaging over the seed gives at least $\rho/\sqrt{3s}$.
+Finally $1/s\ge qm/N\ge\frac12\min\{q(M-1)/N,1\}$, proving (2).
+
+\paragraph{Scope and prior work.}
+
+Sahai and Vadhan [2] give the XOR construction. Acharya et al.\ [3]
+study common maps that compress a domain while retaining statistical
+distance. The square-root loss for one sample is consistent with
+that work. Here the bounds concern a structured family of parity
+mixtures and one joint encoding of $q$ samples. They leave open
+circuit-dependent reductions, other compositions and interactive
+proofs. In particular they do not rule out sublinear communication
+for statistical zero knowledge.
+
+\smallskip
+\noindent\small
+[1] C. Mu, S. Nassar, R. Rothblum and P. Vasudevan.
+\href{https://eprint.iacr.org/2024/229}{Strong Batching for Non-Interactive
+Statistical Zero-Knowledge}, EUROCRYPT 2024, \S1.3.
+
+\noindent
+[2] A. Sahai and S. Vadhan.
+\href{https://doi.org/10.1145/636865.636868}{A Complete Problem for
+Statistical Zero Knowledge}, JACM 2003, Lemma 3.5.
+
+\noindent
+[3] J. Acharya, C. Canonne, Y. Han, Z. Sun and H. Tyagi.
+\href{https://proceedings.mlr.press/v125/acharya20a.html}{Domain
+Compression and its Application to Randomness-Optimal Distributed
+Goodness-of-Fit}, COLT 2020, Theorem 5.
+\normalsize
+\newpage
+\section*{6. More information about the tables}
+
+The factor $2^a$ from a union bound can be severe. Here is a stronger
+bound when $q$ is small relative to $D$. A hint can depend arbitrarily
+on the tables and independent public coins, but must be fixed before
+the samples arrive and cannot depend on $b$.
+
+\textbf{Theorem.} Let $r\ge1$ be an integer, $x=2r-1$, and $qx\le D/8$.
+For any family of channels selected by $a$ hint bits some tables give
+\[
+           \Delta_\sigma^2\le
+              2^{a/r}\frac{64}{55}q(M-1)(x/D)^k.          \tag{4}
+\]
+The tables here need only $2rq$-wise independence in each column.
+For example, with $a=kd$ take $r=d$. For $q(2d-1)\le D/8$ retaining
+constant distance still requires
+\[
+       \log_2 M\ge kd-k\log_2(4d)-\log_2 q-O(1).
+\]
+Thus even a hint as long as a label tuple can leave most of the
+message cost in place as $d$ grows.
+
+\textbf{Weighted count.} For the weights of Section 3 put
+$L_x=\max_\alpha x^{\sum_i|\alpha_i|}w_\alpha$.
+For an odd number $s\le q$ of steps, fix a one-column endpoint set
+of odd size $h\le s$. Choose one occurrence of each of its $h$ labels
+and pair all other positions. The resulting upper bound on its
+probability, multiplied by $x^h$, is
+\[
+        F_h=\frac{s!\,x^h}
+         {2^{(s-h)/2}((s-h)/2)!\,D^{(s+h)/2}} .
+\]
+Since $F_{h+2}/F_h=(s-h)x^2/D$ and
+$F_1\le(x/D)(s/D)^{(s-1)/2}$, this is at most
+\[
+        (x/D)\max\{\sqrt{s/D},sx/D\}^{s-1}.
+\]
+Now $\binom qs\le q(e q/s)^{s-1}$ by $s!\ge(s/e)^{s-1}$
+(integrate $\ln u$ from $1$ to $s$). Both quantities in the maximum
+are at most one. Its $k$-th power is at most $sx/D$ as $k\ge2$.
+Summing over odd $s$ gives
+\[
+ L_x\le q(x/D)^k\sum_{s\ge1,\ s\ {\rm odd}}(3/8)^{s-1}
+       =\tfrac{64}{55}q(x/D)^k .
+\]
+
+\newpage
+\section*{7. From moments to hints}
+
+For a fixed channel, begin with fully independent sign tables.
+Write $\delta_f=\sum_\alpha c_\alpha\chi_\alpha$ as in Section 3.
+The Boolean hypercontractive inequality [4] and the same grouping
+argument as in (3) yield
+\[
+ \|\delta_f\|_{2r}^2
+ \le\sum_\alpha x^{\sum_i|\alpha_i|}c_\alpha^2
+ \le L_x\,\mathrm{Var}_U(f).
+\]
+For completeness the first inequality follows by induction on the
+signs. Write the polynomial as $A+\sigma B$ for the last sign.
+Expand the $2r$-th moment and apply H\"older. Since
+$\binom{2r}{2j}\le\binom rj(2r-1)^j$ by consecutive ratios,
+\[
+       \|A+\sigma B\|_{2r}^2\le\|A\|_{2r}^2+x\|B\|_{2r}^2.
+\]
+Each monomial of $\delta_f$ uses at most $q$ entries in each table,
+so its $2r$-th moment is unchanged under $2rq$-wise independence
+within independently drawn tables, as claimed.
+
+Fix the public coins. By the triangle inequality in $L^{2r}$, each
+channel's distance has norm at most
+\[
+   \sum_j\sqrt{L_x p_j(1-p_j)}\le\sqrt{L_x(M-1)}.
+\]
+Taking the maximum over $2^a$ channels costs at most $2^{a/(2r)}$
+in this norm by summing the moments. Averaging over public coins
+cannot increase the bound, proving (4).
+
+\textbf{Example for one sample.} Let $a=kl$ with $1\le l\le D$.
+Partition each column into $l$ bins with sizes differing by at most one.
+Give each column independent public signs on its labels. The hint for
+a bin is the majority of the pointwise products of the two signs
+(ties arbitrary). Predict each table value by its public sign times
+this majority and send $z$ times the product of predictions. At fixed
+coins the distance is the product of the $k$ nonnegative prediction
+correlations. Each is the sum of absolute bin sums divided by $D$.
+By Section 5 its expectation is at least
+$l\sqrt{\lfloor D/l\rfloor/3}/D\ge\sqrt{l/(6D)}$. Thus the distance
+is at least $(l/(6D))^{k/2}$ for every table choice. For $l\le D/16$,
+(4) with $r=l$ gives at most $\sqrt{64/55}(4l/D)^{k/2}$ for some
+tables. The constants inside the exponent differ.
+
+\smallskip
+\noindent\small
+[4] R. O'Donnell. \href{https://www.cs.cmu.edu/~odonnell/boolean-analysis/lecture16.pdf}{The Hypercontractivity Theorem}, CMU 18-859S, 2007.
+\end{document}

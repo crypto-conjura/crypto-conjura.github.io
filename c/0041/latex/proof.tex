@@ -1,0 +1,398 @@
+\documentclass{aicr-solution}
+\runninghead{CONSENSUS WITH PARTIAL DIRECTORIES}
+\hypersetup{pdftitle={Consensus with partial public-key directories}}
+\linespread{1.10}
+\newcommand{\eps}{\epsilon}
+\newcommand{\sgn}{\mathrm{sig}}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\begin{document}
+\cjkicker{AICR 0041 \textperiodcentered{} PROPOSAL FOR REVIEW}
+\cjtitle{Consensus with partial public-key directories}
+
+\noindent Suppose everyone knows all the honest keys. Some lists
+also contain keys that others have never seen. How many extra keys
+can we tolerate without knowing the population size?
+In the fixed model below the proposed answer, as a fraction of all
+recognized identities, is
+\[
+                    \gamma_*=(3-\sqrt 5)/2 \simeq 0.382.
+\]
+The protocol signs every packet and verifies every signature it uses.
+It would therefore contradict the one-quarter impossibility in
+Theorem~6 of Abram, Ball, Garay and Kiayias [1] under the reading
+of simplicity in their Section~4.3. Section~5 gives a shorter test of
+that claim using only direct signed votes.
+
+\section*{1. What information does a directory give?}
+Let $H$ be the set of honest identities, $h=\size H>0$.
+Honest $i$ knows its own list $G_i$ containing $i$.
+Write $U=\bigcup_{i\in H}G_i$ and $b=\size{U\setminus H}$.
+For fixed public bounds $\eps,\gamma$ in $[0,1)$ the promises are
+\[
+  \size{H\setminus G_i}\le\eps h,\qquad
+  b/h\le\gamma/(1-\gamma).
+\]
+No party needs to know $H,h,U$ or $b$. Set $a=1-\eps$.
+For $0\le\eps<1/2$ let $t>0$ solve
+\[
+                      t(1+t)=a(1-2\eps).
+\]
+
+\textbf{Claim for rational $\eps$.}
+One deterministic protocol works on every finite instance with
+$b/h<t$. If $t$ is rational, instances at $b/h\le t$ already
+preclude consensus in general. If $t$ is irrational, equality cannot
+occur and every larger bound fails. For $\eps\ge1/2$ even $b=0$
+can fail. The negative claims allow the simulations in Section~6. Section~8
+also treats a separate cap for each list.
+
+At $\eps=0$ we have $t=(\sqrt5-1)/2$ and $\gamma_*=t/(1+t)$.
+This is a claim about the directory alone. AICR's main question allows
+a different bootstrap and remains open.
+
+\newpage
+\section*{2. Model and local thresholds}
+Parties have binary inputs. They must terminate and agree on a bit,
+equal to the common honest input when there is one. Membership is
+fixed, faults are static, and each honest transmission reaches all
+other parties by the next round. Include one's own transmissions
+locally. Delivery order is irrelevant. Faulty parties may send
+different packets to different receivers or stay silent. Network
+addresses carry no information.
+
+An identity is a canonically encoded pair of verification key and
+identifier. Honest parties have distinct identities and authentic
+signing keys. A valid signature for an honest identity can only
+repeat what that party signed. Any two parties recognizing the same
+identity verify its signatures the same way. This applies to
+ordinary digital signatures, even if the proofs that led to recognition
+were not transferable. Bind the identity, session, phase, role and
+payload into each signature. Treat signatures as ideal here.
+
+\paragraph{Thresholds.}
+Write $n_i=\size{G_i}$, $h_i=\size{G_i\cap H}$ and $p=a/(a+t)$.
+A set of signers in $G_i$ is strong at size at least
+$q_i=\lceil p n_i\rceil$ and weak at size strictly above $n_i-q_i$.
+For rational $\eps$ take the least positive integer $q\le n_i$ with
+\[
+          (n_i-q)(q+a(n_i-q))\le (1-2\eps)q^2 .
+\]
+This is $a(n_i-q)/q\le t$ by monotonicity of $x(1+x)$.
+
+\paragraph{Two inequalities.}
+We have $q_i\le h_i$ since $h_i\ge ah$ and $n_i-h_i\le b<th$.
+For any honest $i,j$, including $i=j$, put
+$u=\size{G_i\cup G_j}$, $d=\size{G_i\cap G_j}$.
+Then $tu<t(1+t)h\le ad$, so
+\[
+                   q_i+q_j\ge p(u+d)>u .
+\]
+Thus two strong sets intersect, possibly only at a faulty signer.
+Also, every strong set $S$ at $i$ leaves a weak set $S\cap G_j$
+at $j$. Otherwise its complement in $G_j$ would be a disjoint
+strong set. Every weak set contains an honest signer since
+$n_j-q_j\ge n_j-h_j$.
+
+\newpage
+\section*{3. Graded agreement in four rounds}
+Start each phase with the current estimate, initially the input.
+Use separate packets. Ignore malformed, mistimed or unverifiable
+packets. Count a signer once per bit, independently of how many
+signatures or copies appear. A direct packet is a valid original in
+its designated round. No inference about its physical sender is needed.
+
+\paragraph{Rounds 1 and 2.}
+Sign and send the estimate. In the next round echo every direct vote
+from a recognized signer, including both bits if present.
+For each bit count only its \emph{direct} signers for whom no opposite
+vote was seen, either directly or in an echo. Prefer a bit if this
+clean set is strong. Otherwise abstain.
+
+\paragraph{Echo rule.}
+At $\eps=0$ sign each echo separately over the complete original
+packet. Verify both signatures and require both identities to be
+recognized. At $\eps>0$ transmit a copy of the original and check its
+signature under the original signer's local entry, independently of
+who carried the copy. This latter variant need not be simple.
+In both cases, if honest $i$ has a direct vote and honest $j$ knows
+its signer, $j$ sees the vote by the end of the echo round. In the
+first case $j$ knows $i$. In the second, $j$ need not know $i$.
+
+Two honest preferences cannot differ. The two clean strong sets
+would share a signer. Both observers recognize that signer, so each
+would see the opposite vote by the echo rule. This also excludes two
+preferences locally.
+
+\paragraph{Rounds 3 and 4.}
+Sign and send the preference or an abstention. Echo all direct bit
+preferences as before. This time retain support for each bit even
+if a signer sent both. Lock a bit if its direct support is strong.
+Take as tentative value a bit with weak support among all direct
+and echoed preferences, retaining the estimate if none qualifies.
+
+Every weak set witnesses an honest preference, so all such bits agree.
+A lock anywhere projects to weak support everywhere by Section~2
+and the echo rule. Thus a lock determines all tentative values.
+Unanimous estimates give strong clean votes and then strong direct
+preferences everywhere, hence unanimous locks.
+
+\newpage
+\section*{4. From a grade to a decision}
+Each phase has a public predicate selecting some identities.
+Initially no one knows which phases will be useful.
+
+\paragraph{Rounds 5 and 6.}
+Each selected party signs and sends its tentative bit.
+If a receiver has exactly one selected identity in its directory and
+sees exactly one bit from it, report that bit. Otherwise report a
+blank. Each party signs and sends this fresh report without attaching
+or referring to a proposal. Among recognized reporters count one
+vote per identity, discarding blanks and conflicting reports.
+Keep a locked value. If unlocked, adopt the bit with more reports,
+keeping the tentative value on a tie.
+
+\paragraph{A phase that aligns all estimates.}
+Summing omissions over all honest lists gives at most $\eps h^2$.
+Some honest $k$ is missing from at most $\eps h$ lists. Suppose
+the predicate selects exactly $k$ within $U$. Every honest reporter
+who recognizes $k$ reports its bit. All other honest reports are
+blank. Receiver $i$ counts at least
+\[
+               h_i-\eps h\ge(1-2\eps)h>th>b
+\]
+reports for this bit, since $t(1+t)=(1-\eps)(1-2\eps)$.
+Only the extra identities can report the opposite. Hence every
+unlocked party follows $k$. Any lock already equals $k$'s tentative
+bit. This gives agreement, and Section~3 preserves it through all
+later phases, even with arbitrary selections.
+
+\paragraph{A deterministic schedule.}
+Use public bounds $N$ on $\size U$ and $L\ge1$ on the bit length of
+an injective fixed-length encoding. For example, $N=2n_{\max}$
+suffices in the positive range. Over a prime field of size
+$NL<P\le2\max(2,NL)$ write each encoding as the coefficient vector
+of a polynomial of degree below $L$. Try every pair $(x,y)$ in
+the field, selecting identities whose polynomial at $x$ equals $y$.
+For any fixed identity fewer than $NL$ points collide with another
+in $U$, by the root bound and a union bound. Thus every identity
+gets an isolated phase. Output after the last phase. No common
+ordering of the lists or uniqueness of numerical identifiers is needed.
+
+\newpage
+\section*{5. A direct test at one quarter}
+The following simpler protocol already tests Theorem~6 of [1].
+Set $\eps=0$ and take any $\gamma<1/3$, including $1/4$.
+Now every honest party recognizes every honest sender, and $b<h/2$.
+Use $q_i=\lceil(1-\gamma)n_i\rceil\le h$.
+
+Run the same schedule, omitting both echoes. Prefer a bit on strong
+direct votes and lock on strong direct preferences. Use weak direct
+preferences for the tentative value. As before, count each signed
+identity at most once per bit. For $b_i=n_i-h$ any strong set contains
+at least
+\[
+  q_i-b_i\ \ge\ h-\gamma(h+b_i)
+       \ \ge\ h-\frac{\gamma}{1-\gamma}h\ >\ h/2
+\]
+honest senders. Opposite strong votes are impossible, since honest
+senders vote only once. Strong preferences at one receiver supply
+more than $h/2$ honest preferences at every receiver $j$, which is
+weak support since $n_j-q_j\le\gamma n_j<h/2$. Every weak set
+contains an honest signer. Unanimity again gives locks everywhere.
+
+In an isolated honest phase each party can follow the king's signed
+tentative value directly unless locked. For any selection use the
+unique-proposal rule of round 5 and keep the tentative value on a
+blank. This takes three rounds per phase. Each signed packet carries
+just a bit or abstention with its context. There are no references
+to other signatures. This is closely related to earlier direct-message
+consensus with unknown participants [2].
+
+\paragraph{Where the published argument needs a check.}
+In Appendix B.3 of [1], the first two executions interchange which
+of $C,D$ sends ones. With labels fixed, $B$ can observe different
+signed votes. Even if identities are relabeled to match that view,
+the next comparison needs more than $A$ ignoring $D$. For example,
+take one party per block. Let $B$ sign a fresh bit indicating whether
+it received two distinct signed ones. With honest behavior as in
+types 2 and 3 this bit changes. $A$ recognizes $B$ and can read it.
+Simplicity does not require $B$ to hide the effects of its own view.
+The protocol above gives a separate positive argument.
+
+\newpage
+\section*{6. Three executions with a shared transcript}
+For the converse, require correctness on arbitrary fixed directories.
+The only bound on recognized extra identities is $b/h\le r$, where
+$r=\gamma/(1-\gamma)$. Parties have no setup information beyond
+their own keys, input, list and shared parameters. Allow the static
+complement of each honest set to run its own parties' algorithms,
+including identities outside the recognized union. This is essential.
+We impose no separate cap that would prevent these simulations.
+
+Choose rational $s\le r$ with $s(1+s)\ge(1-\eps)(1-2\eps)$.
+Such an $s$ exists above the threshold or at a rational threshold.
+Write $z=\eps(1+s)/(1-\eps)$. Scale the following six block sizes
+by a common denominator. Assign zeros on the left and ones on the right.
+\[
+\begin{array}{c|ccc|ccc}
+  \text{block}& A'& A & B & C & D & D'\\ \hline
+  \text{size} & z & s & 1 & 1 & s & z\\
+  \text{input}&0 &0&0&1&1&1
+\end{array}
+\]
+Let $L=A'\cup A\cup B$, $M=B\cup C$, $R=C\cup D\cup D'$.
+Choose $B_0\subseteq B$, $C_0\subseteq C$ of size $1-2\eps$
+in these units. Fix these same lists in every execution:
+\[
+\begin{array}{c|c}
+\text{holder}&\text{directory}\\ \hline
+ A',A & L\\
+ B & A\cup B\cup C_0\\
+ C & D\cup C\cup B_0\\
+ D,D' & R
+\end{array}
+\]
+
+Take $L,M,R$ in turn as the honest set. In $M$ every list misses
+$2\eps$ out of two units and the union has $2s$ extras. In $L$ the
+$B$ lists miss $z=\eps(1+s+z)$, and all other honest lists are
+complete. The ratio of extra identities to honest ones is
+\[
+                  \frac{1-2\eps}{1+s+z}
+                = \frac{(1-2\eps)(1-\eps)}{1+s}\le s .
+\]
+The same holds in $R$. For $\eps\ge1/2$ use the construction at
+$\eps=1/2$, $s=0$. Then each execution has zero recognized extras.
+
+\newpage
+\section*{7. Why randomization cannot separate these worlds}
+Fix the same population, public parameters, keys and local data in
+all three executions. Give each party a random tape and use that
+same tape at the same identity across executions. Couple any common
+random string as well. Within each execution private tapes have
+their normal independent distribution.
+
+Run a single trajectory in which every party follows its algorithm
+on its assigned data. In each execution the complementary blocks
+emulate this behavior with their own keys and tapes. They diffuse
+their packets to all, in the same delivery order. At initialization
+all local states agree across executions, identity by identity.
+If the histories match through a given round, the next messages and
+deliveries match too. A party that has stopped remains stopped.
+This induction works even if the protocol acts on unrecognized
+packets. It never asks one identity to sign for another.
+
+If all three executions succeed, validity in $L$ forces $B$ to
+decide zero, and validity in $R$ forces $C$ to decide one.
+Their histories persist in $M$, contradicting agreement. Failure
+includes nontermination. Thus the sum of the three failure
+probabilities is at least one. Some admissible execution has error
+at least $1/3$. For instance at $\eps=0$, $s=5/8$ the four nonempty
+blocks have sizes $5,8,8,5$. The middle ratio is $10/16$, and the
+outer ratios are $8/13$.
+
+\paragraph{Scope of this conclusion.}
+A separate bound on total corrupt machines could prevent the outer
+executions. The same is true of communication or work budgets that
+preclude even honest emulation by the complement. A setup transcript
+could distinguish the three worlds. In particular this argument does
+not give an impossibility for the permissionless common-random-string
+problem, even at $\eps=0$.
+
+The matching inequalities have a useful interpretation. The protocol
+needs two strong sets to meet somewhere. The middle world can split
+support when the two endpoints can each explain the opposite side
+as extra identities. The endpoint condition is precisely the reverse
+of the strict inequality used for intersection.
+
+\newpage
+\section*{8. If each verifier has its own bound}
+There is a difference between limiting the number of extra identities
+in each list and limiting their union. In Definition~5 of [1], the
+distinct messages in one winning output all verify under one challenge
+key. The proof sketch for Theorem~4 counts the union over honest
+verifiers. Individual bounds alone do not imply that count. This
+prompts a version that can use a weaker promise.
+
+\paragraph{Joint criterion.}
+Fix rational $0\le\eps<1/2$, $0\le r\le v$.
+Suppose $\size{G_i\setminus H}\le rh$ for each honest $i$ and
+$b\le vh$ globally. Put $w=\min(v,2r)$.
+Under the assumptions of Sections 2 and 6, consensus for all these
+instances is possible exactly when
+\[
+                   r(1+w)<(1-\eps)(1-2\eps).
+\]
+A purely local cap gives the same criterion with $w=2r$.
+
+For sufficiency replace $t$ in the fraction $p$ by $r$.
+The quota still fits since the local extra count is at most $rh$.
+A pair of lists has union of size at most $(1+w)h$.
+Thus $ru<ad$ in Section~2, and $r<1-2\eps$ ensures that the
+reports for the isolated king outnumber the local extras.
+Use $N=2n_{\max}^2$ for the schedule, since
+$\size U\le h+rh^2$ even with only a local bound.
+
+For necessity in Section~6 set $s=w$. The middle lists each have
+$s$ extras for two units of honest parties, so their local ratio is
+$s/2\le r$. Their union ratio is $s\le v$. The two outer union
+ratios are $(1-2\eps)(1-\eps)/(1+s)\le r$. This also proves
+necessity without the global bound by setting $s=2r$.
+
+\paragraph{Example.}
+With no omissions and only a local bound we get $r(1+2r)<1$,
+or $r<1/2$. This means strictly less than one third of each list
+can be extra. At equality take four singleton blocks $A,B,C,D$.
+In the middle execution $B,C$ each see just one extra, but
+together they see two. A union bound on failure probabilities for
+individual verifiers would still only give simultaneous local caps.
+A reduction to this weaker promise must also check correctness with
+mixed key lists and the time allowed for extracting fresh messages.
+
+\newpage
+\section*{9. Comparison and checks}
+\paragraph{From ideal signatures to a protocol.}
+The schedule uses $O(N^2 L^2)$ phases. A party sends at most $2N$
+separate echoes in an echo round, one representative per identity
+and bit. Use a fixed tie rule on encodings. Bound packet lengths
+and provide time to process all honest traffic and the allowed
+adversarial messages, including verification. No protocol decision
+uses $n$ or a network address. The rules are deterministic given
+authentic messages and can use deterministic signing.
+
+For a computational implementation, failure can be charged to a
+bad directory, identity collisions or a forgery under an honest key,
+provided the run respects the resource bounds. For polynomial traffic
+the last event admits the usual union bound over honest keys under
+unforgeability, with keys generated securely and session separation.
+This does not analyze the setup of [1], its concrete round budgets,
+or the conversion from work share to registered share. In particular
+Section~5 alone does not handle its positive omission rate.
+
+\paragraph{Related results.}
+[1] Abram, Ball, Garay and Kiayias,
+\href{https://eprint.iacr.org/2026/1179}{\emph{Permissionless Consensus
+from a Common Random String}}, 2026/1179,
+\href{https://opencryptology.org/2026/1179/versions/20261113T064303Z.pdf}{13 November version},
+Sections 4--5 and Appendix B.3. We use their partial PKI and phase
+king framework. Their Theorem~5 gives $\gamma<(1-3\eps)/4$.
+
+[2] Khanchandani and Wattenhofer,
+\href{https://arxiv.org/abs/2102.10442}{\emph{Byzantine Agreement with
+Unknown Participants and Failures}}, Algorithm~3, uses local
+thresholds and preferences with $n>3f$ in the ID-only model.
+
+[3] Efron, Neu, Ren and Tas,
+\href{https://eprint.iacr.org/2025/1856}{\emph{Optimal Good-Case Latency
+for Sleepy Consensus}}, Theorems 1 and 3, obtain the same
+$\gamma_*$ for two-round good-case broadcast under dynamic
+participation. Here the question is feasibility with fixed lists
+and unrestricted polynomial latency.
+
+\paragraph{Verification boundary.}
+The Lean file checks quota arithmetic, finite set and phase implications
+under delivery hypotheses, and converse arithmetic. It assumes
+the message contract. The schedule, protocol implementation, coupling
+and literature comparison require separate review. The Python checks
+sample phases and test finite counts, including a failed echo variant.
+\end{document}

@@ -1,0 +1,395 @@
+\documentclass{aicr-solution}
+\runninghead{NOISY POINTS AND QUADRATIC IMAGES}
+\hypersetup{pdftitle={Noisy points and quadratic images}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Bin}{\operatorname{Bin}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0044}
+\cjtitle{Noisy points and quadratic images}
+
+\noindent Can one tell a point on a quadratic image from the same point
+with independent integer noise added? Barak, Hopkins, Jain, Kothari
+and Sahai [1, Hypothesis 1] ask for polynomial time whenever
+$m\ge n^{1+\varepsilon}$. Here $n$ counts input variables and $m$
+counts outputs. We require one uniform algorithm. We give two
+tests that accept every image point. Write $Q=(q_1,\dots,q_m)$.
+Coefficients, inputs and noise are integers of magnitude at most
+$\Lambda$. Each noise atom has probability below $9/10$.
+
+\paragraph{Shared factors.}
+Suppose $t$ nonzero output polynomials each have at least one rational
+affine factor from a common list of $b$ nonconstant factors.
+If $t\ge 40(n+1)+39b$, a deterministic polynomial-time test works.
+It needs neither the list nor the subset. The remaining outputs
+can be arbitrary. False acceptance is at most $e^{-(t-39b)/80}$.
+For example, all products of pairs of $n$
+nonzero linear forms qualify for large $n$. The forms can be dependent.
+The test also works when some factors vanish. It predicts each
+successive value by solving linear equations.
+
+\paragraph{Arbitrary quadratics.}
+For $m/n\to\infty$, a test using all squarefree relations through
+degree $\lceil200n^2/m\rceil$ runs in polynomial time for every
+$m\ge c n^2$ with fixed $c>0$. For $n<m\le n^2$ its bit cost is
+\[
+ \operatorname{poly}(m,n,\log(2+\Lambda))\,
+ \exp\!\left(O\!\left(\frac{n^2}{m}\log\frac mn\right)\right).
+\]
+For $m/n\to\infty$ its false acceptance is at most $e^{-m/80}$.
+The polynomial-time question for arbitrary quadratics when
+$m=\lceil n^{1+\varepsilon}\rceil$, $0<\varepsilon<1$, remains open.
+
+\paragraph{Why use two tests?}
+We construct maps for which the first relation has degree
+$\Omega(n^2/m)$, yet the first test runs in polynomial time.
+Thus the degree scale of the second test is sharp up to constants.
+Large degree alone says little about the time needed for the problem.
+
+\newpage
+\section*{Predicting values with shared factors}
+
+Use the coefficient, input and noise bounds of c/0044. Conditional
+on each input and each positive-probability prefix of observed
+values, assume the next noisy value has no atom larger than
+$1-\tau$. The question gives $\tau=1/10$. A fixed subsequence
+inherits the condition by averaging over skipped values.
+
+\paragraph{Prediction lemma.}
+Consider $M$ observations, with known rational linear forms
+$L_i$ in $r\ge1$ variables and known group indices $g(i)\in[b]$.
+Clean values have the form
+\[
+                Y_i=s_{g(i)}L_i(v).
+\]
+The hidden vector $v$ and group scales $s_j$ can be arbitrary
+real numbers and may depend on each other. One deterministic
+predictor makes at most $r+b-1$ errors on any clean sequence.
+
+\paragraph{Proof.}
+Keep a homogeneous linear system in variables $(w,z)$ of
+dimension $r+b$ with no equations initially. A group becomes
+active on its first nonzero observation. For an inactive group
+$j=g(i)$ predict zero. For an active group find a solution with
+$z_j=1$ and predict $L_i(w)$. Use any fixed elimination order
+and set free variables to zero. If infeasible use zero as a
+fallback to define the predictor on arbitrary sequences.
+
+After seeing $Y_i$, update the active groups. If $j$ is now active,
+append the equation
+\[
+                   L_i(w)-Y_i z_j=0.
+\]
+Otherwise append nothing. On clean data the system always
+admits $w=v$ and $z_j=1/s_j$ for every active group. The first
+nonzero in a group certifies $s_j\ne0$. This solution can be
+rescaled to give $z_j=1$ whenever that group is queried.
+
+Every mistake increases the rank. At activation the new row has
+a nonzero entry in a previously unused column. Later, an incorrect
+prediction exhibits a solution violating the new equation. If there
+is any activation the system retains a nonzero solution, so the
+rank is at most $r+b-1$. With no activation there are no mistakes.
+\hfill$\square$
+
+\newpage
+\section*{From mistakes to a uniform test}
+
+Accept when the mistake count is at most $r+b-1$. For a noisy
+point each prediction is fixed given the past, hence wrong with
+conditional probability at least $\tau$. The count stochastically
+dominates $\Bin(M,\tau)$. Indeed one can use a fresh independent
+uniform number at each step to decide whether an error occurs
+by comparing it with that conditional probability, then sample
+the value conditional on the outcome. Thus false acceptance is
+at most
+\[
+             \Pr[\Bin(M,\tau)\le r+b-1].
+\]
+
+\paragraph{Finding the groups.}
+Homogenize to degree two with $x_0=1$. Factor each nonzero
+quadratic into rational linear factors where possible. Treat a
+zero output as $x_0\cdot0$. Normalize factors up to scale by
+making the first nonzero coefficient one. A constant factor
+is represented by $x_0$. Put the discarded scalar in the other
+factor.
+
+This takes polynomial bit time. Rational diagonalization of the
+symmetric matrix by congruence gives its rank. A split form has
+rank at most two. Rank one gives a multiple of a square. At rank
+two, $a u^2+b v^2$ splits exactly when $-b/a$ is a rational square.
+One may select a nonsingular principal block of size the rank and
+complete the square on that block, since the Schur complement
+vanishes. Only blocks of sizes one and two need to be factored.
+
+Select a factor occurring in at least 40 unassigned outputs, assign
+all its unassigned outputs to a new group, and repeat until no such
+factor remains. Break ties lexicographically. The selection uses
+only the polynomials. If no group is found, accept by default. Each of the $b$ factors in the hypothesis
+now covers at most 39 unassigned outputs. Hence $M\ge t-39b$
+outputs were assigned to at most $M/40$ groups. Apply page 2 in
+original order with $v=(1,x)$, $r=n+1$ and the other factors as
+the forms. Since $M\ge40r$, the threshold is at most $M/20$.
+The Chernoff bound gives false acceptance at most $e^{-M/80}$.
+All systems have rational entries of polynomial bit size. Exact
+elimination takes polynomial time by the determinant bound on
+minors.
+
+\newpage
+\section*{An image with no low-degree equations}
+
+Let $n\ll m\ll n^2$ mean $m/n\to\infty$ and $m/n^2\to0$.
+For all sufficiently large $n$ put
+\[
+ b=\lfloor n/2\rfloor,\quad a=\lceil m/b\rceil,\quad
+ D=\lfloor n^2/(8m)\rfloor.
+\]
+Then $b+aD\le n$ and $1\le D\le b$. Use $b$ variables $y_j$ and
+$a$ rows of $D$ variables $x_{ih}$. Choose a prime $b<p\le2b$.
+For $1\le i\le a$, $1\le j\le b$ take any $m$ of the outputs
+\[
+          Q_{ij}=y_j\sum_{h=0}^{D-1} c_{jh}x_{ih},
+       \qquad c_{jh}=j^h\bmod p
+\]
+using least nonnegative residues. This gives integer coefficients
+bounded by $n$. All outputs have one of $b$ factors, so page 3
+applies for large $n$.
+
+\paragraph{Claim.}
+No nonzero polynomial of total degree at most $D$ vanishes on
+these outputs, even with inputs restricted to $\{0,\ldots,D\}^n$.
+
+\paragraph{Proof.}
+Any $k\le D$ rows of $(c_{jh})$ have rank $k$ over the rationals.
+The minor in the first $k$ columns is Vandermonde modulo $p$.
+For any set of at most $D$ columns of the output array, set
+$y_j=1$ on these columns and zero elsewhere. Solving separately
+in each row realizes every rational output supported on the
+selected columns. Given a nonzero polynomial of degree at most
+$D$, choose a monomial with nonzero coefficient. Setting all
+other columns to zero preserves that coefficient. Thus the
+composition is a nonzero polynomial.
+
+Each input variable occurs with individual degree at most one
+in every output. The composition has individual degrees at most
+$D$. Repeated univariate interpolation proves the grid claim.
+\hfill$\square$
+
+Consequently a test imposing only degree-$D$ identities valid on
+the entire clean support accepts everything when the input is
+uniform on this grid. The prediction test avoids this obstruction.
+
+\newpage
+\section*{A weighted rank bound}
+For finite $S\subseteq\F^m$ over any field, let $\HH_d(S)$
+be the rank on $S$ of the squarefree monomials of degree at most
+$d$, including $1$. Set $\HH_{-1}=0$. Suppose $Y$ takes finitely
+many values and for every prefix of positive probability its
+next conditional atom sizes are at most $1-\tau$, $0<\tau<1$.
+For $1\le d\le r\le m$ we claim
+\[
+ \HH_d(S)<\binom rd
+ \quad\Longrightarrow\quad
+ \Pr[Y\in S]\le \Pr[\Bin(m,\tau)<r].
+\]
+Here is a direct compression proof. Write $T$ for the projection
+of $S$ onto the first $m-1$ coordinates and $U\subseteq T$ for the
+prefixes with at least two extensions in $S$. Recursively form a
+family of subsets of $[m]$ by
+\[
+ \DD(S)=\DD(T)\ \cup\ \{A\cup\{m\}: A\in\DD(U)\}.
+\]
+At dimension zero take $\{\varnothing\}$ for a nonempty set
+and the empty family otherwise. This construction preserves
+inclusion by induction. Hence $\DD(U)\subseteq\DD(T)$, so
+$\DD(S)$ is downward closed.
+
+For $Y'$ the prefix of $Y$ of length $m-1$, the atom bound gives
+\[
+ \Pr[Y\in S]\le(1-\tau)\Pr[Y'\in T]+\tau\Pr[Y'\in U].
+\]
+The prefix inherits the hypotheses. Induction bounds the last
+expression by the probability that a subset of $[m]$ formed with
+independent inclusion probabilities $\tau$ belongs to $\DD(S)$.
+
+On the other hand,
+\[
+ \HH_d(S)\ \ge\ \HH_d(T)+\HH_{d-1}(U).
+\]
+Indeed, lift independent functions on $T$ unchanged and multiply
+independent functions on $U$ by the last variable, choosing
+squarefree polynomial representatives in the first $m-1$ variables.
+In a relation on $S$, subtracting at two extensions of each
+prefix in $U$ forces the second combination to vanish on $U$.
+The first must then vanish on $T$. Thus both sets of coefficients
+are zero. Induction gives $\HH_d(S)\ge|\{A\in\DD(S): |A|\le d\}|$.
+A member of size $r$ would contribute all its $d$-subsets.
+This proves the claim.
+
+\newpage
+\section*{Arbitrary quadratic maps}
+Form $v_d(y)=(\prod_{i\in A}y_i)_{|A|\le d}$.
+Expand $v_d(Q(X))$ in the formal input variables and let $V$ be
+the span of its coefficient vectors. Accept iff $v_d(y)\in V$.
+Every image point passes, and
+$\dim V\le\binom{n+2d}{2d}$ by counting input monomials.
+For each fixed $x$ let $S$ be the set of accepted points in the
+finite support of $Q(x)+\Delta$. Then $\HH_d(S)\le\dim V$.
+
+Take $r=\lfloor m/20\rfloor$ and $d=\lceil200n^2/m\rceil$.
+As $m/n\to\infty$, eventually $2d\le n$, $r\ge m/21$ and $d\le r$.
+Consequently
+\[
+ \binom{n+2d}{2d}\le(en/d)^{2d}
+ <(r/d)^d\le\binom rd ,
+\]
+since $rd\ge 200n^2/21>e^2n^2$. The weighted bound with
+$\tau=1/10$ and the lower-tail Chernoff inequality give
+$\Pr[Y\in S]\le\exp(-m/80)$ for $Y=Q(x)+\Delta$.
+Averaging over $x$ completes the probability estimate.
+
+\paragraph{Cost.}
+The numbers of rows and columns are at most $\binom{n+2d}{2d}$
+and $\sum_{i=0}^d\binom mi\le (em/d)^d$.
+Expansion by successive multiplication uses polynomially many
+operations in these dimensions and the input length. Product
+coefficients and evaluation entries have
+$O(d\log((n+2)(\Lambda+2)))$ bits by the coefficient one-norm
+bound and the bound on $x$. Exact rational rank is polynomial
+in these sizes by fraction-free elimination and the determinant
+bound on minors. For $m\le n^2$, $d=O(n^2/m)$ and
+$m/d\le(m/n)^2$. For $m\ge a n^2$, $d$ is bounded in terms
+of $a$ alone. This gives the claimed bit costs.
+
+\paragraph{Related work.}
+\"Unal [2, Theorems 1 and 2] counts relations and tests a single
+relation over a large field. The later [3, Definition 4 and
+Theorem 6] treats uniform finite-field outputs via extensions.
+The comparison law here is an arbitrary noisy translate. For
+uniform binary coordinates, standard Hilbert function bounds
+[4, Lemma 3.2] already relate rank to downsets. Page 5 uses
+prefix probabilities and works with nonuniform, dependent
+coordinates and arbitrary finite alphabets in a field.
+
+\newpage
+\section*{Higher degrees over finite fields}
+Let the output polynomials have any fixed degree at most $h\ge2$
+over a finite field. Use uniform comparison points and count
+field operations. The same argument needs only
+$\binom{n+hd}{hd}<\binom rd$. Take $r=\lfloor m/4\rfloor$,
+$\tau=1/2$ and
+\[
+ d=\left\lceil\left(10(2e/h)^h n^h/m\right)^{1/(h-1)}\right\rceil .
+\]
+For $m/n\to\infty$ we eventually have $hd\le n$, $r\ge m/5$
+and $d\le r$. Then
+\[
+ \binom{n+hd}{hd}\le(2en/(hd))^{hd}<(r/d)^d\le\binom rd.
+\]
+The probability of accepting a uniform point is at most
+$\exp(-m/16)$. This works even for a binary field. Formal
+expansion suffices because membership in the coefficient span
+is necessary for all evaluations, regardless of field identities.
+
+For $m=nf$, $f\to\infty$, $m\le n^h$, the field operation count is
+\[
+\operatorname{poly}(n,m)\exp(O_h(n f^{-1/(h-1)}\log f)).
+\]
+Indeed $d=O_h(n f^{-1/(h-1)})$ and
+$m/d=O_h(f^{h/(h-1)})$. Thus the exponent is $o(n)$ even
+for arbitrarily slowly growing $f$. At $m\ge a n^h$ for
+fixed $a>0$, the test uses polynomially many field operations.
+For comparison, the hypothesis of [3, Theorem 6] is
+$m=\omega(n\max(1,\log n/\log|\F|))$. Alternatively, sample
+two distinct uniform symbols per coordinate and then choose
+one of each pair fairly. On each binary grid [4, Lemma 3.2]
+suffices in place of page 5.
+
+
+\paragraph{Matching formal degree over large fields.}
+There is a degree-$h$ homogeneous map in $h b$ variables with
+$b^h/D^{h-1}$ outputs having no relation of degree at most $D$
+when $D$ divides $b$ and $|\F|\ge b$. Here a relation means a
+formal polynomial identity. Start at $h=1$ with the identity in
+$b$ variables. Partition the previous outputs into groups of $D$.
+For each group use its entries as the coefficients of a univariate
+polynomial of degree below $D$. Evaluate at the same $b$ distinct
+field elements and multiply the $j$th evaluation in every group
+by a new shared variable $y_j$.
+
+For a candidate relation of degree at most $D$, preserve a
+monomial by selecting at most $D$ columns as on page 4.
+Interpolation makes the resulting substitution injective on
+polynomials in those entries when previous outputs are formal
+variables. It stays nonzero after the previous map by induction,
+since the substitution was linear. Taking $n=hb$ gives
+$D=(n^h/(h^h m))^{1/(h-1)}$. This concerns formal degree.
+On small grids a nonzero polynomial need not define a nonzero
+function.
+
+\newpage
+\section*{What the argument adds}
+
+Hypothesis 1 in [1] concerns arbitrary quadratics. Its Theorem 2
+uses a random ensemble. The factor test allows an adversarial
+family under a different structural condition. If a separate
+unbounded description is allowed per fixed instance, its finite
+image can be stored in a trie. Conditional on the input, noise hits
+that image with probability at most $(2\Lambda+1)^n(9/10)^m$.
+This gives no uniform polynomial bound on description size.
+
+The inverse-scale equations are familiar from blind calibration
+[5, Section 2.2]. Li, Lee and Bresler [6, Theorem 2.1] study
+generic identifiability. We use the number of mistaken predictions
+to control the noisy law without recovering the parameters.
+The algebra generated by groups of linear forms multiplied by
+separate variables is the multiview algebra of [7, Theorem 3.9].
+Page 4 only needs interpolation. The proposed contribution is
+the quantitative comparison of the two methods for noisy images.
+
+{\small
+\paragraph{References.}
+[1] B.~Barak, S.~B.~Hopkins, A.~Jain, P.~Kothari and A.~Sahai.
+\emph{Sum-of-Squares Meets Program Obfuscation, Revisited}.
+\href{https://eprint.iacr.org/2018/1237}{ePrint 2018/1237},
+Hypothesis 1 and Theorem 2.
+
+\smallskip\noindent
+[2] A.~\"Unal. \emph{Worst-Case Subexponential Attacks on PRGs of
+Constant Degree or Constant Locality}.
+\href{https://eprint.iacr.org/2023/119}{ePrint 2023/119}.
+
+\smallskip\noindent
+[3] A.~\"Unal. \emph{New Baselines for Local Pseudorandom Number
+Generators by Field Extensions}.
+\href{https://eprint.iacr.org/2023/550}{ePrint 2023/550}, May 26, 2023.
+
+\smallskip\noindent
+[4] A.~Golovnev, Z.~Guo, P.~Hatami, S.~Nagargoje and C.~Yan.
+\emph{Hilbert Functions and Low-Degree Randomness Extractors}.
+\href{https://arxiv.org/abs/2405.10277}{arXiv 2405.10277}, Section 3.
+
+\smallskip\noindent
+[5] S.~Ling and T.~Strohmer.
+\href{https://arxiv.org/abs/1611.04196}{Self-Calibration and Bilinear
+Inverse Problems via Linear Least Squares}.
+
+\smallskip\noindent
+[6] Y.~Li, K.~Lee and Y.~Bresler.
+\href{https://arxiv.org/abs/1512.07293}{Optimal Sample Complexity for
+Blind Gain and Phase Calibration}.
+
+\smallskip\noindent
+[7] A.~Conca and M.~C.~Tsakiris.
+\href{https://arxiv.org/abs/1910.01955}{Resolution of Ideals Associated
+to Subspace Arrangements}.
+\par}
+\smallskip
+{\scriptsize The Lean file checks the rank loss, the mistake count given
+witnesses, one binomial comparison step and group arithmetic. The remaining
+arguments are informal.  Sarvesh Kapre directed the investigation. OpenAI Codex
+developed the arguments and checks. Independent mathematical and
+priority reviews remain open.}
+\end{document}

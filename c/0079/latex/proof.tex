@@ -1,0 +1,466 @@
+\documentclass{aicr-solution}
+\runninghead{THE COST OF HIDDEN AUDITS}
+\hypersetup{pdftitle={The cost of hidden audits from random bit OT}}
+\linespread{1.10}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dif}{\Delta}
+\newcommand{\grad}{\nabla_{\!+}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0079 \textperiodcentered{} RESTRICTED RESULT FOR REVIEW}
+\cjtitle{The cost of hidden audits from random bit OT}
+
+\noindent A verifier should occasionally read a whole record without
+telling the writer which records it can read. On most other records
+it should learn essentially nothing. How many bits must the writer
+send if arbitrarily many random bit transfers are supplied for free?
+
+\paragraph{Proposed answer.}
+For $m$ independent $k$-bit keys and constant probabilities of both
+recovery and statistical hiding, a single message costs
+$\Omega(mk^2)$ bits under the conditions below. The bound allows
+joint encoding. With a constant fraction of intermediate outcomes,
+a linear code meets this order. With one key and a decision based on
+the choice pattern, shrinking the intermediate probability to $\eta$
+costs order $k^2/\eta^2$ for inverse-polynomial $\eta$.
+Sections 4--6 give a separate bound for decisions that depend on
+the received data.
+
+\paragraph{Model.}
+The writer holds $n$ independent pairs of independent fair bits $A$
+and independent uniform keys $X=(X_1,\ldots,X_m)$. The reader has
+a uniform independent $S\in\{-1,1\}^n$ and the selected bits $A_S$,
+one per pair. The writer sends a randomized $c$-bit message $T$ based
+on $(X,A)$ with no feedback. Pad fixed slots if needed.
+Use base-two logarithms for information. Put $b=\min(c,n)$.
+
+Either party can write. If one side holds $(a_0,a_1)$ and the other
+holds $(s,a_s)$ with a bit choice $s$, the latter can locally form
+the new pair $(a_s,a_s\oplus s)$. The former has the new choice
+$a_0\oplus a_1$ and selected bit $a_0$. The new pair and choice
+are jointly uniform by invertibility.
+
+\paragraph{Connection to the open problem.}
+A watchlist in a secure computation protocol lets one party inspect
+some of the other party's local computations. For the first message,
+there is no earlier communication with which to coordinate a hidden
+sample. A possible design delivers a fresh secret key for each record
+through such a channel, then masks each record with a pseudorandom
+expansion of its key. We analyze the separate key packet. The
+oracle-based protocol of Ishai et al.~[1] uses a different sampling
+method. AICR 0079 remains open for general protocols.
+
+\newpage
+\section*{1. What one choice bit can reveal}
+For a fixed pattern $s$ put
+\[
+ f_i(s)=H(X_i\mid X_{<i},T,A_s),\qquad
+ D_j f(s)= f(s)-f(s^{j}),
+\]
+where $s^j$ flips coordinate $j$. The entropy averages over the
+message and the selected data with $s$ fixed. Write
+$\|\grad f\|^2=\sum_j (D_j f)_+^2$.
+
+\paragraph{Lemma 1.}
+Each edge changes $f_i$ by at most one. At every $s$,
+\[
+              \sum_i\|\grad f_i(s)\|^2\le b .
+\]
+Indeed, let $B$ be the $n$ unselected bits in the order of their
+pairs. Revealing $B_j$ to the reader of $s$ gives a view containing
+that of $s^j$. Thus
+\[
+ (D_j f_i(s))_+^2\le (D_j f_i(s))_+
+ \le I(X_i;B_j\mid X_{<i},T,A_s)\le 1.
+\]
+Summing first over $i$ by the chain rule and then over $j$ costs at most
+\[
+ \sum_j I(X;B_j\mid T,A_s)
+ \le n-H(B\mid X,T,A_s)
+ =I(B;T\mid X,A_s)\le b .
+\]
+The inequality uses conditional subadditivity. The equality uses
+independence of the source bits and keys before the message.
+In particular even a very large setup does not remove the bound
+on the number of communicated bits.
+
+\paragraph{Corollary 2.}
+On the uniform cube,
+\[
+      2\sum_i\Var f_i\le b .
+\]
+Indeed $4\Var f\le\sum_j\E (D_j f)^2=2\E\|\grad f\|^2$ by
+the cube Poincar\'e inequality and edge reversal. The inequality also
+follows by splitting the cube into two faces and bounding the squared
+difference of their means by the mean squared difference.
+If each $f_i$ is at most $a$ on mass $p$ and at least $k-a$
+on mass $q$, with $a<k/2$, two independent patterns give
+$b\ge 2mpq(k-2a)^2$. No independence between audits is required.
+
+\newpage
+\section*{2. The probability of partial information}
+We give the analytic step explicitly. It is a one-sided form of
+the cube gradient method for $L^1$ Poincar\'e inequalities [5].
+
+\paragraph{Lemma 3.}
+For $0\le g\le L$,
+\[
+           \Var g\le (\pi/4)L\,\E\|\grad g\| .
+\]
+Let $P_r g(s)=\E g(Y)$, with $Y_j=s_j Z_j$ and independent signs
+$Z_j$ of mean $0<r<1$. On the orthonormal products of coordinates
+indexed by $J$, $P_r$ has eigenvalue $r^{|J|}$. The operator
+$D_j$ has eigenvalue $2$ when $j\in J$ and zero otherwise. Hence
+\[
+ \Var g=\frac14\int_0^1\sum_j\E[D_jg\,D_jP_rg]\,\frac{dr}{r}
+       =\frac12\int_0^1\sum_j\E[(D_jg)_+\,D_jP_rg]\,\frac{dr}{r}.
+\]
+The second equality pairs each oriented edge with its reverse.
+Conditioning on $Z_j$ yields
+\[
+ D_j P_rg(s)=\frac{2r}{\sqrt{1-r^2}}\,
+     \E\left[g(Y)\frac{Z_j-r}{\sqrt{1-r^2}}\right].
+\]
+The standardized signs are orthonormal and centered. By Bessel's
+inequality applied to $g(Y)-L/2$, the Euclidean norm of the vector
+on the left is at most $rL/\sqrt{1-r^2}$. Apply Cauchy--Schwarz in
+the integral and use $\int_0^1(1-r^2)^{-1/2}dr=\pi/2$.
+
+\paragraph{Theorem 4.}
+Fix $L=k-2a-2>0$. Let $p_i,q_i$ be the masses where $f_i\le a$
+and $f_i\ge k-a$, respectively. Let $\eta_i=1-p_i-q_i$.
+With $G_i=4p_iq_i L/\pi$ we have
+\[
+      G_i\le\eta_i\sqrt b,\qquad
+      \left(\sum_i G_i\right)^2\le b\sum_i\eta_i .
+\]
+In particular one key with fixed positive endpoint masses requires
+$\Omega(k^2/\eta_i^2)$ bits for fixed $a$ and large $k$.
+
+\newpage
+\section*{3. Proof and a two-string application}
+Clamp $f_i$ to $[a+1,k-a-1]$, then subtract $a+1$ to obtain $g_i$.
+The one-bit bound makes its gradient zero on both endpoint regions.
+Elsewhere clamping cannot enlarge a positive drop. By two independent
+copies $\Var g_i\ge p_iq_i L^2$. Lemma 3 gives
+$G_i\le\E\|\grad g_i\|$. This is at most $\eta_i\sqrt b$ by Lemma 1.
+Summing and applying Cauchy--Schwarz over indices and patterns gives
+the second inequality, since at most $\sum_i\eta_i$ indices are
+intermediate on average.
+
+\paragraph{Example.}
+Suppose a fair function of $S$ determines which of two independent
+uniform $k$-bit strings to read. The overall decoding error is at most
+$\delta$. Suppose also that, on patterns choosing the second string,
+the first is within statistical distance $\delta$ of uniform
+independent of the view, measured on the corresponding subprobability
+law including $S$. Let $k\ge8$ and $\delta\le1/32$.
+
+Apply Section 1 with just the first string as $X$ and the second
+absorbed into writer randomness. For patterns choosing the first string
+let $e_s$ be the conditional decoding error. Fano's inequality gives
+$f(s)\le 1+k e_s$. On the other patterns write $d_s$ for the average
+distance of the conditional first string from uniform given the view.
+Coupling with a uniform string and applying Fano gives
+$f(s)\ge k-1-kd_s$. Thus at most $8\delta$ mass on each side
+can violate its respective endpoint condition at $a=k/4$.
+We get $p,q\ge1/4$ and $\eta\le16\delta$. As $L\ge k/4$,
+\[
+                   \delta\sqrt{\min(c,n)}\ge k/(256\pi).
+\]
+This is a quantitative restriction for a choice determined by the
+pattern. Agrawal et al.~[3] already rule out negligible error for
+general one-way string transfer from polynomially many bit channels.
+Section 8 gives the matching order for this pattern-based test.
+The next result does not prescribe how an audit is selected.
+
+\newpage
+\section*{4. When the reader uses the data too}
+Let $W=(X,A,T)$, $V=(S,T,A_S)$. A reader using $V$ and independent
+coins marks each index as decoded, hidden or intermediate. Let
+$D_i,H_i$ denote the first two events and $u_i$ the probability of
+the third. Define
+\[
+ \alpha_i=\E[\Pr(D_i\mid W)\Pr(H_i\mid W)] .
+\]
+This measures uncertainty of the audit from the writer's side.
+It vanishes if the writer already knows the choice.
+Let $e_i$ be the probability of a wrong guess together with $D_i$.
+Let $d_i$ be the total variation distance of the two equal-mass
+subprobability laws given below.
+\[
+ {\cal L}(X_i,X_{<i},V\,;\,H_i),\qquad
+ U_k\otimes{\cal L}(X_{<i},V\,;\,H_i).
+\]
+Here the semicolon denotes restriction without renormalizing,
+and $U_k$ is independent uniform. The conditioning on earlier keys
+precludes hiding each key separately while revealing joint equations.
+
+\paragraph{Theorem 5.}
+Put $\xi_i=e_i+d_i+2\cdot 2^{-k/4}$ and
+$w_i=u_i+\xi_i+4n\,2^{-k/16}$. Then
+\[
+ \left(\frac{k}{\pi}\sum_i(\alpha_i-\xi_i)_+\right)^2
+             \le 256 b\sum_i w_i .
+\]
+For polynomial $n$ and constant positive $\alpha_i$ with negligible
+errors, this gives $\Omega(mk^2)$ even for decisions made from
+the data. If all $u_i$ are small it gives a stronger bound.
+The dependence on the intermediate probability differs from Theorem 4.
+
+\paragraph{Proof strategy.}
+For each fixed $W$ and varying $s$, track the actual posterior surprise
+\[
+ h_i(s)=-\log_2\Pr[X_i=x_i\mid X_{<i}=x_{<i},T=t,A_s=a_s],
+\]
+evaluated on the realized values. This is finite almost surely.
+It can jump by more than a bit. We control the average squared
+gradient and the probability of a large jump separately.
+
+\newpage
+\section*{5. An information budget for posterior changes}
+Fix $s,j$ and the unselected bit $B_j$. For $0\le i\le m$ let
+$p_i(v)=\Pr[B_j=v\mid T,A_s,X_{\le i}]$, with no keys at $i=0$.
+For each $v$ these probabilities form a martingale over $i$.
+Adding $B_j$ decreases the surprise of key $i$ by the signed amount
+\[
+      R_{ij}(s)=\log_2\big(p_i(B_j)/p_{i-1}(B_j)\big)
+\]
+by Bayes' rule. Adding the complementary bit at $s^j$ ends at
+the same view, so $D_j h_i=R_{ij}(s)-R_{ij}(s^j)$.
+
+\paragraph{A telescoping estimate.}
+For $0<p,q\le1$,
+\[
+ p\ln^2(p/q)\le16\,(\sqrt p-\sqrt q)^2/\sqrt q .
+\]
+Indeed put $r=(p/q)^{1/4}$. For $r\ge1$ use $\ln r\le r-1$
+and $p\le\sqrt q(r+1)^2$. For $r<1$ use $-\ln r\le(1-r)/r$
+and $p/r^2=\sqrt{pq}\le\sqrt q$. Take limits at zero, omitting
+terms where the earlier probability is zero.
+For $p=p_i(v),q=p_{i-1}(v)$ the expectation of
+$(\sqrt p-\sqrt q)^2/\sqrt q$ is $2\E(\sqrt q-\sqrt p)$ by
+conditioning on the preceding observations. Thus
+\[
+ (\ln 2)^2\sum_i\E_W R_{ij}(s)^2
+ \le32\,\E_W\left[\sqrt2-\sum_v\sqrt{p_m(v)}\right].
+\]
+Here $\sum_v\sqrt{p_0(v)}\le\sqrt2$. For a bit law $P$,
+Jensen's inequality for the logarithm gives
+$(1-H(P))\ln2\ge-2\ln(\sum_v\sqrt{P(v)/2})$.
+Using $-\ln x\ge1-x$ bounds the preceding right side by
+$16\sqrt2\ln2\,(1-H(B_j\mid T,A_s,X))$.
+
+Summing over $j$ costs at most $64b$ in squared base-two increments
+by the entropy calculation in Lemma 1. Squaring the difference of
+the two increments and averaging over $S$ therefore gives
+\[
+                \sum_i\E_{W,S}\|\grad h_i\|^2\le256b.
+\]
+
+\newpage
+\section*{6. From posterior changes to communication}
+A correct decoder can output a string of posterior probability
+below $2^{-k/4}$ with probability at most $2^{-k/4}$.
+This follows by conditioning on the view, earlier keys and the
+decoder's independent coins. On a hidden outcome the list of strings
+of posterior probability above $2^{-3k/4}$ has size at most
+$2^{3k/4}$. An independent uniform string hits it with probability
+at most $2^{-k/4}$. The distance $d_i$ transfers this bound to the
+actual restricted law. Consequently the total probability of
+$D_i$ with $h_i>k/4$ or $H_i$ with $h_i<3k/4$ is at most $\xi_i$.
+
+Clamp $h_i$ to $[3k/8,5k/8]$ and subtract $3k/8$, giving $g_i$ of
+range length $K=k/4$. Conditional on $W$, draw two independent
+patterns and reader coins. A decoded outcome in the first draw and a
+hidden outcome in the second have probability averaging to $\alpha_i$.
+The loss from either bad endpoint is at most $\xi_i$. Repeat with
+the two draws exchanged. The independent-copy formula yields
+\[
+        \E_W\Var_S g_i\ge K^2(\alpha_i-\xi_i)_+ .
+\]
+
+A positive clamped drop outside the intermediate or bad outcomes
+requires an edge drop exceeding $k/8$. For $R_{ij}(s)>k/16$ the
+realized bit has earlier conditional probability below $2^{-k/16}$.
+The probability of this is at most $2\cdot2^{-k/16}$ by conditioning
+and summing over the two bit values. The same bound holds for
+$R_{ij}(s^j)<-k/16$ using the later probability. A union bound
+over $n$ directions gives
+$\Pr[\|\grad g_i\|>0]\le w_i$.
+
+Apply Lemma 3 at each fixed $W$ and average. Then
+\[
+ \frac{4K}{\pi}\sum_i(\alpha_i-\xi_i)_+
+    \le \sum_i \E\|\grad g_i\|
+    \le \sqrt{256b\sum_i w_i}
+\]
+by Cauchy--Schwarz and Section 5. This proves Theorem 5.
+
+\newpage
+\section*{7. A matching construction at constant audit rates}
+Fix a target read probability $\rho\in(0,1)$ and an allowance
+$0<\eta<(1-\rho)/2$ for additional exposure. Take
+$n=\lceil(4k/\eta)^2\rceil$ pairs per key. We consider fixed $\rho$
+and inverse-polynomial or constant $\eta$ as $k$ grows. For
+$M\sim{\rm Bin}(n,1/2)$ choose the largest $h$ with
+$\Pr[M\ge h]\ge\rho$. Set $d=h-2k$, which exceeds $k$ for large $k$
+by concentration. The largest binomial atom is at most $1/\sqrt n$
+by the central binomial coefficient bound. Thus
+\[
+        \Pr[M>d-2k]\le \rho+4k/\sqrt n\le\rho+\eta.
+\]
+
+\paragraph{Message.}
+Take a uniform binary $n$ by $d$ Toeplitz matrix $G$, specified by
+$n+d-1$ diagonal bits. Encode the key as $z=G(R,X)$ with $d-k$
+fresh random pad bits $R$. Publish $G$ and $z$ masked by the $n$
+bits on the first branches of the writer's pairs. The reader learns
+the entries of $z$ at the $M$ first branches selected. The other
+positions are independently masked. Use disjoint pairs across keys.
+
+\paragraph{Guarantees.}
+At $M\ge h$, require consistency and full column rank even after
+deleting any one observed row. Reject on failure and otherwise read
+the key. At $M\le d-2k$ the observed pad matrix has full row rank
+except with probability at most $2^{-k}$. Full row rank makes the
+observations independent of the key. Allow the reader the entire key
+on every intermediate pattern. The reader can always recognize the
+pattern class. The writer sees none of the choices.
+
+For any nonzero vector, multiplication by a random Toeplitz matrix
+is uniform on its output space. Indeed the first nonzero coordinate
+gives a distinct pivot diagonal in each row, in triangular order.
+The transpose has the same property. Union bounds over nonzero column
+or row dependencies therefore give high-pattern failure at most
+$n2^{d-M+1}$ and low-pattern failure at most $2^{M-(d-k)}$.
+These also put the conditional entropies within one bit of the
+endpoints for large $k$. The cost is $O(k^2/\eta^2)$ per key.
+
+\newpage
+\section*{8. Binding and the two-string test}
+\paragraph{A writer who sends a malformed word.}
+Fix the writer's entire view. The announced matrix and the first-branch
+masks determine a word $z$ at all positions. If the matrix has full
+column rank and $z$ is a codeword, solve the full system to extract a
+unique key. Every successful high-pattern opening agrees with it.
+A deficient matrix always fails the high test.
+
+Suppose $z$ is outside the code. For any accepted high subset $S$,
+let $u$ be the unique codeword matching $z$ on $S$. Choose the first
+mismatch $j$ and map $S$ to $S\cup\{j\}$. This larger subset is still
+high and is inconsistent. Deleting any coordinate other than $j$
+leaves enough of $S$ to force $u$, which fails at $j$. Thus the added
+coordinate is uniquely recoverable. The map is injective, so at
+least half the high patterns reject. Without the deletion test, an
+odd word on three coordinates extends to even parity on each of its
+three two-coordinate views. Only the full view rejects.
+
+For $a$ malformed records fixed without seeing the independent choices,
+the probability all evade rejection is at most $(1-\rho/2)^a$.
+For $a$ valid words whose extracted records violate a fixed local
+test, the analogous bound is $(1-\rho)^a$. This claim requires each
+test result to be fixed before the hidden patterns are sampled.
+
+\paragraph{Matching Section 3.}
+For odd $n$ and $k\le d=(n+1)/2$, encode two independent keys in
+separate matrices as in Section 7, using opposite branches of the
+same pairs. Read the majority branch by ordinary unique decoding.
+It is fair. Given a pattern, the two encodings use independent coins.
+At observed count $M\ge d$ the majority rank failure is at most
+$2^{d-M}$. The minority has $n-M$ rows. Its leakage in statistical
+distance is at most $\min(1,2^{n-M-d+k})$. Averaging the first
+bound sums a geometric tail. The second includes at most $k$ central
+layers followed by a geometric tail. Each layer has probability at
+most $2/\sqrt n$ for the majority count. Both errors are
+$O(k/\sqrt n)$ at $c=O(n)$. This is an honest-encoding comparison.
+
+\newpage
+\section*{9. Implications for the watchlist}
+Suppose a design first delivers $m=\Theta(\lambda)$ independent
+$\lambda$-bit audit keys with the endpoint masses in Corollary 2
+bounded below and $a=O(1)$. Alternatively assume $\alpha_i$ bounded
+below and negligible errors in Theorem 5 with polynomial setup.
+Then even a joint packet costs
+$\Omega(\lambda^3)$ bits. This cannot fit a uniform $O(|C|\lambda)$
+budget for $|C|=o(\lambda^2)$ with no additive term.
+The calculation does not charge the random bit-OT setup.
+
+Conversely, at constant rates Section 7 delivers this packet for
+$O(\lambda^3)$ bits. To carry fixed records of total length $D$,
+send their bitwise sums with pseudorandom streams derived from
+the respective keys. For honest encoding, absent other uses of these
+keys, the hidden keys are jointly uniform independent of the reader's
+packet and exposed keys except for the rank failure probability.
+A standard hybrid replaces their streams by independent uniform pads
+at the cost of one generator advantage per hidden record. This assumes
+records independent of the fresh key mechanism. The total cost
+$O(D+\lambda^3)$ fits the budget when $D=O(|C|\lambda)$ and
+$|C|\ge\lambda^2$.
+
+\paragraph{Why the full conjecture is still open.}
+The extra exposure allowance is real. With independent choices,
+a threshold strictly above $\rho+\eta$ bounds the exposed fraction
+except with exponentially small probability in $m$ by Hoeffding.
+This does not implement an exact random string transfer, nor does
+it prove simulation of the full execution. One needs to account for
+all extra exposures in the outer protocol, relate audits to its
+consistency proofs, handle adaptive dependencies and supply the
+remaining proof machinery without a random oracle.
+
+The lower bound concerns information-theoretic hiding of independent
+keys in a separate one-way packet. It allows arbitrary public encoding
+algorithms. It leaves open computational hiding from the outset,
+protocols without audit keys, and protocols where the auditor has
+already sent a message. A construction using such resources does
+not contradict the bound.
+
+\newpage
+\section*{10. Prior results and verification}
+[1] Ishai, Jin, Peter and Srinivasan,
+\href{https://opencryptology.org/2026/1555/versions/20261112T232823Z.pdf}{\emph{Non-Interactive
+Secure Computation with Constant Communication Overhead}},
+2026/1555, Sections 1, 3.2 and 7. Theorem 7.2 uses a random
+oracle and random bit-OT correlations. Figure 12 chooses the opened
+subset by hashing the transcript. Its choices can be public after
+commitment. The audit requirement here is different.
+
+[2] Ishai, Khurana, Sahai and Srinivasan,
+\href{https://eprint.iacr.org/2022/887}{\emph{Round-Optimal Black-Box
+Protocol Compilers}}, 2022/887, Sections 3 and 6.2. They already
+use a one-round Rabin channel for the watchlist. A single random
+choice delivering a whole string is different from independent
+choices on individual bits.
+
+[3] Agrawal, Ishai, Kushilevitz, Narayanan, Prabhakaran, Prabhakaran
+and Rosen, \href{https://iacr.org/archive/asiacrypt2020/12491207/12491207.pdf}{\emph{Cryptography
+from One-Way Communication}}, ASIACRYPT 2020, Sections 3--4.
+They use average-case secret sharing and binomial fluctuations to
+derive inverse-polynomial error and prove a general obstruction to
+negligible error. Here the new question is the public bit cost
+with free setup, joint encoding and an explicit allowance for
+intermediate outcomes.
+
+[4] Li and Song, \href{https://eprint.iacr.org/2026/1297}{\emph{Breaking
+the $\Omega(|C|\kappa)$ Barrier on Garbled Circuit Size in the Random
+Oracle Model}}, 2026/1297, Theorem 3. Their bound has a depth term
+and still uses a random oracle.
+
+[5] Ben Efraim and Lust-Piquard,
+\href{https://doi.org/10.1007/s00440-007-0094-x}{\emph{Poincar\'e
+type inequalities on the discrete cube and in the CAR algebra}}.
+\par [6] Ishai, Kelkar, Narayanan and Zafar,
+\href{https://eprint.iacr.org/2023/1225}{\emph{One-Message Secure
+Reductions}}, study a different correlation conversion framework.
+
+\paragraph{Checks.}
+Lean verifies the finite Poincar\'e inequality, elementary gradient
+bounds and the injection for malformed words. It does not verify
+the entropy arguments, noise integral or security interpretation.
+The finite diagnostics check linear messages, small codes, Toeplitz
+ranks and binomial quantiles. Independent review is needed.
+\end{document}

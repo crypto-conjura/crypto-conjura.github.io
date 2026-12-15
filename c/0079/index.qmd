@@ -22,12 +22,18 @@ difficulty:
   reach: adaptation
   by: ai
   note: "The source's own protocol reaches the target in the random oracle model, so a resolution most plausibly de-idealizes a known construction rather than building a new one -- and the two uses of the oracle are localized and named: Fiat-Shamir for the watchlist and the commitments in the Ligero-style proof. Against that: round-optimal watchlists were weakened specifically so they could be instantiated by Fiat-Shamir, and doing without an oracle there is exactly what the round-optimality line has not managed at constant overhead."
-status_summary: "The source poses this question and then answers the variant in which the pseudorandom generator is replaced by a random oracle, which leaves the question as posed unresolved. Each of the four relaxations -- polylogarithmic overhead, correlated-abort security, extra rounds, or programmable OLE correlations -- is already known."
-status_updated: 2026-08-25
+status_summary: >-
+  Open for malicious NISC with random bit-OT correlations and a black-box PRG.
+  A proposed bound prices a separate one-message watchlist with statistically
+  hidden keys, including when the keys share a single encoding.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Agrawal et al., Cryptography from One-Way Communication, ASIACRYPT 2020, Sections 3 and 4", url: "https://iacr.org/archive/asiacrypt2020/12491207/12491207.pdf"}
+  - {cite: "Ishai, Khurana, Sahai and Srinivasan, Round-Optimal Black-Box Protocol Compilers, Section 6.2", url: "https://eprint.iacr.org/2022/887"}
+  - {cite: "Li and Song, Garbled circuit size in the random oracle model, Theorem 3", url: "https://eprint.iacr.org/2026/1297"}
   - {cite: "Ishai, Jin, Peter, Srinivasan, Non-Interactive Secure Computation with Constant Communication Overhead, IACR ePrint 2026/1555", url: "https://eprint.iacr.org/2026/1555"}
   - {cite: "Ishai, Kushilevitz, Ostrovsky, Prabhakaran, Sahai, Efficient Non-Interactive Secure Computation, EUROCRYPT 2011", url: "https://doi.org/10.1007/978-3-642-20465-4_23"}
   - {cite: "Ishai, Prabhakaran, Sahai, Founding Cryptography on Oblivious Transfer - Efficiently, CRYPTO 2008", url: "https://doi.org/10.1007/978-3-540-85174-5_32"}
@@ -109,9 +115,15 @@ resolution has to hold all four fixed at once.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Restricted result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean lemmas](lean/Audits.lean) · [Finite checks](check.py)
 
-Open, and the natural route is de-idealization rather than construction.
+**Open for general NISC.** One way to replace the first watchlist would be to send a separate key for each record. The reader should sometimes recover a key while usually learning essentially nothing about it. The writer should be unable to tell which records are read.
+
+**What this costs.** Suppose the writer encodes $m$ independent $k$-bit keys in one message. Corollary 2 proposes a lower bound of $\Omega(mk^2)$ communicated bits even with free random bit-OT setup. It requires the conditional entropy of each key given the earlier keys and the reader's view to be close to zero on a constant fraction of choice patterns and close to $k$ on another constant fraction. Theorem 5 treats decisions based on the received data under a separate statistical hiding and audit uncertainty condition.
+
+A construction using binary Toeplitz matrices matches this order when a constant fraction of extra exposures is allowed. Requiring decoding to survive a single deletion gives a check on malformed words. For $m$ and $k$ both of order $\lambda$, this step alone costs order $\lambda^3$. It fits the budget on circuits of size at least $\lambda^2$. A uniform bound without additive costs would need a different approach for smaller circuits.
+
+**Scope.** This concerns statistical hiding of the keys in a separate packet. The bound leaves open computational hiding, protocols without independent audit keys, and other ways to select checks. Lean verifies finite inequalities and the malformed-word injection. The information-theoretic argument and protocol interpretation need independent review.
 
 **What has to go.** The source's Theorem 1.1 uses the random oracle in two
 places, both identifiable from its technical overview: to instantiate the IPS
@@ -133,8 +145,7 @@ black-box PRG use from random-oracle use, at a fixed communication budget, in a
 fixed round pattern, with a fixed setup. Nothing in the source claims or hints at
 one.
 
-**Checked against the literature, 2026-08-25.** No proof, refutation or
-improvement found. Targeted check on a recent ePrint, not an exhaustive sweep.
+**Prior work.** [Ishai et al., Section 6.2](https://eprint.iacr.org/2022/887) already use one-round Rabin channels for watchlists. [Agrawal et al., Sections 3–4](https://iacr.org/archive/asiacrypt2020/12491207/12491207.pdf) give a conversion with inverse-polynomial error and a general obstruction to negligible error in one-way string transfer from bit channels. The note asks how many public bits the writer must send when the random pairs themselves are free. [Li and Song, Theorem 3](https://eprint.iacr.org/2026/1297) improve the per-gate term in the random oracle model with a separate depth cost. Their construction still uses that oracle.
 
 ## Discussion
 
@@ -166,6 +177,7 @@ substantially more expensive to generate.
 - [ ] Exhibit a malicious-secure NISC protocol with $O(|C|\lambda)$ communication from random bit-OT correlations and black-box use of a PRG, with standard security and no idealized primitive.
 - [ ] Or de-idealize the source's Theorem 1.1: replace the Fiat–Shamir watchlist and the Ligero-style commitments with black-box PRG constructions at constant overhead.
 - [ ] Or prove a separation showing black-box PRG use cannot match random-oracle use at this communication budget and round pattern.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Check the posterior calculation in Sections 5–6 and whether a packed protocol can avoid separating out statistically hidden keys.
+- [ ] Formalize the full statement in Lean. The supporting lemmas concern the restricted problem only.
 
 :::

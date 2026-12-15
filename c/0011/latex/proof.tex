@@ -1,0 +1,250 @@
+\documentclass{aicr-solution}
+\runninghead{FORMULA SIZE FROM LOGARITHMIC INDEPENDENCE}
+\hypersetup{pdftitle={Formula size from logarithmic independence}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\corr}{\mathrm{corr}}
+\newcommand{\eps}{\varepsilon}
+\linespread{1.12}
+\begin{document}
+\cjkicker{AICR 0011 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Formula size from logarithmic independence}
+
+\noindent Fix all round seeds. How small a Boolean formula can predict
+one output bit on a uniform input? We give a lower bound that holds
+simultaneously for every bit with overwhelming probability over the seeds.
+It implies a necessary round count. Conjecture 3 of Dujmovi\'c,
+Pelecanos and Tessaro [1] asks for much more, namely pseudorandomness
+against polynomial-time oracle algorithms. That question remains open.
+
+\section*{1. Statement}
+All logs have base two. Set $K=\lfloor\log n\rfloor$. Suppose a single
+random permutation $P$ on $n$-bit strings has the following property.
+On any $K$ distinct inputs its outputs have total variation distance at
+most $\eps$ from uniform sampling without replacement, where $\eps$
+is negligible in $n$. Write
+\[
+ \eta=\eps+\binom K2 2^{-n},\qquad L=\log(1/\eta),\qquad
+ H=\min\{K,L/\log K\}.
+\]
+Work for sufficiently large $n$. Encode bits as signs.
+A formula is a tree of arbitrary Boolean gates of fan-in at most a
+fixed $\ell\ge 2$. Its size counts leaf occurrences. Write
+$\corr(f,g)=\E_x f(x)g(x)$ for uniform $x$.
+
+\textbf{Theorem.} For each fixed $a\ge1$ there is $c=c(a,\ell)>0$
+such that, except with negligible probability over $P$, for every
+output bit $f$ of $P$ and every such formula $g$ of size at most $cnH$,
+\[
+                   |\corr(f,g)|\le K^{-a}.
+\]
+The formula may depend on the entire sample. Agreement is at most
+$(1+K^{-a})/2$.
+
+\textbf{Rounds.} For a composition of $T$ rounds of locality $\ell$,
+unrolling any output coordinate gives at most $\ell^T$ leaves.
+Exact computation has correlation one. Taking $a=1$ gives
+\[
+ \ell^T=\Omega_\ell(nH),\qquad \ell^T=\omega(nK/\log K).
+\]
+Indeed $L/K\to\infty$. If $\eta\le 2^{-\Omega(K\log K)}$, this yields
+$T\ge\log_\ell n+\log_\ell K-O(1)$. The proof uses no independence
+between rounds beyond the stated property of their composition.
+
+\newpage
+\section*{2. Row moments control approximation}
+
+Fix a set $B$ of $r$ input positions. Write a truth table as $M=2^{n-r}$
+rows of length $D=2^r$, where the row $u$ fixes the bits outside $B$
+and the column $x$ supplies the bits in $B$. For a sign table $f$ set
+\[
+ c_{uv}=\E_x f_u(x)f_v(x),\qquad
+ W_B(f)=\E_{u,v} c_{uv}^{\,2d}
+\]
+for a positive integer $d$. Unless conditioned, rows and columns are
+drawn independently and uniformly, with replacement.
+
+\textbf{Lemma.} If a sign table $g$ uses $R$ distinct rows, then
+\[
+              |\corr(f,g)|^{4d}\le R\,W_B(f).                 \tag{1}
+\]
+Here $\corr$ averages over both the row and column.
+
+\textit{Proof.} Partition the row indices according to the row of $g$.
+Let class $z$ have mass $p_z$, common sign row $g_z$, and conditional
+correlation $b_z=\E_{u\mid z,x} f_u(x)g_z(x)$, where $x$ is uniform
+independently of the conditional row draw. By Cauchy--Schwarz,
+\[
+ b_z^2 \le \E_x\big(\E_{u\mid z} f_u(x)\big)^2
+         = \E_{u,v\mid z} c_{uv}.
+\]
+The two conditional draws are independent in the same class. Raising
+to the power $2d$ and applying Jensen gives
+$b_z^{4d}\le \E_{u,v\mid z} c_{uv}^{2d}$. Applying Jensen once more,
+then Cauchy--Schwarz over the $R$ classes, gives
+\begin{align*}
+ \bigg|\sum_z p_z b_z\bigg|^{4d}
+ &\le \bigg(\sum_z p_z b_z^{2d}\bigg)^2\\
+ &\le R\sum_z p_z^2 b_z^{4d}
+ \le R\,W_B(f).
+\end{align*}
+The last inequality keeps only same-class pairs in a nonnegative sum.
+The weights are squared because the two row indices are independent.
+\hfill$\square$
+
+\textbf{One-way communication.} Suppose one party sees $u$ and sends
+one of $R$ messages to a party who sees $x$ and predicts $f_u(x)$.
+Each message selects a single answer row. Thus (1) bounds the correlation
+of every such protocol. Random coins can be fixed before averaging the
+bound. No formula assumption enters this step.
+
+\newpage
+\section*{3. Bounding the moment with few evaluations}
+
+For any fixed output bit $F$ of the sampled permutation, its values on
+any $m\le K$ distinct inputs are within $\eta$ of independent fair
+signs. Extend to $K$ distinct inputs and take a marginal. Replacing
+sampling without replacement by independent uniform strings costs
+at most the collision probability $\binom K2 2^{-n}$. Projecting to one
+coordinate cannot increase total variation.
+
+\textbf{Lemma.} For $4d\le K$ and every fixed block $B$,
+\[
+ \E_F W_B(F)\le M^{-1}+(2d/D)^d+2\eta.                 \tag{2}
+\]
+\textit{Proof.} Equal row indices contribute $1/M$. For $u\ne v$ expand
+\[
+ c_{uv}^{\,2d}=
+ D^{-2d}\sum_{x_1,\ldots,x_{2d}}
+      \prod_{i=1}^{2d} F_u(x_i)F_v(x_i).
+\]
+Each product reads at most $4d$ distinct signs. Its expectation differs
+from the independent value by at most $2\eta$. The coefficients sum to
+one, so the total error is at most $2\eta$, even when $D>K$.
+For independent signs the product has mean zero unless every column
+occurs evenly, in which case it equals one. Every such tuple admits a
+pairing of equal columns. There are $(2d-1)!!$ pairings and at most
+$D^d$ choices per pairing. Divide by $D^{2d}$ to get (2).
+\hfill$\square$
+
+\section*{4. Counting rows of a formula}
+
+Fix the formula $g$ before varying $u$. If it contains $s_B$ leaves
+from $B$, the number $R$ of distinct rows satisfies
+\[
+               R\le 2^{1+C s_B},\qquad C=\ell+4.        \tag{3}
+\]
+For $s_B=0$ there are at most two constant rows. Otherwise retain the
+paths to the $s_B$ marked leaves. Their shape and leaf labels are fixed
+independently of $u$. Each branching vertex has a fixed gate with at
+most $\ell$ discarded child values, giving at most $2^\ell$ choices.
+Compress each chain with one retained child at each step to a unary
+Boolean map, including the two possible constant maps. There are at
+most $s_B-1$ branching vertices and at most $2s_B-1$ chains, counting
+one above the top vertex. Each chain has at most four choices.
+Multiplying these bounds gives (3).
+
+\newpage
+\section*{5. Choice of parameters}
+
+Put $h=\log K$ and fix $a\ge1$. Use
+\[
+ r=\lceil(16a+1)h\rceil,\qquad
+ d=\left\lfloor\min\left\{\frac K4,\frac{L}{32ah}\right\}\right\rfloor.
+\]
+Then $d=\Theta_a(H)$ and $dh=\omega(\log n)$ since $L/K\to\infty$.
+We have $D\ge K^{16a+1}$, $2d\le K$, and $\eta\le K^{-32ad}$.
+Also $n-r\ge32adh$ eventually since $d\le K/4$. Thus (2) is at most
+$4K^{-16ad}$.
+
+Fix $\lfloor n/r\rfloor$ disjoint blocks of size $r$, ignoring the
+remainder. Markov's inequality and a union bound over blocks and
+output positions give
+\[
+ W_B(f)\le K^{-8ad}\quad\text{simultaneously, except with probability }
+           \le 4n^2 K^{-8ad}.
+\]
+This probability bound is negligible. On this event any formula of
+size at most $nd/(16C)$ has a block with $s_B\le 2rd/(16C)$ since
+$\lfloor n/r\rfloor\ge n/(2r)$. For that block, $r\le18ah$ gives
+\[
+ \log R\le 1+rd/8\le 4adh,\qquad
+ |\corr(f,g)|^{4d}\le K^{4ad}K^{-8ad}=K^{-4ad}.
+\]
+This proves the theorem. The union bound never ranges over formulas.
+
+\section*{6. Comparison and scope}
+Bogdanov [2, Prop.\ 2] applies Ne\v{c}iporuk's restriction method to
+$(2\cdot 2^j,2^{-2^j})$-wise independent Boolean functions. With
+$j=\lfloor\log K\rfloor-1$ it gives $\Omega_\ell(nK/\log K)$ for the
+maximum exact formula size in the support. Here the larger block lets
+us compare long rows by moments without reading them in full. This
+gives a growing factor over that specialization, even for approximation
+and typical samples. The comparison concerns arbitrary gates of bounded
+fan-in. No priority claim is intended.
+
+\smallskip
+\noindent\small
+[1] J. Dujmovi\'c, A. Pelecanos and S. Tessaro.
+\emph{When Simple Permutations Mix Poorly}. EUROCRYPT 2026,
+\href{https://eprint.iacr.org/2025/2282}{ePrint 2025/2282}, \S8, Conj.\ 3.
+
+\noindent
+[2] A. Bogdanov. \emph{Small Bias Requires Large Formulas}.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2018.22}{ICALP 2018, 22:5--6},
+Prop.\ 2, Lemma~2.
+\normalsize
+\newpage
+\section*{7. Sharpness for a fixed partition}
+
+Is the row estimate the bottleneck? Fix the partition from Section 5
+with $a=1$. Take an integer $q$ with $q/K\to\infty$ and
+$q\le K\log K$. For error budget $\eps=2^{-q}$, (1) and Section 5
+require $\log R=\Omega(q)$ on each full block for constant correlation
+with any one output bit, with overwhelming probability. Indeed
+$L=q-o(1)$ and $d\log K=\Theta(q)$.
+
+\textbf{Claim.} There is a distribution on permutations meeting this
+budget for which the first output bit always has $\log R=O(q)$ on
+\emph{every} block of the chosen partition, even for exact computation.
+
+\textit{Proof.} Include any leftover positions as a final block.
+Work over $\mathbb F_2$. Set $t=q+4K$. For each block $i$ independently
+assign each possible block value $z$ a fresh uniform vector
+$v_i(z)\in\mathbb F_2^t$. Choose a uniform multilinear form $A$ on
+these vector spaces, independently of the vectors. Define
+\[
+ Q(x)=A(v_1(x_1),\ldots,v_m(x_m)),
+\]
+where $x_i$ denotes block $i$. Independently draw a uniform nonzero
+$n$-bit shift $s$. Choose a linear form $b$ with $b(s)=1$, depending
+only on $s$, and put
+\[
+              F(x)=Q(x)+Q(x+s)+b(x).
+\]
+Since $F(x+s)=F(x)+1$, the table is balanced. Complete it to a
+permutation by choosing independent uniform bijections of its two
+fibers onto the corresponding output halves.
+
+Fix $K$ distinct inputs. With probability at most $\binom K2/(2^n-1)$
+two are paired by $s$. Otherwise the expanded list including translates
+has $2K$ distinct points. In each block, expose the vectors for the
+distinct block values in this list. The probability of dependence is
+at most $\sum_{j<2K}2^{j-t}<2^{2K-t}$ by successive exposure.
+Except with probability at most $n2^{2K-t}$ over the vectors, each
+block list therefore extends to a basis. Conditional on such vectors
+and the shift, the $2K$ evaluations of $A$ are distinct entries in
+these bases, hence independent fair bits. So are the $K$ values of $F$.
+
+Given the first bits, the remaining outputs have exactly the uniform
+permutation's conditional law. Its first bits cost at most
+$\binom K2 2^{-n}$ in distance from independent bits. Adding both
+failure probabilities gives total error at most $2^{-q}$ eventually.
+
+On a block each row of $F$ is a sum of linear forms on $v_i(z)$ and
+$v_i(z+s_i)$, a fixed linear term in $z$ and a constant. Thus
+$R\le 2^{2t+1}$, as claimed. \hfill$\square$
+
+\noindent This matches the one-way message length up to constants.
+The distribution need not be efficient. The construction gives no
+matching upper bound for formulas or local rounds.
+\end{document}

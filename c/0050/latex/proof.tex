@@ -1,0 +1,296 @@
+\documentclass{aicr-solution}
+\runninghead{SEQUENTIAL COLLISION BOUNDS}
+\hypersetup{pdftitle={Short collisions and the cost of keeping history}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathop{\rm Pr}}
+\newcommand{\MI}{\mathrm{MI}}
+\newcommand{\AI}{\mathrm{AI}}
+\newcommand{\off}{\mathrm{off}}
+\begin{document}
+\cjkicker{AICR 0050 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Short collisions and the\\cost of keeping history}
+\vspace{.8em}
+
+\noindent Does the sequential game used to bound short collisions
+have the right scale to prove the STB conjecture? We give a
+logarithm-free upper bound and exhibit a regime where the
+sequential game is provably too permissive for the usual transfer.
+The obstacle is the ability to keep an entire random graph between
+challenges. The conjecture about bounded advice remains open.
+
+\section*{1. Three experiments}
+
+\noindent For a uniform random table $[N]\times[M]\to[N]$, view
+each entry as a labelled edge from its row to the value of the entry.
+A message is a nonempty label sequence. Success means two distinct
+messages of lengths at most $B$ leading from the same uniform
+starting vertex (salt) to a common endpoint. Assume $2\le B\le T$
+and positive integer budgets. We study classical random oracles only.
+
+Let $\AI$ be optimal success with $S$ retained bits about the table
+before the salt, then $T$ queries. Let $\MI$ be optimal probability
+of winning \emph{all} $S$ successive independent salts with the
+same table, $T$ queries per stage, no initial advice and unrestricted
+history. Write $P_{\off}(Q)$ for single-salt success given $Q$
+pre-salt queries, unrestricted history and $T$ subsequent queries.
+
+\paragraph{Proposed upper bound.} Uniformly in the alphabet,
+\[
+ \AI\le 2\MI^{1/S},\qquad
+ \MI^{1/S}=O\left(\frac{T^2}{N}+
+ \frac{STB}{N}\left(1+\frac{ST^2}{N}\right)\right).
+\]
+The first inequality is Akshima, Guo and Liu (AGL), Theorem 3.
+The second removes the logarithmic loss in their Lemma 12. It
+gives the constant-factor security direction when $ST^2\le N$.
+
+\paragraph{Proposed lower bounds.} If $M\ge N$, $16\le B\le T\le
+\sqrt N$ and $ST\le\min(B\sqrt N,N/B)$, then
+\[
+ \MI^{1/S}=\Omega\left(\min\left\{1,\frac{T^2}{N}+
+                         \frac{BS^2T^3}{N^2}\right\}\right).
+\]
+Hence the upper bound capped at one is sharp throughout this range
+when $ST^2\ge N$. For
+$N=m^{10},\,S=m^3,\,T=m^4,\,B=m^2$ with $m$ a large power of two,
+the root is bounded below by a constant. The conjectured advice
+scale is $m^{-1}+m^{-2}$. Thus even the optimal unrestricted
+sequential bound plugged into AGL Theorem 3 cannot give the
+conjectured security bound here. No converse to that theorem is used.
+
+In the same range for $M,B,T$, for any $T\le Q\le
+\min(B\sqrt N,N/B)$ we also obtain
+\[
+ P_{\off}(Q)=\Theta\left(\min\left\{1,\frac{T^2}{N}+
+                            \frac{BQ^2T}{N^2}\right\}\right).
+\]
+The upper half is Ghoshal's Theorem 4.1. The constants here are
+absolute, including for growing $B$.
+
+\section*{2. Two coordinates witness success}
+
+\noindent Fix the history before a stage. Include queries to verify
+earlier outputs in this history, even if the player did not see the
+answers. There are at most $3ST$ old fresh entries. Use Ghoshal's
+deletion rule (7) in order of first exposure. Delete an edge when
+its head is a previous head or a previous or current tail. The
+retained graph $H$ has indegree at most one and no directed cycle
+(consider its last exposed edge). Write $D$ for the number deleted.
+
+Generate the new salt $Z_0$ and up to $3T$ fresh answers
+$Z_1,\ldots,Z_{3T}$ as independent uniform vertices, padding with
+unused entries. This covers $T$ player queries and verification
+of both outputs. By Ghoshal's Lemma 4.3 success implies either
+\begin{enumerate}
+\item some $Z_i$ reaches a deleted old edge's tail in at most $B$
+retained steps, or
+\item $Z_i$ reaches $Z_j$ in at most $B$ retained steps for
+indices $i\ne j$, allowing distance zero.
+\end{enumerate}
+
+Indeed the first deleted old edge on either walk gives the first
+event by looking back to the last new edge or the salt. Otherwise
+strip the common suffix of labelled edges. A remaining closed
+walk to the salt must use a new edge. If both walks remain,
+their different last edges cannot both be retained. Two new
+edges give equal answers. With one new edge the other's final
+retained segment gives the second event. Its starting index
+cannot equal the ending one by acyclicity.
+
+The sum of the individual event probabilities, before taking a
+union, is at most
+\[
+ bD+a,\qquad b=\frac{8TB}{N},\qquad
+ a=\frac{16T^2}{N}\left(1+\frac{3BST}{N}\right).
+\]
+Each tail has at most $B+1$ retained ancestors including itself.
+At positive distance each possible endpoint is a retained head,
+with at most one ancestor per distance.
+
+\section*{3. Paying for history without a tail cutoff}
+
+\noindent The obstacle to iteration is that winning biases the
+number of deletions. Let $\Delta$ be the new deletions and put
+\[
+ h=ST^2/N,\qquad L=1+18h,\qquad \eta=1/(SL).
+\]
+Condition on any fixed values of at most two indexed $Z$'s.
+At the pinned answer slots we charge one deletion each. At every
+other fresh slot the conditional deletion probability is still
+at most $6ST/N$, since there are at most $3ST$ exposed edges
+including the current one. This holds after every preceding
+history. The pinning is on the independent answer tape, without
+conditioning on which entries will actually be used.
+
+For $0\le u\le 1/L$, iterating conditional expectations gives
+\[
+ \E[\exp(u\Delta)\mid\text{pins, history}]
+ \le e^{2u}\left(1+\frac{6ST}{N}(e^u-1)\right)^{3T}
+ \le \exp(2u+18h(e^u-1))\le e^4.
+\]
+Here $e^u-1\le2u$. Each event in Section 2 depends on at most
+two pinned values. Average over those values and sum the weighted
+probabilities. Writing $W$ for winning this stage, we have
+\[
+ \E[{1}_{W}e^{u\Delta}\mid\text{history}]\le e^4(a+bD).
+\]
+Before stage $j$ the exponent on $D$ is $(S-j+1)\eta$,
+afterwards it is $u=(S-j)\eta$. Since
+\[
+ (a+bD)e^{-\eta D}\le a+b/\eta ,
+\]
+the expected weight, counting only histories winning so far, grows
+by at most $e^4(a+bSL)$ at each step. Initially $D=0$ and finally
+the exponent is zero. Consequently
+$\MI\le [e^4(a+bSL)]^S$.
+As $3BST\cdot T^2/N^2=3(STB/N)(T^2/N)$ and $S\ge1$,
+this proves the upper estimate.
+
+For completeness, guess the retained $S$-bit string uniformly
+once and reuse it across salts. Conditional on a fixed table
+and the correct guess the independent trials multiply. Jensen's
+inequality gives $\MI\ge2^{-S}\AI^S$, as in AGL.
+
+\section*{4. Many starting vertices in a random graph}
+
+\noindent Call a vertex good if the exposed graph contains two
+distinct walks of length at most $B-1$ from it, with different
+label sequences and the same endpoint. We prove that, with probability
+at least $1/2$, one can expose a graph with at most $Q$ adaptive queries having
+$\Omega(BQ^2/N)$ good vertices whenever
+\[
+ 512\sqrt N\le Q\le\min(B\sqrt N,N/B),\qquad B\ge16.
+\]
+Use separate labels for all exposures so every new head is
+independent uniform. The available alphabet suffices in both
+applications. Set
+\[
+ d=\lfloor B/8\rfloor,\quad k=\lfloor Q/(256\sqrt N)\rfloor,
+ \quad q=2d\lfloor Q/(8d)\rfloor .
+\]
+Thus $B/16\le d$, $2\le k\le B/256$, $k\ge Q/(512\sqrt N)$,
+and $Q/8\le q\le Q/4$.
+
+\paragraph{Paths.} Expose a walk of $q$ edges. Divide its list of
+heads into consecutive groups of $2d$. Discard a group if any of
+its heads occurs twice anywhere in the list. Each group's discard
+probability is at most $2dq/N\le1/16$. By Markov's inequality
+with probability at least $7/8$ at least half survive. The last
+$d$ heads of each surviving group are eligible. Each has the
+first $d$ vertices of that group as distinct predecessors within
+$2d$ steps.
+
+\paragraph{Joining the paths.} We need $k$ chains of $k$ eligible
+vertices, from different groups globally. For a chain, start from
+any fixed vertex. Expose edges from the current vertex until a
+head is eligible. Record it, remove its entire group from eligibility
+and use the recorded head as the current vertex. Only the successful
+edges count towards the chain length. Start a new chain after $k$
+hits. Impose a total budget of $\lfloor Q/4\rfloor$ exposures here.
+
+Until completion, at least $q/4-k^2d\ge Q/64$ vertices remain
+eligible since $Q B\le N$. Thus the chance of failure is at most
+the lower tail below $k^2$ of a binomial variable with
+$\lfloor Q/4\rfloor$ trials and probability $Q/(64N)$, by coupling
+each trial to an independent uniform draw. Its mean is at least
+$Q^2/(512N)\ge128k^2$, giving failure below $1/8$ by Chebyshev.
+
+\paragraph{Endpoints.} At each chain's last vertex expose
+$\lceil4\sqrt N\rceil$ edges. Their heads are all different with
+probability at most $e^{-6}<1/16$ by the birthday bound. This
+step costs at most $5k\sqrt N\le Q/4$. By Markov, with conditional
+probability at least $7/8$ at least half the chains have a repeated
+head. On all three good events at least $k^2 d/2$ distinct vertices
+are good. From each of the first $d$ vertices of each selected group
+on such a chain, follow its path to the recorded head, then the
+rest of the chain and either of the final two edges. The length
+is at most $2d+k+1\le B-1$. This proves the claim.
+
+\section*{5. From a graph to sequential probabilities}
+
+\noindent Given a successful graph from Section 4, a constant
+fraction of $T$ fresh edges from the salt reaches a good vertex
+with probability $\Omega(\min\{1,BQ^2T/N^2\})$. Indeed each
+head is uniform and $1-(1-p)^t\ge1-e^{-pt}$. One edge is added
+to the message length. A separate birthday sample at the salt
+gives $\Omega(T^2/N)$ since $T\le\sqrt N$. Both use only revealed
+edges. If $Q<512\sqrt N$, the second bound alone suffices because
+$BQ^2T/N^2\le512^2 T^2/N$. This proves the offline lower bound.
+At most $Q+T\le2N/B$ distinct labels suffice.
+
+For the sequential game, start a new phase at every power of two,
+ending play at stage $S$. In each phase
+reserve $\lfloor T/2\rfloor$ exposures per stage for building a
+graph for the \emph{next} phase, ignoring salts and current play.
+At stage $i>1$ the previous phase has length $l\ge i/4$.
+It supplied a budget $Q=l\lfloor T/2\rfloor\ge iT/12$.
+
+Whenever $Q\ge512\sqrt N$, require the preceding graph to
+satisfy Section 4. All such events together cost a factor at least
+$2^{-S}$ in probability. Indeed assign disjoint labels to all
+slots in advance, possible since $ST\le N/B$. The graph exposures
+use only their own labels. One can sample these graphs before
+the analysis of play, revealing their edges only on schedule.
+Stopping after a loss does not change the probability of winning
+everything in this extended experiment.
+
+Condition on the graph events and the full graphs. The remaining
+labels give fresh independent samples for every stage, even given
+earlier wins. With the remaining queries divided between sampling the good set
+and the birthday bound, each conditional success probability is at least
+\[
+ c_0\min\left\{1,\frac{T^2}{N}+\frac{Bi^2T^3}{N^2}\right\}
+\]
+for an absolute $c_0>0$. For small $Q$ use $iT<12\cdot
+512\sqrt N$ and birthday alone. This also covers stage one.
+Writing $p=\min\{1,T^2/N+BS^2T^3/N^2\}$, the displayed bound
+is at least $c_0(i/S)^2 p$. Thus
+\[
+ \MI \ \ge\ (c_0p/2)^S (S!/S^S)^2
+       \ \ge\ (c_0p/(2e^2))^S .
+\]
+This establishes the claimed sequential lower bound.
+
+\section*{6. What the barrier leaves open}
+
+\noindent AGL's guessed-advice player can discard the preceding
+history and use only the guessed string at each salt. Our lower
+bound uses a different privilege of the full game, keeping many
+paths chosen after observing the table. Akshima, Duan, Guo and Liu already proposed
+stateless multi-instance games for Sponge and MD in Section 1.3.
+More precisely, let $p_f(H)$ be the fraction of salts won on
+table $H$ by a fixed deterministic online rule $f$. Even if one
+allows distinct rules at the different stages, H\"older gives
+\[
+ \E_H\prod_{i=1}^S p_{f_i}(H)
+ \le \max_f \E_H[p_f(H)^S].
+\]
+Equality is attainable by repeating a maximizer. Fixing the coins
+also handles shared randomness. A bound on this one moment at
+the STB scale after taking roots would suffice by the same guessing
+argument. Section 5 does not exclude it.
+
+\paragraph{Sources and scope.}
+\href{https://eprint.iacr.org/2020/770}{Akshima, Cash, Drucker
+and Wee (CRYPTO 2020), p.~2}, pose STB.
+\href{https://eprint.iacr.org/2022/309}{Ghoshal and Komargodski
+(CRYPTO 2022), Theorem 5.1}, address constant length up to logs.
+\href{https://eprint.iacr.org/2022/885}{Akshima, Guo and Liu
+(CRYPTO 2022), Definition 4, Theorems 3 and 11, Lemma 12},
+give the sequential framework and earlier bound. As usual we
+require distinct messages in every stage.
+\href{https://eprint.iacr.org/2023/1444}{Akshima, Duan, Guo and
+Liu (TCC 2023), Theorem 11}, give related barriers for Sponge.
+\href{https://opencryptology.org/2026/2695}{Ghoshal (2026),
+Theorem 4.1, Lemmas 4.2--4.3 and Appendix A}, supplies the
+graph argument and offline upper bound. His Theorem A.3 gives lower bounds for
+fixed lengths with length-dependent constants. Related exponential
+moments appear in \href{https://opencryptology.org/2026/2694}{Agrawal,
+Ghoshal and Koppula (2026), Lemmas 4.4--4.5}, for tails of quantum
+databases. Section 3 here controls a winning event jointly with
+the change in a classical deletion count.
+
+\paragraph{Review.} Sarvesh Kapre directed the inquiry. OpenAI
+Codex developed the proposed arguments. Independent proof and
+priority review are pending.
+\end{document}

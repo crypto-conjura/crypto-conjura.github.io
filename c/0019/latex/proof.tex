@@ -1,0 +1,382 @@
+\documentclass{aicr-solution}
+\runninghead{STATELESS ORACLE ANSWERS}
+\hypersetup{pdftitle={When a one-way function helps only the security proof}}
+\newcommand{\aux}{\mathcal Z}
+\newcommand{\ow}{\mathcal F}
+\newcommand{\longval}{\mathrm{long}}
+\newcommand{\bn}{\{0,1\}}
+\begin{document}
+\cjkicker{AICR 0019 \textperiodcentered{} PROPOSED PROOF}
+\cjtitle{When a one-way function helps\\only the security proof}
+
+\noindent Imagine a challenger that calls the same algorithm many
+times. Each call starts from scratch. An oracle shared by all the
+calls can keep the answers consistent, even when the algorithm cannot
+save a single bit between calls. Can that difference alone make a
+one-way function useful for collision resistance?
+
+\paragraph{Claim.}
+Under the primitive and reduction definitions of [1, Definitions
+2.1, 2.2, 3.1 and 3.2], with the conventions on page 2, there
+exists a primitive $\aux$ such that
+\begin{enumerate}
+\item there is a fully black-box reduction of collision-resistant
+hashing to $(\ow,\aux)$, where $\ow$ denotes one-way functions,
+\item there is no such reduction to $\aux$ alone.
+\end{enumerate}
+This proposes an affirmative answer to [1, Conjecture 6.1] as
+transcribed in AICR 0019. The hash simply forwards a component
+of the auxiliary implementation. Its security proof has a second
+task. It must exhibit consistent answers that defeat an inversion
+test, or itself invert the given function.
+
+\paragraph{Scope.}
+The auxiliary breaking relation is a polynomial-time test of a
+\emph{stateless} oracle. Randomized answers use independent coins per
+call. One type of call receives only a string and a symbol position.
+It gets neither a session identifier nor the outer security parameter.
+The test inspects no code and makes no global demand for deterministic
+answers.
+
+This distinction matters. Page 7 shows how remembering one table
+defeats this example. Page 8 gives a general removal theorem for
+stateful search games whenever the construction ignores the one-way
+function. Helpfulness for conventional primitives remains a separate
+question.
+
+\newpage
+\section*{1. What the reduction must do}
+
+An implementation is a function. A primitive specifies a set of
+implementations containing at least one efficiently computable member,
+and a relation saying when an adversary breaks an implementation.
+For a joint primitive we take all pairs of implementations. A pair of
+adversaries breaks it if either component succeeds.
+
+A fully black-box reduction consists of fixed oracle PPT machines
+$C,S$. For \emph{every} allowed implementation $w$, $C^w$ must
+implement the target. For \emph{every} function $A$ breaking $C^w$,
+$S^{w,A}$ must break $w$. Neither $w$ nor $A$ needs to be efficient.
+The same $S$ must work for every pair. All success probabilities
+include the machines' coins. A break means success probability at least $1/p(m)$
+on infinitely many lengths $m$, for some positive polynomial $p$.
+
+\paragraph{Conventions.}
+Use a uniform polynomial clock in the actual input length.
+Oracle calls cost one step, with writing queries and reading answer
+symbols charged normally. Use unary length parameters and distinct,
+unambiguous tags. A deterministic implementation has point-mass
+outputs. For a randomized adversary, each invocation samples its
+output on the given string with fresh private coins. Deterministic
+functions are included. Auxiliary queries are specified on page 3.
+
+\paragraph{Target.}
+At length $m\ge1$, use uniform $m$-bit keys $k$ and maps
+$H_m(k,\cdot):\bn^{2m}\to\bn^m$. A collision adversary on
+$(1^m,k)$ returns distinct valid inputs with equal digests.
+This is the concrete syntax suggested in AICR 0019. The negative
+argument only needs strict compression and polynomially bounded
+syntax.
+
+\paragraph{One-way functions.}
+Allow any $F:\bn^*\to\bn^*$ as in the AICR reconstruction.
+Inversion on $(1^n,F(x))$ for a uniform $n$-bit $x$ means returning
+any $n$-bit preimage. We allow arbitrary finite output lengths and
+charge time in $n+|F(x)|+1$. The long-output case on page 4 spells
+out where this convention is used.
+
+\newpage
+\section*{2. The auxiliary primitive}
+
+An implementation $z=(H,U)$ contains a hash of the target syntax
+and an arbitrary table
+\[
+ U(1^n,y,r)\in\bn^n,\qquad y\in\bn^*,\quad r\in\bn^{n^2}.
+\]
+Use fixed zero answers off format. The all-zero pair is efficient.
+The breaking relation calls two tags of a single oracle.
+\begin{itemize}
+\renewcommand{\labelitemi}{$\bullet$}
+\item $B(1^m,k)$ supplies a candidate collision for $H_m$.
+\item $G(x,1^i)$ supplies one of $0,1,\#$. Read malformed answers
+as $\#$. This input is the entire context available to the call.
+\end{itemize}
+Check fixed-length formats by reading at most one extra symbol.
+Reject for $m<4$. Otherwise let $n$ be the largest term of
+\[
+ n_1=2,\qquad n_{j+1}=2^{n_j^3}
+ \quad\text{with}\quad L=2^n\le m .
+\]
+Stop as soon as the next term exceeds $\lfloor\log_2 m\rfloor$,
+using capped arithmetic. Then $n=n(m)$ tends to infinity.
+
+Sample a uniform key and require a valid collision from $B$.
+Also require a strict majority of $m$ independent trials to pass.
+Each trial uses $K=32L^2$ and $R=4K+1$.
+\begin{enumerate}
+\item For each $x\in\bn^n$ and $1\le i\le L$, call $G(x,1^i)$
+$R$ times. Fail the trial on any disagreement within a coordinate.
+Use the bits before the first $\#$ as $g(x)$. If none occurs,
+set $g(x)=\longval$, a special symbol.
+\item Draw a uniform $n$-bit $x$. Fail if $g(x)=\longval$.
+Otherwise set $y=g(x)$, draw a uniform $n^2$-bit $r$ and put
+$x'=U(1^n,y,r)$. Pass exactly when $g(x')\ne y$.
+\end{enumerate}
+The tested table can be built afresh in every trial. The challenger
+uses $O(mL^4)$ symbol calls on inputs of length $O(n+L)$, hence
+polynomial time in $m$.
+
+\newpage
+\section*{3. The joint reduction}
+
+For every $F,z$, use $C^{F,z}=H$. Given access to a collision
+adversary $A$, one security reduction supplies the following pair
+of adversaries. It never has to decide which will succeed.
+
+\paragraph{Against $F$.}
+On input $(1^n,y)$ use the inverter
+\[
+ J(1^n,y)=
+ \begin{cases}
+ U(1^n,y,r),\quad r\text{ uniform in }\bn^{n^2},& |y|<2^n,\\
+ \text{the first $n$-bit preimage of $y$},& |y|\ge 2^n.
+ \end{cases}
+\]
+Return $0^n$ if the search fails. In the second case there are at
+most $|y|$ candidates. Testing equality to $y$ reads at most
+$|y|+1$ answer symbols per candidate. Both cases take polynomial
+time on the actual challenge. Write $p_n$ for the success of $J$
+on uniform $x$ and challenge $F(x)$.
+
+\paragraph{Against $z$.}
+Take $B=A$. Return the $i$th bit of $F(x)$ on $G(x,1^i)$,
+or $\#$ beyond the end. This costs polynomial time in $|x|+i$.
+Answers agree on every repetition. If $|F(x)|\ge L$ the trial
+fails, exactly as $J$ succeeds. For shorter values a trial fails
+precisely when the table returned a preimage. Thus
+\[
+ \Pr[\text{trial fails at }m]=p_{n(m)} .
+\]
+
+If $p_n$ is nonnegligible, the first adversary breaks $F$.
+Otherwise, for all sufficiently large $m$, $p_{n(m)}\le1/16$.
+The chance of at least $m/2$ failed trials is at most
+$2^m(1/16)^{m/2}=2^{-m}$ by a union bound over subsets.
+The collision test therefore retains nonnegligible success whenever
+$A$ breaks $H$.
+
+The repetition is useful because negligibility in $n(m)$ alone
+need not imply negligibility in $m$. Only convergence to zero was
+needed before repetition.
+
+\newpage
+\section*{4. How many cells fix a typical answer?}
+
+Fix a randomized algorithm, one input, all background oracles and a
+finite row of cells with arbitrary values. Only that row may vary.
+A run reads at most $q\ge1$ cells, possibly adaptively. Pad its
+random tape to a fixed length. If two rows agree on all cells read
+on a tape, replay on the other row gives the same answer on that tape.
+
+\paragraph{Lemma.}
+Suppose for every row $a$ one answer $f(a)$ occurs with probability
+greater than $3/4$. At a baseline row $a$, mark every cell read with
+probability at least $1/(4q)$. There are at most $4q^2$ marked cells.
+Any row agreeing with $a$ on those cells has the same $f$.
+
+\paragraph{Proof.}
+Write $w_i(a)$ for the probability of reading cell $i$ at least once.
+Then $\sum_i w_i(a)\le q$, giving the size bound.
+If $f(a)\ne f(b)$, couple the runs on the same tape. Both answers
+are their respective modes on more than half the tapes. Each such
+run on $a$ must touch a changed cell by replay. Hence
+\[
+ \sum_{i:a_i\ne b_i} w_i(a)>1/2 .
+\]
+Suppose a counterexample $b$ changes as few cells as possible.
+Restoring any one changed cell $i$ gives the baseline mode by
+minimality. Apply the inequality starting at $b$ and comparing with
+that restoration. Thus $w_i(b)>1/2$ for each changed cell. At most
+$2q$ cells changed. All are unmarked at $a$, so their weights there
+sum to at most $1/2$, a contradiction. \hfill$\square$
+
+This adapts the minimal sensitive block argument for decision trees
+[3]. The useful feature here is that the marked cells are specified
+at the baseline before choosing new values. The accompanying Lean
+file proves the bound and preservation as \emph{Certificate.small}
+and \emph{Certificate.stable}, assuming a budget, replay and the
+mode condition. The oracle construction below is a written argument.
+
+\newpage
+\section*{5. Choosing a row against a proposed reduction}
+
+Fix a candidate $C,S$ from $\aux$ alone. We may assume $C$ implements
+a hash for every $z$. Put $H=0$. Consider the symbol answers of
+$S^{z,A}$ for one $n=n_j$. For now all accessible oracle data are
+fixed except the finite row
+\[
+   U(1^n,y,r),\qquad |y|<L,\quad |r|=n^2.
+\]
+Let $q\ge1$ bound the running time of any symbol call, uniformly
+over coins and rows. Here $q=\mathrm{poly}(n+L)=2^{O(n)}$.
+We will choose one row giving trial success at most $1/16$ for
+\emph{every} outer $m$ selecting this $n$, for large enough $j$.
+Write $\delta=1/K$.
+
+\paragraph{An unstable answer.}
+If some row and coordinate have largest answer probability at most
+$1-\delta$, use that row. All $R$ calls there agree with probability
+at most
+\[
+ \sum_a p_a^R \le (1-\delta)^{R-1}\le e^{-4}<1/16 ,
+\]
+where $p_a$ are the three answer probabilities. Even if testing
+stops early, success requires agreement on that coordinate.
+
+\paragraph{Otherwise.}
+Every coordinate on every row has a mode of mass greater than
+$1-\delta$. Start at the zero row. Mark cells by the lemma for
+each of the $L^2$ coordinates. Protect each seed $r$ occurring in
+any marked cell. For large $n$ the protected fraction is at most
+\[
+ 4q^2L^2/2^{n^2}\le 1/32 .
+\]
+Decode the baseline modes into a table $g_0$. For each short value
+$y$ attained choose one $x_y$ with $g_0(x_y)=y$. For every
+unprotected seed set $U(1^n,y,r)=x_y$ on these values. Leave all
+other entries zero. The lemma preserves every mode.
+
+Except with probability $L^2\delta=1/32$ or less, all first samples
+agree with their modes. Further disagreement fails the trial. With
+the modal table, a long value fails and every short value fails on
+unprotected seeds. Success is at most $1/32+1/32$.
+
+\newpage
+\section*{6. One fixed oracle and one fixed attacker}
+
+The order of choices is crucial. Set $U$ to zero outside the rows
+of page 6. Give $A$ fixed dummy answers except at the collision
+lengths
+\[
+      t_j=2^{n_j^2}.
+\]
+Skip finitely many initial stages, leaving default answers there.
+At each subsequent stage $j$, with $n=n_j$, proceed in this order.
+
+\begin{enumerate}
+\item Choose the row of $U$ at $n$ as on page 6. A symbol call
+costs $2^{O(n)}<t_j$. It cannot write a query to $A$ at $t_j$ or
+later, or to any future row of $U$. Earlier choices are fixed.
+This justifies varying only one row. Even when $m$ is huge, the
+symbol call receives only $(x,1^i)$ and gets no state from $B$.
+\item For every key at $t_j$, set $A$ to return a genuine collision
+for $C^z$ on that key. One exists by compression. This choice may
+take unbounded work. Each evaluation of $C^z$ costs at most
+$\mathrm{poly}(t_j)=2^{O(n^2)}<n_{j+1}$. No future row is
+accessible. The construction has no access to $A$.
+\end{enumerate}
+The assignments therefore survive in the final functions.
+$A$ breaks $C^z$ with probability one at infinitely many lengths.
+For every sufficiently large $m$, a trial passes with probability
+at most $1/16$. Fresh coins and fixed oracles give independent
+trials. The majority passes with probability at most $2^{-m}$,
+regardless of the collision answer. Thus $S^{z,A}$ fails to break
+$z$. This defeats each proposed pair.
+
+\paragraph{What if calls can share a table?}
+A stateful adversary with $A$ forwards its collision and answers
+symbols from one lazy random map $\bn^n\to\bn^n$ per game.
+Against fixed $U$, the expected failure probability of a trial is
+at most $2/2^n$. The table guess equals the sampled input with
+probability $2^{-n}$, and any other input matches the output with
+probability $2^{-n}$. Markov's inequality on the fraction of failed
+trials bounds majority failure by $4/2^n$, even with shared coins.
+
+\newpage
+\section*{7. A general limit for stateful games}
+
+\paragraph{Removal lemma.}
+Suppose $C^z$ ignores $F$ and a fully black-box reduction from
+$(\ow,\aux)$ works for this construction. Suppose a break of $z$
+means nonnegligible acceptance in a polynomial-time search game
+with no access to $F$ except through the adversary. Allow the
+adversary polynomial time in the game parameter and memory across
+calls within a game. Then the same construction reduces to $\aux$
+alone.
+
+\paragraph{Proof.}
+Fix $z,A$ with $A$ breaking $C^z$. Independently sample a random
+length-preserving function $F$. For any fixed PPT inverter with
+these oracles, mean inversion success is at most $2(q+1)/2^n$ for
+$q$ queries. Sample a hidden input and an independent output, then
+plant that output at the hidden input. Until the hidden input is
+touched, runs coincide with those using an independent unplanted
+table. Including the final guess, touching it costs at most
+$(q+1)/2^n$ in probability, as does finding another matching entry.
+
+If a mean is negligible, the conditional success for almost every
+fixed table is negligible. Apply Markov's inequality at $n^{-d}$
+for every positive integer $d$, then Borel--Cantelli and countable
+intersection. Thus for almost every $F$ the auxiliary component of
+$S^{F,z,A}$ must win nonnegligibly. Simulate that component with
+one lazy random function throughout the game. This is one fixed
+PPT algorithm with $z,A$ alone. Its success is the mean, which
+cannot be negligible by the same argument. \hfill$\square$
+
+\paragraph{Nonvacuity.}
+For the stateless example take $U=0$ and independent random $F,H$.
+Even given both oracles, the mean collision probability of a PPT
+algorithm is at most $\binom{q+2}{2}2^{-m}$ by deferred decisions
+at the challenge key. The inversion bound above still applies.
+Countable intersection over algorithms gives fixed pairs secure
+against PPT oracle algorithms, since a break of $z$ requires a
+collision.
+
+\newpage
+\section*{8. Relation to earlier work}
+
+Couteau, Farshim and Mahmoody [1, Section 6] ask for a primitive
+that makes one-way functions helpful for collision resistance.
+Their Theorems 6.8 and 6.12 obtain distributional and class
+variants under their Simon-oracle amplification conjecture.
+Here the positive reduction works for every pair of implementations.
+It exploits the freedom to choose the auxiliary breaking relation.
+It yields no amplification theorem for Simon's oracle.
+
+Quach and Rohrbach [2, Section 1.2.1 and Definition 2.1] examine
+composition with a different notion of oracle separation. The
+negative part here fixes a candidate fully black-box pair and
+constructs an implementation and an arbitrary collision adversary
+against that pair. It does not claim one separating oracle against
+all possible constructions.
+
+\paragraph{What remains.}
+The finite test places real restrictions on how a security
+reduction can answer the challenger. Supplying the outer parameter
+on every symbol query removes the running-time bound used on
+page 7. Allowing memory across queries makes the removal lemma
+apply. For a conventional stateful search game a positive example
+would therefore need to use the one-way function in the
+construction itself. Finding such an example remains open here.
+
+\medskip
+{\footnotesize
+\noindent [1] G. Couteau, P. Farshim and M. Mahmoody.
+\href{https://eprint.iacr.org/2021/016}{Black-Box Uselessness:
+Composing Separations in Cryptography}. Full version, 2021/016,
+pp.~7--10 and Section 6.\par
+\smallskip
+\noindent [2] W. Quach and F. Rohrbach.
+\href{https://eprint.iacr.org/2026/2845}{On Composing Oracle
+Separations}. Report 2026/2845.\par
+\smallskip
+\noindent [3] H. Buhrman and R. de Wolf.
+\href{https://homepages.cwi.nl/~rdewolf/publ/other/tcs.pdf}{Complexity
+measures and decision tree complexity: a survey}. Theoretical
+Computer Science 288 (2002), 21--43. See the discussion of
+certificate complexity and block sensitivity following Nisan.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the investigation.
+OpenAI Codex developed the proposed argument and checks.
+Independent review of the proof and priority remains open.}
+\end{document}

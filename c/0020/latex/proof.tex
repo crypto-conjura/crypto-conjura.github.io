@@ -1,0 +1,289 @@
+\documentclass{aicr-solution}
+\runninghead{ONE FIXED AUXILIARY ORACLE}
+\hypersetup{pdftitle={A stateless test for key agreement}}
+\newcommand{\aux}{\mathcal Z}
+\newcommand{\ow}{\mathcal F}
+\newcommand{\bn}{\{0,1\}}
+\begin{document}
+\cjkicker{AICR 0020 \textperiodcentered{} PROPOSED COUNTEREXAMPLE}
+\cjtitle{A stateless test for key agreement}
+
+\noindent Can access to a random oracle make an otherwise secure
+auxiliary primitive insecure? For a search game in which an adversary
+can save state, it can simulate the oracle itself. For a test of
+a function that must answer each call from scratch, the answer
+can change.
+
+\paragraph{Claim for review.}
+Under [1, Definitions 2.1--2.3, 2.6--2.7 and 3.1--3.2] as
+transcribed in AICR 0020, take ordinary one-way functions and
+ordinary key agreement. Allow the auxiliary breaking relation to
+test a stateless oracle with fresh coins per call. We propose a
+primitive $\aux$ for which
+\begin{enumerate}
+\item a single two-message protocol implements key agreement for
+all pairs $(F,z)$. If a PPT observer with both oracles breaks it,
+a PPT algorithm with both oracles breaks $F$ or $z$,
+\item for one fixed implementation $z_*$, no PPT algorithm with
+$z_*$ alone breaks it, yet every candidate key agreement protocol
+relative to $z_*$ has a PPT observer breaking it.
+\end{enumerate}
+These are the semi-black-box premise and the failure of the
+$\forall\exists$-semi conclusion. In particular the protocol may
+be chosen after $z_*$ is fixed.
+
+\paragraph{Why group several lengths?}
+The companion note [2] defeats one proposed reduction at a time.
+Here one implementation must defeat \emph{all} efficient auxiliary
+breakers. We allocate a sequence of lengths to each machine and
+require success throughout a growing interval of indices. Every
+sufficiently late interval contains a test reserved for that machine.
+
+The reference protocol makes zero one-way function queries. This
+places it inside the syntax of [1, Theorem 4.12]. Page 6 discusses
+the apparent conflict and the precise model issue. We make no
+claim about the infinitely-often variants or conventional games.
+
+\newpage
+\section*{1. The primitive and the joint protocol}
+
+Use unambiguous tags and unary length parameters. Oracle calls cost one
+step, with symbols read and written charged normally. Every $z$ has
+the following components, returning zeros off format.
+\begin{itemize}
+\item[$\bullet$] A permutation $P_m$ on $m$-bit strings and a table
+\[
+    D_m(a,v)=K_m(\{P_m(a),v\}),
+\]
+where $K_m$ assigns an arbitrary $m$-bit label to each unordered
+pair, including repetitions. There is no separate access to $K_m$.
+\item[$\bullet$] A table $U(1^n,y,r)\in\bn^n$ for arbitrary binary
+$y$ and $r\in\bn^{n^2}$, and a Boolean table $V$ on all strings.
+\end{itemize}
+Taking the identity permutation and all remaining answers zero gives
+an efficient member. The implementation set contains all choices of
+these tables.
+
+\paragraph{Reference protocol.}
+Alice and Bob sample independent uniform $m$-bit strings $a,b$.
+Alice sends $u=P_m(a)$ and Bob replies with $v=P_m(b)$.
+They output $D_m(a,v)$ and $D_m(b,u)$. Both equal the same label.
+Use this protocol for the joint construction for every $F,z$.
+
+\paragraph{Breaking relation.}
+At outer length $m\ge4$ require both a correct guess of Bob's key
+by $E(1^m,u,v)$ on a fresh run, and passage of the symbol test on
+page 3. Reject for smaller $m$. A break means nonnegligible success
+on this experiment. $E$ and the symbol responder $G$ are two tags
+of one oracle. Each call runs from the given string alone with
+fresh independent coins. Neither memory nor private randomness
+passes between calls. Deterministic answers are allowed.
+
+Crucially, $G(x,1^i)$ sees only the string and position. Its
+polynomial clock is measured in their lengths. It receives neither
+$m$ nor the transcript. The relation uses only oracle answers.
+
+\newpage
+\section*{2. A test covering several lengths}
+
+Let $n_1=2$, $n_{i+1}=2^{n_i^3}$ and let $j$ be maximal with
+$2^{n_j}\le m$. Require the following for \emph{each}
+$\lceil j/2\rceil\le i\le j$. Put $n=n_i$, $L=2^n$, $K=32L^2$.
+A strict majority of $m$ independent trials must pass.
+\begin{enumerate}
+\item Ask for each $G(x,1^h)$, $x\in\bn^n$, $1\le h\le L$,
+on $4K+1$ independent calls. Read malformed symbols as $\#$.
+Fail on disagreement at any coordinate. For each $x$ take $g(x)$
+to be the bits before the first $\#$, or a special long symbol
+if no marker occurs.
+\item Choose $x$ uniformly. Fail on a long value. Otherwise put
+$y=g(x)$, draw $r$ uniformly from $\bn^{n^2}$ and pass exactly if
+$g(U(1^n,y,r))\ne y$.
+\end{enumerate}
+Bounds on answer lengths can be checked by reading one extra symbol.
+Compute the sequence capped at $\lfloor\log_2 m\rfloor+1$.
+There are at most $m$ indices and $O(m L^4)$ calls per index.
+The whole game is polynomial in $m$.
+
+\paragraph{Joint implication.}
+Given a PPT observer breaking the reference protocol with $F,z$,
+use it for $E$. Answer symbols from $F$, with end markers past
+the output. Let $J(1^n,y)$ use $U(1^n,y,r)$ for $|y|<2^n$ and
+otherwise enumerate all $n$-bit candidates, comparing at most
+$|y|+1$ symbols each. This costs polynomial time in $n+|y|+1$
+even for arbitrary finite outputs. Trial failure equals the
+inversion probability of $J$ at $n$.
+
+If this probability is nonnegligible, $J$ breaks $F$. Otherwise,
+since even $n_{\lceil j/2\rceil}$ tends to infinity, all tested
+indices eventually have failure probability at most $1/16$.
+A subset bound gives majority failure at most
+$2^m(1/16)^{m/2}=2^{-m}$ per index. Losing at most $m2^{-m}$
+preserves the observer's nonnegligible success.
+
+\newpage
+\section*{3. Defeating every symbol responder}
+
+Take $P$ to be the identity and $D=0$. Enumerate clocked oracle
+PPT symbol algorithms $G_e$ for $e\ge0$. At stage $i$ let $e$ be
+the exponent of two dividing $i$, set $n=n_i$ and $t_i=2^{n^2}$.
+For each fixed $e$, the time $q\ge1$ allowed for $G_e$ on all
+tested coordinates is $2^{O_e(n)}$. Require
+\[
+      q<t_i,\qquad 4q^2L^2/2^{n^2}\le 1/32 .
+\]
+If either bound fails, leave this row zero. For fixed $e$ only
+finitely many of its stages fail. Earlier data are fixed. All new
+$V$ addresses have length at least $t_i$, and later $U$ rows
+start at $n_{i+1}$. Thus we can choose the row $U(1^n,y,r)$,
+$|y|<L$, in isolation. Leave unspecified data zero.
+
+\paragraph{Row choice [2, pages 5--6].}
+If on some row a coordinate has largest answer probability at most
+$1-1/K$, fix that row. The chance all its samples agree is at most
+$(1-1/K)^{4K}<1/16$. Otherwise every coordinate has a mode of
+mass greater than $1-1/K$ for every row.
+
+For each coordinate mark cells read on the zero row with probability
+at least $1/(4q)$. These $4q^2$ or fewer cells fix its mode.
+Indeed, different modes force more than half the tapes to encounter
+a change by coupling. In a minimal change preserving the marks yet
+switching the mode, restoring any changed cell switches it back.
+Each changed cell is thus read on more than half the tapes of the
+changed row. At most $2q$ changed. At baseline their total read
+probability is at most $1/2$, a contradiction.
+
+Protect the seeds of all marked cells. On all other seeds assign a
+representative preimage to each short output of the modal table.
+The modes persist. The first samples miss some mode with probability
+at most $L^2/K$. Otherwise success requires a protected seed.
+Trial success is at most $1/32+1/32$.
+
+\newpage
+\section*{4. Defeating every proposed protocol}
+
+At the same stage $i$, after choosing the row, take the $e$th
+clocked pair of oracle PPT parties in another enumeration.
+Choose a fixed polynomial bound $w_e(t)\ge t+1$ exceeding their
+running times, tape lengths, transcript lengths and key lengths at
+parameter $t$. Set $t=t_i$. Skip the following assignment if
+$w_e(t)\ge n_{i+1}$. This happens only finitely often for fixed $e$,
+since $\log_2 w_e(t)=O_e(n^2)$ while $\log_2 n_{i+1}=n^3$.
+
+\paragraph{Recording an observer.}
+For each transcript $T$ of positive probability, record the first
+most likely Bob key given $T$ in $V$, using a length delimiter and
+bit queries tagged by $(1^t,1^{w_e(t)},T)$ and position.
+Use a canonical encoding at least as long as the padding.
+Neither party can write a current record address. No later choice
+can change these executions. The tables may be computed by
+unbounded enumeration of padded tapes. An observer for this fixed
+pair reads the records at any length $t$ in polynomial time by
+using the same polynomial $w_e$. It needs no test of the schedule.
+
+For a fixed transcript, compatible pairs of tapes form a rectangle.
+Each party just checks its own outgoing messages against that
+history, with a fixed deterministic oracle. Include stopping
+information and public coins in the transcript. Thus the keys are
+conditionally independent. For conditional key laws $a,b$,
+\[
+ \Pr[K_A=K_B\mid T]=\sum_k a_k b_k\le\max_k b_k .
+\]
+At infinitely many lengths the observer therefore succeeds with
+probability at least the actual agreement, hence at least any
+promised $\varepsilon(t)$. Success is positive even for zero
+agreement. This violates the eventual $\varepsilon(t)/2$ bound.
+
+\paragraph{Why $z_*$ is secure.}
+Indices assigned to fixed $e$ recur every $2^{e+1}$ stages.
+Every sufficiently late interval on page 3 includes one of its
+successful row assignments. Its majority passes with probability
+at most $2^{-m}$. This defeats every PPT breaker regardless of $E$,
+even though the reference key is always zero at $z_*$.
+
+\newpage
+\section*{5. Which inference needs review?}
+
+The reference protocol fits [1, Definition 4.11]. It sends two
+messages, has perfect correctness, and asks no queries of $F$.
+Theorem 4.12 addresses the ordinary primitives. If its auxiliary
+quantifier includes the stateless test here, our claim and that
+theorem point in opposite directions.
+
+\paragraph{The issue arises after predicting the key.}
+The proof of Theorem 4.12 in [1, Section 4.3] derives an efficient
+observer in the random oracle model in its second case. At $z_*$
+even a constant answer predicts the reference key. The question is
+how to obtain a breaker of $z_*$ \emph{without} the extra oracle.
+
+One can also ensure the second case applies. At stage $i$, include
+the $e$th clocked candidate one-way function relative to $z_*$
+in the time bound on page 5. In a disjoint tag of $V$ with the same
+padding, store an inverse on its range at $t_i$, with one
+representative per image. This changes no earlier assignment and
+is invisible to the current candidate. A PPT inverter reads it on
+infinitely many lengths. Thus no ordinary one-way function exists
+relative to this choice of $z_*$.
+
+\paragraph{The two experiments differ.}
+For almost every independent random function $F$, inversion with
+$z_*,F$ is negligible by [2, page 8]. Yet the joint adversary can
+return the zero key and the symbols of $F$. Page 3 then shows it
+breaks $z_*$ with access to $F$. Page 5 excludes any such PPT
+breaker with $z_*$ alone. Lazy simulation would require preserving
+the table across the symbol calls.
+
+The inference from joint insecurity and security of the random
+oracle to auxiliary insecurity is explicit in [1, Section 4.1.2,
+second case]. That section concerns infinitely-often primitives.
+We isolate the inference for the ordinary model here. The sampling
+argument for protocol views and the oracle access of the resulting
+auxiliary breaker are separate issues.
+
+\newpage
+\section*{6. Nonvacuity and a hashing consequence}
+
+\paragraph{Secure pairs exist.}
+Take $U=V=0$ and choose $F$ as an independent random
+length-preserving function. Take independent uniform permutations
+$P_m$ and independent uniform labels in each $K_m$. An observer
+given distinct $u,v$ has to find one of the two hidden preimages
+or guess a fresh label. Expose $P_m(x)$ internally whenever $x$
+first occurs in a permutation query or as first argument of $D_m$.
+Until a hidden preimage is touched, both positions are uniform
+among the remaining positions, and no answer used the target label.
+For $q<2^m$ queries this gives mean success at most
+\[
+  2q/(2^m-q)+2\cdot 2^{-m},
+\]
+including guesses and coincident messages. Inversion has negligible
+mean as in [2]. Markov's inequality at each inverse polynomial
+threshold, summability and countable intersection over PPT machines
+give fixed pairs secure against PPT algorithms with both oracles.
+
+\paragraph{A stronger negative side for hashing.}
+In [2] replace the single-length test by the interval on page 3 and
+add $V$ to the auxiliary. Forward the hash exactly as before. Page 3
+preserves the fully black-box joint implication, with a collision in
+place of the guessed key. For the negative part take the auxiliary
+hash zero. Enumerate clocked candidate hash constructions in place
+of protocols. At stage $i$ store a collision for each key of the
+current candidate at $t_i$ using the same padding as on page 5.
+Use defaults if no collision exists. Strict compression guarantees
+one for every valid construction. A PPT attacker for that candidate
+reads its collisions infinitely often. Thus a single secure auxiliary
+implementation defeats even the $\forall\exists$-semi conclusion.
+
+\medskip
+{\footnotesize
+\noindent [1] G. Couteau, P. Farshim and M. Mahmoody.
+\href{https://eprint.iacr.org/2021/016}{Black-Box Uselessness:
+Composing Separations in Cryptography}. Full version, 2021/016,
+Sections 2--4.\par
+\noindent [2] Companion note for AICR 0019, \emph{When a one-way
+function helps only the security proof}, pages 3--8.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the investigation. OpenAI Codex
+developed the argument and checks. Independent review of the proof,
+model and priority remains open.}
+\end{document}

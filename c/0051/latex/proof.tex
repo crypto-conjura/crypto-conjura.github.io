@@ -1,0 +1,242 @@
+\documentclass{aicr-solution}
+\runninghead{TWO-BLOCK SPONGE AND INVERSE QUERIES}
+\hypersetup{pdftitle={Two-block Sponge and repeated rates in inverse queries}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\AI}{\mathrm{AI}}
+\newcommand{\MI}{\mathrm{MI}}
+\begin{document}
+\cjkicker{AICR 0051 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Two-block Sponge and repeated\\rates in inverse queries}
+\vspace{.7em}
+
+\noindent A bound on the number of inverse queries misses a distinction.
+An inverse query specifies the output rate. How often does the same
+rate occur? The proposed estimate charges the sum of the squared
+multiplicities. This yields the conjectured upper bound even for
+some players using all their queries in the inverse direction.
+
+\section*{1. Statement}
+
+\noindent Use a uniform permutation $F$ on $[R]\times[C]$ with
+power-of-two sizes. Start at $(0,a)$ with $a$ uniform in $[C]$.
+Each block is XORed into the first coordinate before applying
+$F$. A collision means distinct nonempty messages of at most
+two blocks with equal final first coordinates. Follow Akshima,
+Duan, Guo and Liu (ADGL), Sections 2.3--2.4.
+
+There are $S\ge1$ retained bits, unrestricted preprocessing,
+and $T\ge1$ online queries in either direction. For each execution
+let $j_r$ count inverse queries whose argument has first coordinate
+$r$. Impose $\sum_r j_r^2\le J$ on every online execution. An
+algorithm can enforce this by stopping before exceeding the cap.
+Repeated known queries need not be made. Let $\AI$ be the best
+success probability, and $\MI$ the best probability of winning all
+$S$ sequential independent salts on one permutation with no initial
+advice, unrestricted history and these same limits per stage.
+
+\paragraph{Proposed theorem.} With an absolute implied constant,
+\[
+ \AI\ \le\ 2\MI^{1/S}
+   =O\left(\frac{ST}{C}+\frac{T^2}{\min(R,C)}
+                     +\frac{S^2T^2 J}{C^2}\right).
+\]
+Guess the advice once and apply Jensen to the $S$th power of the
+conditional success probability, as in ADGL Theorem 6, to obtain
+the first inequality. Use worst-case query caps even for an
+incorrect guess. The rest of the note proves the second.
+
+\paragraph{Consequences.} If $J\le C/(ST)$, this gives the
+two-block STB security bound without logarithmic factors.
+Forward-only access is one case. A limit of $I$ inverse queries
+allows $J=I^2$. A limit of $k$ uses of any rate allows $J=kT$.
+The unrestricted choice $J=T^2$ recovers the quadratic term in
+the known bounds. The dependence on the distribution across rates
+is the point of the estimate.
+
+For example set $S=T=m^2$ and $R=C=m^7$, with $m$ a growing
+power of two. Then $ST^3/C=m$. The conjectured scale is $m^{-3}$
+up to constants. Our bound gives $O(m^{-3})$ whenever no rate
+occurs more than $m$ times among inverse queries. The unrestricted
+quadratic term is $m^{-2}$. Any family reaching $m^{-2}/L(m)$
+for a fixed polylogarithm $L$ must have some execution using
+one rate $\Omega(T/L(m))$ times. Indeed the bound would require
+$J=\Omega(T^2/L(m))$. This is a necessary condition only.
+
+\section*{2. A statistic of the past}
+
+\noindent We may suppose $R,C\ge16T^2$ and $C\ge16ST$, as
+otherwise a constant multiple of the first two terms suffices.
+Expose verification of both messages, so at most $T+4\le5T$
+new entries occur per stage. Before a stage, condition on the
+full exposed history, including prior verification. At most
+$q=5ST$ entries have been exposed, also throughout the stage.
+
+Write an exposed entry as $(x,y)\mapsto(r,z)$, with input
+capacity $y$ and output rate $r$. Classify entries by the
+direction in which first exposed. Count a duplicate when the
+pair $(y,r)$ has already occurred. Let $D_0$ count every inverse
+duplicate and those forward duplicates for which fewer than
+$\sqrt R$ earlier entries had input capacity $y$.
+The number of input capacities with duplicate pairs is at most
+\[
+ D_0+q/\sqrt R ,
+\]
+since any uncounted duplicate belongs to a row of at least
+$\sqrt R$ entries.
+
+Let $f_r,g_r$ count forward and inverse entries of output rate
+$r$, respectively. By Cauchy--Schwarz across stages,
+$\sum_r g_r^2\le S^2J$. Put
+\[
+ L=C/T,\qquad
+ d(n)=\sum_{i=0}^{n-1}\min(1,i/L),\qquad D=D_0+\sum_r d(f_r).
+\]
+At rates with $f_r>L$, the number of forward entries is at most
+$8D$ in total, since $d(n)\ge n/8$ for $n>L\ge16$ by the last
+half of the sum. Mark these forward entries. Among unmarked
+entries the number of ordered pairs of equal rate is at most
+\[
+ 2\sum_{r:f_r\le L} f_r^2+2\sum_r g_r^2
+ \le 2q+4LD+2S^2J .
+\]
+Here $n^2=n+2Ld(n)$ for $n\le L$.
+
+\section*{3. Witnesses involving at most two draws}
+
+\noindent For the moment use independent uniform pairs for the
+answers to new queries, in order, with unused slots padded.
+Stop if an answer violates the permutation constraint. Call the
+current salt and the $5T$ pairs the tape. Its second coordinates,
+including the salt, are independent uniform capacities.
+
+We list events covering success on valid tapes. Their individual
+probabilities sum to at most an absolute constant times
+\[
+ A+bD,\quad A=\frac{ST}{C}+\frac{T^2}{\min(R,C)}
+                        +\frac{S^2T^2J}{C^2},\qquad b=T/C .
+\]
+Each event refers to at most two specified tape positions.
+All sets of old entries are fixed by the history.
+
+\paragraph{First steps.} Charge the salt hitting an old input
+capacity, any equality of second coordinates at different tape
+positions, and any equality of first coordinates at different
+answer slots. These cost $O(q/C+T^2/C+T^2/R)$. Outside these
+events every first step is a new forward entry. An inverse entry
+newly exposed in this stage cannot supply either step, since its
+input capacity would coincide with the salt or the second
+coordinate of a new forward answer.
+
+\paragraph{Last steps.} The two final entries must be distinct.
+For two one-block messages this follows from the labels. An entry
+used in the second step has input capacity different from the salt.
+If the same entry finishes two two-block messages, the first
+answers have equal capacities, hence the first entries coincide.
+XOR then forces the second labels to agree as well.
+
+Two new final entries would give equal first coordinates at
+different slots. With one old and one new, some answer's second
+coordinate is the old input capacity and some answer's first
+coordinate is the old rate. Even if the slots agree these
+coordinates are independent. Summing costs
+$O(T^2q/(CR))=O(ST/C)$.
+
+For two old final entries with a common input capacity we pay
+$O(T(D_0+q/\sqrt R)/C)$ by Section 2. If either is marked, a
+hit on a marked input capacity costs $O(TD/C)$.
+Otherwise distinct input capacities require two distinct tape
+positions. The equal-rate pair count bounds this cost by
+\[
+ O\left(\frac{T^2}{C^2}(q+LD+S^2J)\right)=O(A+bD).
+\]
+This completes the list. It includes mixed lengths and repeated
+uses of already exposed entries.
+
+\section*{4. A weighted conditional estimate}
+
+\noindent Write $\Delta$ for the increase of $D$ this stage. On
+an invalid tape freeze the counts at the first inconsistency.
+For nonnegative weights on valid tapes the true permutation law
+is dominated by an absolute constant times the independent law.
+Indeed each new answer in either direction is uniform over at
+least $RC-q$ possibilities, so the factor is at most
+\[
+ (1-q/(RC))^{-5T}\le \exp(10Tq/(RC))=O(1).
+\]
+This comparison is made before fixing any tape positions.
+
+Fix now any two or fewer positions under the independent law.
+Charge at most two units per pinned answer. At each other slot,
+conditional on all prior draws, a forward exposure has expected
+increment at most
+\[
+ 1/\sqrt R+\sum_r f_r/(RL)\le 1/\sqrt R+q/(RL).
+\]
+The first term counts duplicates at a light input capacity and
+the second the truncated rate count. At an inverse exposure, a
+duplicate costs at most $q/C$ in expectation since the input
+capacity is uniform. These estimates hold for adaptive directions
+because the current direction precedes its answer.
+
+There are at most $J$ inverse exposures, since $j_r\le j_r^2$.
+The sum of the conditional mean bounds at unpinned slots is at most
+\[
+ 5T(1/\sqrt R+q/(RL))+Jq/C=O(H),\quad H=1+JST/C .
+\]
+Indeed $Tq/(RL)=5(ST/C)(T^2/R)$. The budget applies on
+every path. The increments $X$ lie in $[0,2]$. For $0\le u\le1/H$,
+$e^{uX}\le1+4uX$ by convexity. If $m_i$ bounds the conditional
+mean at slot $i$, dividing the running exponential by
+$\exp(4u\sum_{j\le i}m_j)$ makes it a supermartingale over
+unpinned slots. The pinned cost adds at most a factor $e^4$.
+Thus $\E e^{u\Delta}=O(1)$ under each such pinning.
+
+For each witness in Section 3 fix its positions, average back
+over the values and sum. By the likelihood comparison, in the
+true experiment, with $W$ the current win,
+\[
+ \E[1_W\exp(u\Delta)\mid\text{history}]\le K(A+bD)
+\]
+for an absolute constant $K$. This argument weights the win and
+the history change jointly. It never assumes they are independent.
+
+\section*{5. Iteration and scope}
+
+\noindent Put $\eta=1/(SH)$. At stage $i$ move the exponential
+weight on $D$ from parameter $u+\eta$ to $u=(S-i)\eta$.
+Since
+\[
+ e^{-\eta D}(A+bD)\le A+b/\eta,\qquad
+ b/\eta=ST/C+JS^2T^2/C^2\le A ,
+\]
+Section 4 bounds the expected new weight on winning histories
+by $2KA$ times the old weight. Initially $D=0$ and finally the
+exponent is zero. This gives $\MI\le(2KA)^S$, as claimed.
+
+\paragraph{Where this leaves the question.} The two-block case
+with concentrated inverse queries remains open, as do general
+message lengths. The proof uses the fact that after the first
+fresh step there is at most one more step in a message. A third
+step could reuse old inverse entries without the two separate
+capacity hits counted in Section 3.
+
+\paragraph{Prior work.}\small
+\href{https://eprint.iacr.org/2022/1009}{Freitag, Ghoshal and
+Komargodski, Theorem 5.5}, and
+\href{https://eprint.iacr.org/2023/1444}{Akshima, Duan, Guo and
+Liu, Theorem 9}, give the unrestricted two-block scale up to
+logarithmic factors. ADGL Theorem 11 identifies the quadratic
+term in the history game. Their construction concentrates inverse
+queries at one rate. Their Section 1.3 suggests studying stateless
+games. The question about lifting that term to advice is c/0052.
+\href{https://opencryptology.org/2026/2695}{Ghoshal, Theorem 1.1},
+uses a budget of pre-salt queries and three-block messages.
+It does not settle the retained-advice question.
+
+The weight is shared with c/0050. The duplicate and rate counts here
+concern an ideal permutation on unpadded block sequences.
+
+\paragraph{Review.} Sarvesh Kapre directed the inquiry. OpenAI
+Codex developed the proposed argument. Independent proof and
+priority review remain open.
+\end{document}

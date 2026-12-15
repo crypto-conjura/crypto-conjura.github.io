@@ -19,24 +19,24 @@ status:
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The source proves a matching tight bound of 1/4 only for the restricted class of 'simple' protocols (sign everything sent, verify everything received) and names the obstruction to going further: multi-verifier signatures of work are not transferable, so honest parties can disagree on which proofs are valid. Its own proposed route past this -- transferable proofs of work yielding a ranked partial PKI, then an adaptation of Dolev-Strong -- requires a transferable primitive the paper does not build, so closing the gap needs either that construction or a genuinely different approach; nothing in the paper is close to either."
+  note: "A directory alone may limit consensus even with a transferable signature on each vote. The main question permits a stronger bootstrap."
   by: ai
 status_summary: >-
-  Open: whether consensus is achievable at every resilience $\gamma<1/2$ in the paper's
-  permissionless common-random-string setting, by some protocol using any means of
-  bootstrapping party identities. The source proves resilience up to $\tfrac14(1-3\epsilon)$
-  via a specific protocol and proves $1/4$ is tight only for the restricted class of
-  protocols that sign everything they send and verify everything they receive; the gap to
-  the classical $1/2$ ceiling is open for arbitrary protocols.
-status_updated: 2026-08-19
+  Open for arbitrary bootstraps below one half. A proposed fixed-directory
+  threshold questions the simple-protocol impossibility in Theorem 6.
+  The submission assumes authentic signatures and leaves the setup and
+  concrete work bounds to be checked.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
 sources:
   - {cite: "Abram, Ball, Garay, Kiayias, Permissionless Consensus from a Common Random String, Cryptology ePrint Archive, Report 2026/1179; abridged version to appear in Proc. CRYPTO 2026", url: "https://eprint.iacr.org/2026/1179"}
+  - {cite: "Khanchandani and Wattenhofer, Byzantine Agreement with Unknown Participants and Failures, Algorithm 3", url: "https://arxiv.org/abs/2102.10442"}
+  - {cite: "Efron, Neu, Ren and Tas, Optimal Good-Case Latency for Sleepy Consensus, Report 2025/1856", url: "https://eprint.iacr.org/2025/1856"}
 tags: [iog]
-revision: 1
-statement_sha: "aac7cb0d8a8d45b3be30913f5000023e4a86bf779bfc2db991f1d92fb1541841"
+revision: 2
+statement_sha: "ccec0abc4034522657d49878abbca41469a078977b2d4c78097cf01bf797a86f"
 status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
 ---
 
@@ -56,33 +56,37 @@ status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-le
 
 [View PDF](pdf/main.pdf) · [LaTeX source](latex/main.tex) · Formal statement — *not yet formalized*
 
-The source bootstraps a public-key directory with no trusted setup, from a new primitive it calls a multi-verifier signature of work. The result is a $(\gamma,\epsilon)$-*partial PKI*: every honest party's recognized set of identities misses at most an $\epsilon$ fraction of the honest identities, and honest identities make up all but a $\gamma$ fraction of the union of everyone's recognized sets. On top of this the source builds a Byzantine-agreement protocol, PartialPhaseKing, achieving consensus whenever $\gamma < \tfrac14(1-3\epsilon)$ for $\epsilon \in (0,\tfrac13)$ (Theorem 5), and proves a matching negative result: no *simple* protocol — one where honest parties sign everything they send and discard anything they cannot fully verify — achieves consensus at $\gamma = \tfrac14$, $\epsilon = 0$ (Theorem 6).
+The source bootstraps a public-key directory with no trusted setup, from a new primitive it calls a multi-verifier signature of work. The result is a $(\gamma,\epsilon)$-*partial PKI*: every honest party's recognized set of identities misses at most an $\epsilon$ fraction of the honest identities, and honest identities make up all but a $\gamma$ fraction of the union of everyone's recognized sets. On top of this the source builds a Byzantine-agreement protocol, PartialPhaseKing, achieving consensus whenever $\gamma < \tfrac14(1-3\epsilon)$ for $\epsilon \in (0,\tfrac13)$ (Theorem 5), and states a matching negative result in Theorem 6. It says that no *simple* protocol — one where honest parties sign everything they send and discard anything they cannot fully verify — achieves consensus at $\gamma = \tfrac14$, $\epsilon = 0$. Section 5 of the [accompanying note](pdf/proof.pdf) questions this claim.
 
 The classical resilience ceiling for consensus of this kind is $\gamma < \tfrac12$, and the source leaves the gap between $\tfrac14$ and $\tfrac12$ open, naming why its own technique cannot close it: multi-verifier signatures of work are not *transferable* — one honest party may accept a proof that a different honest party rejects. With a transferable proof, one could instead build a *ranked* partial PKI, from which $\tfrac12$-resilient consensus already follows via an adaptation of the Dolev–Strong protocol.
 
 **Conjecture (consensus up to one-half resilience).** For every constant $\gamma$ with $0 \le \gamma < \tfrac12$, there is a protocol achieving consensus (Agreement, Validity, Termination, except with negligible probability) in the source's permissionless common-random-string setting, tolerating an adversary controlling at most a $\gamma$ fraction of the registered identities — by any means of bootstrapping those identities, not necessarily a $(\gamma,\epsilon)$-partial PKI as defined above.
 
-Theorem 6's impossibility bears only on protocols that are simple *and* whose identities form an (unstrengthened) $(\gamma,0)$-partial PKI; it says nothing once a protocol is free to leave that setup abstraction behind, which is exactly what the source's own proposed route — transferable proofs toward a ranked partial PKI — does.
+Theorem 6 concerns simple protocols with a fixed $(\gamma,0)$-partial PKI. The main conjecture allows arbitrary bootstraps. The statement PDF records a separate fixed-setup question.
 
 ### Sources
 
-- Abram, Ball, Garay, and Kiayias. [*Permissionless Consensus from a Common Random String*](https://eprint.iacr.org/2026/1179). Cryptology ePrint Archive, Report 2026/1179; abridged version to appear in Proc. CRYPTO 2026. The open question is in Section 5 ("Extensions and Open Questions"), p. 22; the $(\gamma,\epsilon)$-partial PKI definition and execution model are on pp. 16–17; Theorem 5 (PartialPhaseKing) and Theorem 6 (the one-quarter impossibility for simple protocols, proved for deterministic protocols in Appendix B.3) are on p. 22; the classical $1/2$ bound is attributed to Fitzi's thesis, and the ranked-partial-PKI route to Andrychowicz and Dziembowski. <a class="cj-io" href="https://www.iog.io/papers" title="An author of this paper is affiliated with Input Output Research" aria-label="An author of this paper is affiliated with Input Output Research. Opens their publication list.">Input<span class="cj-io-bar"></span>Output</a>
+- Abram, Ball, Garay, and Kiayias. [*Permissionless Consensus from a Common Random String*](https://eprint.iacr.org/2026/1179). Cryptology ePrint Archive, Report 2026/1179; abridged version to appear in Proc. CRYPTO 2026. The open question is in Section 5 ("Extensions and Open Questions"), p. 22; the $(\gamma,\epsilon)$-partial PKI definition and execution model are on pp. 16–17; Theorem 5 (PartialPhaseKing) and Theorem 6 (the stated one-quarter impossibility for simple protocols, with a deterministic argument in Appendix B.3) are on p. 22; the classical $1/2$ bound is attributed to Fitzi's thesis, and the ranked-partial-PKI route to Andrychowicz and Dziembowski. <a class="cj-io" href="https://www.iog.io/papers" title="An author of this paper is affiliated with Input Output Research" aria-label="An author of this paper is affiliated with Input Output Research. Opens their publication list.">Input<span class="cj-io-bar"></span>Output</a>
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Fixed-directory result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean lemmas](lean/Directory.lean) · [Finite checks](check.py)
 
-Open. The source proves consensus up to $\gamma < \tfrac14(1-3\epsilon)$ and proves a matching impossibility only for simple protocols at exactly $\gamma = \tfrac14$, $\epsilon = 0$ — and that impossibility proof itself is stated for deterministic protocols, so even the one-quarter barrier for simple protocols is not shown for randomized ones in full generality.
+**Open for the permissionless setting.** The note proposes a threshold for the companion problem with fixed directories and ideal signatures. It gives no bootstrap or concrete work bound.
 
-**Why simple protocols cannot do better.** A simple protocol's discipline — sign everything sent, discard anything from an unverified signer — is exactly the property Theorem 6's attack exploits; the source's own diagnosis is that the fix requires abandoning that discipline entirely, not adjusting it.
+**Why check Theorem 6?** When $\epsilon=0$, every honest party recognizes all honest senders. Section 5 uses only signed votes, preferences and a leader bit. For $\gamma<1/3$ every strong local vote contains more than half of all honest senders. This includes $\gamma=1/4$. Appendix B.3 of the [November version](https://opencryptology.org/2026/1179/versions/20261113T064303Z.pdf#page=33) needs an indistinguishability step even when a recognized party can send a fresh signed bit depending on its full view.
 
-**The route the source names, and what it still needs.** Transferable proofs of work would let every honest party agree on which proofs are valid, yielding a *ranked* partial PKI — a strictly stronger setup than the $(\gamma,\epsilon)$-partial PKI above — from which $\tfrac12$-resilient consensus follows by a known adaptation of Dolev–Strong. The source does not construct a transferable multi-verifier signature of work; that primitive, or some other way past the $\tfrac14$ barrier, is the missing piece.
+**Proposed threshold.** For rational $0\le\epsilon<1/2$ let $t(1+t)=(1-\epsilon)(1-2\epsilon)$ with $t>0$. Sections 2–4 give a protocol when there are strictly fewer than $t$ extra recognized identities per honest identity. Strong sets need only intersect. Echoing signed votes exposes a shared signer who voted both ways. With omissions, a receiver checks the original signature independently of the courier. At zero omissions the protocol is simple and reaches $\gamma=(3-\sqrt 5)/2$ since the actual finite ratio cannot equal the irrational threshold.
+
+Sections 6–7 propose a converse above this threshold, including equality when $t$ is rational. The three executions require that the complementary parties can emulate honest behavior even for identities outside the recognized union. A separate corruption or resource bound or an informative setup transcript could prevent that simulation.
+
+**One verifier or all verifiers?** Definition 5 of the source counts fresh messages under one challenge key. Theorem 4 counts identities across the union. A bound on each list alone need not give the same bound on their union. Section 8 derives a joint criterion. With no omissions and only a per-list bound, the proposed criterion requires the fraction of extra identities in each list to be strictly below one third.
+
+Lean checks finite implications under explicit delivery assumptions. The network argument, selector schedule, coupling and comparison with Theorem 6 need independent review.
 
 ## Discussion
 
-The two halves of the source's own result frame this cleanly: $\tfrac14$ is tight *for one class of protocols*, not for the problem. Reading the impossibility as closing the question would be a mistake the source itself is careful not to make — Theorem 6 is explicitly scoped to protocols that sign and verify everything, and the paper's own next paragraph points at a way to leave that class. This page states the paper's actual question, over arbitrary protocols and arbitrary means of bootstrapping identities, precisely so that a construction taking the "obvious" route out — strengthening the setup rather than the protocol — still counts as an answer.
-
-A narrower, harder question is also worth naming: what is achievable if the $(\gamma,\epsilon)$-partial PKI setup is held fixed and only the protocol is allowed to vary. Theorem 6 does bear on that version, for the "simple" subclass, at $\epsilon=0$. That is not what is conjectured on this page, since the source's own preferred route abandons the fixed-setup framing, but it is a natural companion question for a formalization to record if it wants results in both directions.
+[Khanchandani and Wattenhofer](https://arxiv.org/abs/2102.10442) already use local preferences for consensus under $n>3f$ in the ID-only model. [Efron, Neu, Ren and Tas](https://eprint.iacr.org/2025/1856) derive the same irrational constant for two-round good-case broadcast under dynamic participation. Here the issue is eventual agreement from fixed lists. The main conjecture permits stronger information, including the ranked partial PKI suggested by the source.
 
 **Checked against the literature, 2026-08-19.** Found and read eprint 2026/470, "Byzantine Consensus in the Partially Authenticated Setting," which characterizes achievable resilience as a function of registered vs. unregistered parties; however, it assumes an *existing* PKI subset is already given, rather than addressing this page's specific problem of bootstrapping a partial PKI from nothing via (transferable) multi-verifier signatures of work in a permissionless CRS setting — an adjacent but different model, noted here since a future reader will likely find it. Verdict: still open.
 
@@ -90,7 +94,9 @@ A narrower, harder question is also worth naming: what is achievable if the $(\g
 
 - [ ] Construct a protocol achieving consensus at some $\gamma \ge 1/4$ in the source's permissionless setting, by any means — including a transferable proof-of-work primitive yielding a ranked partial PKI, or an entirely different approach.
 - [ ] Build a transferable multi-verifier signature of work, or show one is impossible, since the source identifies non-transferability as precisely what blocks its own technique.
-- [ ] Extend Theorem 6's impossibility for simple protocols from deterministic to randomized protocols, or show the deterministic case does not generalize.
+- [ ] Check the proposed direct protocol against the precise meaning of simple in Section 4.3 and the comparisons in Appendix B.3.
+- [ ] Check whether the setup proof bounds the union or only each honest list, including the resource costs of the reduction.
+- [ ] Check the three executions against the independent bounds on corrupt parties, work and traffic.
 - [ ] Determine what resilience is achievable for *non-simple* protocols that still use an unstrengthened $(\gamma,\epsilon)$-partial PKI, as a companion to the question above.
 - [ ] Formalize the statement in Lean. The execution model, partial-PKI definition and consensus properties need writing down first.
 

@@ -1,0 +1,457 @@
+\documentclass{aicr-solution}
+\runninghead{FIXED WEIGHT AND INDEPENDENT NOISE}
+\hypersetup{pdftitle={Fixed weight and independent noise in planted XOR and binary codes}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0042 \textperiodcentered{} STATEMENT NOTE AND PARTIAL RESULT}
+\cjtitle{Fixed weight and independent\\noise in planted XOR and codes}
+
+\noindent If exactly a quarter of the labels are flipped, does a
+search algorithm have the same chance of success as when each
+label flips independently with probability one quarter? The raw
+noise vectors are easy to distinguish. Their weights agree only
+with probability of order $1/\sqrt m$. But a solver sees the
+labels after a hidden random assignment has been planted.
+
+For every fixed arity, positive constant density and constant
+noise rate in the range of c/0042, we show that the same solver
+has negligible success in one experiment if and only if it does
+in the other. The required fraction of satisfied equations is held
+fixed. We give a quantitative comparison for all observable events.
+For binary codes with many disjoint words of bounded odd weight,
+we also prove a separate result for \emph{differences} in acceptance
+probabilities. It lets one switch the noise law in a class of
+two-message privacy experiments.
+
+\paragraph{A separate issue with the question.}
+The registered statement allows the proponent to choose the
+density and then asks for a bare implication from hardness.
+At a permitted density the search task is easy, regardless of the
+labels. The implication then holds even for a scheme that sends
+the plaintext. This resolves a logical issue in the transcription
+and gives no secure encryption.
+
+Barak [1, Section 5.3] asks for a cryptographic construction.
+The construction under a single search assumption remains open
+in the work we checked. Neither comparison derives privacy from
+search hardness.
+
+\paragraph{Notation.}
+All logarithms are natural. Let $A$ have $m=\lceil cn\rceil$
+independent rows, each uniform among the length-$n$ binary
+vectors with exactly $k$ ones. The labels are $Y=AX+Z$ over
+$\F_2$, with $X$ uniform and independent of the matrix and
+the noise. Write $w=\lfloor\eps m\rfloor$, $0<\eps<1/2$.
+
+\newpage
+\section{Why a density has to be justified}
+
+Call a variable private if it occurs in precisely one row. Let $L$
+count such variables and let $I$ count the rows containing one or
+more of them. For fixed $k,c$,
+\[
+  I\ge L/k,\qquad
+  \E L=mk(1-k/n)^{m-1},\qquad
+  \frac{\E L}{mk}\longrightarrow e^{-kc}.
+\]
+Indeed each variable appears in a row with probability $k/n$.
+Changing one row changes $L$ by at most $2k$. The bounded
+differences inequality gives
+\[
+  \Pr[L\le\E L-u]\le\exp\big(-u^2/(2mk^2)\big).
+\]
+Thus $I\ge \alpha m$ except with probability $e^{-\Omega(m)}$
+for every fixed $0<\alpha<e^{-kc}$.
+
+\paragraph{An algorithm for arbitrary labels.}
+Reserve one private variable per such row. On the other $m-I$
+rows a uniform assignment satisfies half the equations in
+expectation. Fix the unreserved variables one at a time to
+preserve that expectation. Each unresolved parity is still fair,
+so the conditional expectations are easy to compute. Set the
+reserved variables last to satisfy all $I$ rows. The resulting
+fraction is at least $1/2+I/(2m)$.
+
+\paragraph{A witness for the literal quantifiers.}
+Choose $k=3$, $c=1/10$ and $\eps=1/4$. Since $e^{-3/10}>3/5$,
+the algorithm achieves at least $4/5$ with high probability,
+more than the required $3/4$. Thus the hardness premise fails.
+Take empty keys, encryption equal to the input bit, and decryption
+equal to the received bit. This is correct with probability one
+and insecure with distinguishing gap one. The registered material
+implication holds because its antecedent is false.
+
+Low-density easiness is well known. The full-row-rank results for
+random XORSAT reviewed in [2, Section 1] give much more. We
+give this weaker direct argument because the same private rows
+control the noise comparison at \emph{every} fixed density.
+
+\newpage
+\section{A comparison for binary linear codes}
+
+More generally, sample a binary linear code $C\le\F_2^m$ with
+public description $D$ which may include a generator matrix. Draw $U$
+uniformly from $C$ and set $Y=U+Z$. The noise is independent.
+Under $P$ its coordinates are independent Bernoulli$(\eps)$ bits.
+Under $Q$ it is uniform on weight $w$. Thus $Q$ is $P$ conditioned
+on $M=|Z|=w$. The constant $\eps$ does not vary with $m$.
+
+\begin{theorem}
+Suppose that, except with probability $e^{-\Omega(m)}$, the
+code contains at least $\alpha m$ nonzero words with pairwise
+disjoint supports, all of odd weight at most $d$, for fixed
+$\alpha>0$ and $d$. There are constants $K,\beta,\eta>0$ such that
+every event $E$ determined by $(D,Y)$ and independent coins
+satisfies, for all sufficiently large $m$,
+\[
+ Q(E)\le K P(E)+e^{-\eta m},\qquad
+ P(E)\le K Q(E)^\beta+e^{-\eta m}.
+\]
+\end{theorem}
+
+For c/0042 take $C=\mathrm{im}(A)$ and $D=A$. A uniform $X$
+gives a uniform codeword since all fibers have equal size.
+Each private row gives a unit vector in the image. Page 2 shows
+that the hypothesis holds with $d=1$.
+
+In particular take $E$ to be the event that an algorithm on
+$(A,Y)$ outputs $x'$ with $|Ax'+Y|\le w$. The predicate uses
+only the observed instance and algorithm coins. The theorem
+transfers negligibility of success in both directions, since
+$m=\Theta(n)$. It also transfers convergence of success to one,
+by applying it to the complementary event.
+
+The probabilities need not coincide. A test involving the
+unobserved noise weight, such as comparing the output's errors
+with the \emph{realized} number of flips, is outside this argument.
+The fixed threshold matters.
+
+\newpage
+\section{Keeping some noise bits hidden}
+
+Choose the words deterministically from $D$ when the hypothesis
+holds, and choose none otherwise. Only existence is needed.
+For a chosen word of weight $2h+1$, call its support active if
+the noise on it has weight $h$ or $h+1$.
+
+For each active block record its representative of weight $h$,
+complementing the block if necessary. Reveal the active set,
+these representatives, the noise outside the active blocks and
+$D$. Also reveal $Y$ and the independent coins. Denote all this
+information by $\mathcal F$, and the number of active blocks by $J$.
+
+\paragraph{What remains random.}
+Before revealing $Y$, each active block is independently the
+complement of its representative with probability $\eps$.
+Indeed the two probabilities are proportional to
+$\eps^h(1-\eps)^{h+1}$ and $\eps^{h+1}(1-\eps)^h$.
+Changing any subset of these choices adds codewords to $Z$.
+A uniform $U$ absorbs that change. Thus the law of $Y$ is
+identical for every choice, so the complement bits still have the
+same independent law after revealing $Y$.
+
+Consequently, for an $\mathcal F$-measurable integer $b$,
+\[
+             M\mid\mathcal F\ \sim\ b+\mathrm{Bin}(J,\eps).
+\]
+Here $b$ is the weight obtained by using only representatives.
+Each possible odd size at most $d$ has a strictly positive chance
+of being active. By independence across the disjoint blocks and
+a Chernoff bound, $J\ge\kappa m$ except with probability
+$e^{-\Omega(m)}$, for a fixed $\kappa>0$.
+
+\paragraph{Fluctuation of the conditional mean.}
+Let $\mu=\E_P[M\mid\mathcal F]=b+\eps J$. By conditional
+Jensen and the Bernoulli moment bound, for real $t$,
+\[
+ \E_P e^{t(\mu-\eps m)}
+ \le \E_P e^{t(M-\eps m)}\le e^{mt^2/8}.
+\]
+Optimizing over both signs of $t$ gives
+$P(|\mu-\eps m|>u)\le 2e^{-2u^2/m}$.
+
+\newpage
+\section{Comparing the probabilities}
+
+For $r/j$ in a fixed compact interval inside $(0,1)$ containing
+$\eps$ in its interior, Stirling's bounds give
+\[
+ \Pr[\mathrm{Bin}(j,\eps)=r]\asymp
+ j^{-1/2}\exp\{-j D(r/j\Vert\eps)\},
+\]
+where $D(v\Vert\eps)=v\log(v/\eps)+(1-v)\log((1-v)/(1-\eps))$.
+It is nonnegative and at most a constant times $(v-\eps)^2$ on
+that interval by Taylor's theorem. Applying the same estimate
+at a mode bounds every atom by $O(j^{-1/2})$ for $j\ge1$.
+In particular $P(M=w)\asymp m^{-1/2}$.
+
+For the observable event $E$ let
+\[
+ R=\frac{P(M=w\mid\mathcal F)}{P(M=w)},\qquad
+ Q(E)=\E_P[1_E R].
+\]
+On $J\ge\kappa m$ the atom bound gives $R=O(1)$. Elsewhere
+$R=O(\sqrt m)$, and the exceptional probability is exponentially
+small. This proves the first inequality.
+
+For the reverse bound put $q=P(E)$. We can assume
+$q\ge e^{-a m}$ for a sufficiently small constant $a>0$, since
+smaller $q$ is covered by the additive error. Take
+$u=\sqrt{(m/2)\log(8/q)}$. Except on a set of probability at most
+$q/2$, we have both $J\ge\kappa m$ and $|\mu-\eps m|\le u$.
+Indeed the two exception probabilities are at most $q/4$ each
+by taking $a$ below the exponential rate for $J$.
+
+On this good set $|w-b-\eps J|\le u+1$. Taking $a$ still smaller
+puts $(w-b)/J$ in the stated compact interval for all large $m$.
+Hence, with positive constants independent of $E$,
+\[
+ R\ge c_1\exp\{-c_2(u+1)^2/m\}\ge c_3 q^{c_4}.
+\]
+Integrating over the good part of $E$ gives
+$Q(E)\ge (c_3/2) q^{1+c_4}$. This proves the theorem.
+
+\newpage
+\section{Two messages and a signed difference}
+
+Consider two experiments indexed by $i=0,1$. In each, sample
+public data $D$, a binary code $C$ and an offset $V$. Output
+$(D,V+U+Z)$, where $U$ is conditionally uniform in $C$ and
+$Z$ is fresh noise. The triple may have different laws in the
+two experiments. Only the length and noise law must agree.
+Assume the code hypothesis of Theorem 1 in each experiment.
+One may take $C=\F_2^m$ on one side for a uniform reference.
+
+\begin{theorem}
+For polynomial-time samplable experiments, computational
+indistinguishability of the two messages under $P$ is equivalent
+to computational indistinguishability under $Q$. Use $m$ as
+security parameter, or one polynomially related to it, with
+known length. Negligible sampling error is harmless.
+\end{theorem}
+
+Thus if a public key is in $D$ and a bit selects an affine offset,
+one can transfer hiding. Negligible decryption error also transfers by
+Theorem 1 when the key and message can be included in the
+conditioning data while keeping $U$ uniform in the code. These
+are conditional results about the form of the distributions.
+
+\paragraph{Why the test may need to change.}
+Take $\eps=1/4$, $4\mid m$. Compare a code with the first two
+bits zero and all others free against the full space, with zero
+offsets. For $X_i=(-1)^{Y_i}$ use the acceptance probability
+$1/2+(2X_1 X_2-X_1)/8$. Under $P$ its gap is zero. Under $Q$
+the first sign still has mean $1/2$ on the first side, but the
+product has mean $1/4-3/(4(m-1))$, by sampling without
+replacement. The gap is $-3/(16(m-1))$.
+
+\paragraph{Extra flips.}
+Fix any test with values in $[0,1]$. Write $a_j$ for its acceptance
+probability in experiment 0 minus that in experiment 1 when
+the noise is uniform of weight $j$. Then $|a_j|\le 1$. Put
+\[
+ F(v)=\sum_{j=0}^m {m\choose j}v^j(1-v)^{m-j}a_j .
+\]
+After independently flipping each output bit of the label
+with probability $t\in[0,1/2]$, the two gaps are
+\[
+ P_t=F(\eps+(1-2\eps)t),\qquad Q_t=\E a_{w+S_t},
+\]
+where $S_t$ is the difference of independent $\mathrm{Bin}(m-w,t)$
+and $\mathrm{Bin}(w,t)$ variables. Indeed the new noise is exchangeable,
+hence uniform given its weight. We will prove
+\[
+ \sup_t |P_t|\ \text{negligible}\ \Longrightarrow Q_0\ \text{negligible},
+ \qquad
+ \sup_t |Q_t|\ \text{negligible}\ \Longrightarrow P_0\ \text{negligible}.
+\]
+
+\newpage
+\section{Controlling cancellation}
+
+Write $R=\sqrt{m\log m}$ and $\pi_j=\Pr_P[M=j]$. Define
+\[
+ \phi(\theta)=1-\eps+\eps e^{i\theta},\qquad
+ \Phi(\theta)=\sum_j \pi_j a_j e^{ij\theta}.
+\]
+For $|\theta|\le\pi$ we have, with fixed $c_0,c_1>0$,
+\[
+ |\Phi(\theta)|\le 2e^{-c_0 m\theta^2}+2e^{-c_1m}.
+\]
+Indeed each signed term from an experiment is the expectation
+of its test times $e^{iM\theta}$. Reveal the data of Section 3,
+including the offset and code. The conditional characteristic
+function of $M$ is $e^{ib\theta}\phi(\theta)^J$. Now use $J\ge\kappa m$
+outside the exceptional set and
+$|\phi|^2=1-4\eps(1-\eps)\sin^2(\theta/2)$.
+
+\paragraph{Two entire functions.}
+For complex $z$ let
+\[
+ G(z)=F(\eps+z/m),\quad
+ H(z)=\frac1{2\pi}\int_{-\pi}^\pi
+       \Phi(\theta)e^{-i(w+z)\theta}\,d\theta .
+\]
+On each disk $|z|\le LR$, for fixed $L$, both are bounded by
+$m^{O_L(1)}$. For $G$, writing $v=\eps+z/m$, use
+$|v|+|1-v|\le 1+O((\Im v)^2)$ since $\Re v$ stays inside
+a compact subinterval of $(0,1)$, and raise to the $m$th power.
+For $H$, multiply the preceding bound by $e^{LR|\theta|}$ and
+complete the square. Both functions are real on the real line.
+At integer shifts $s$ with $0\le w+s\le m$, $H(s)=\pi_{w+s}a_{w+s}$.
+
+\paragraph{Propagation.}
+For either function, negligible supremum in modulus on $[0,R]$
+implies the same on $|z|\le KR$ for any fixed $K\ge1$.
+Scale by $R$. Any polynomial of degree $N$ has supremum on
+$|z|\le K$ at most $B^N$ times its supremum on $[0,1]$, with
+$B=2e(K+1)$. Indeed Lagrange interpolation at $j/N$ gives the
+factor $(K+1)^N 2^N N^N/N!$. Truncate the scaled Taylor series
+at $N=\lceil C\log m\rceil$. By Cauchy's estimate on a fixed
+circle $L>2BK$, the error on $|z|\le K$ is at most
+$2m^{O_L(1)}(K/L)^{N+1}$. Even multiplied by $B^N$ this is
+below any prescribed $m^{-A}$ by choosing $C$ large enough.
+The factor $B^N$ itself is only polynomial. This proves the claim.
+
+\newpage
+\section{Recovering the two gaps}
+
+\paragraph{From independent to fixed weight.}
+Suppose $\sup_t|P_t|$ is negligible. Then $G$ is negligible on
+$[0,R]$, since $1-2\eps>0$. For $|\theta|\le KR/m$,
+\[
+ \Phi(\theta)=\phi(\theta)^m
+ F\left(\frac{\eps e^{i\theta}}{\phi(\theta)}\right).
+\]
+The argument differs from $\eps$ by $O(KR/m)$. Propagation for
+$G$ makes this part negligible. On the rest of $[-\pi,\pi]$ the
+Gaussian bound gives $O(m^{-A})$ for any prescribed $A$ by
+choosing $K$ large enough. Hence $H(0)$ is negligible. Divide by
+$\pi_w\asymp m^{-1/2}$ to obtain the assertion for $Q_0$.
+
+\paragraph{From fixed weight to independent.}
+Suppose $\sup_t|Q_t|$ is negligible. On $[-R,2R]$ approximate
+$H$ by a real polynomial $T$ of degree $N=O_A(\log m)$ with
+error at most $m^{-A}$, by the Taylor estimate above. Set
+$B_*=\sup_{[0,R]}|T|$. For each $0\le x\le R$ take
+$t=x/(m-2w)$, admissible for large $m$. Then $S_t$ has mean
+$x$ and variance at most $mt=O(R)$. Bernstein's inequality
+makes the event $|S_t-x|>m^{1/3}$ negligibly rare, uniformly
+in $x$, since $m^{2/3}/R\gg\log m$.
+
+On the good event, put $s=S_t$ and $r=\lfloor x\rfloor$.
+Iterating Markov's polynomial inequality on $[0,R]$ gives
+$\|T^{(j)}\|_\infty\le (2N^2/R)^j B_*$. Taylor expansion at
+$x$, valid even for $s$ just outside the interval, gives
+\[
+ |T(s)-T(x)|\le (e^{2N^2m^{1/3}/R}-1) B_*=o(1)B_* .
+\]
+Also $\pi_{w+r}/\pi_{w+s}=1+o(1)$ uniformly. Each adjacent
+ratio $\pi_{j+1}/\pi_j=(m-j)\eps/((j+1)(1-\eps))$ is
+$1+O(R/m)$ here and $m^{1/3}R/m=o(1)$. Thus
+\[
+ \pi_{w+r} a_{w+s}=T(x)+o(1)B_*+O(m^{-A}).
+\]
+Take expectations, bounding the left side on the bad event by
+one. Its full expectation is $\pi_{w+r}Q_t$. Taking the supremum
+over $x$ gives $B_*\le o(1)B_*+O(m^{-A})$ for every fixed $A$.
+Hence $H$ is negligible on $[0,R]$. Propagate to $[-KR,KR]$ and
+sum $H(s)$ over integer shifts there. The omitted part of $P_0$
+is bounded by $\Pr_P(|M-w|>KR)$, below any requested inverse
+power by Hoeffding's inequality with $K$ large enough.
+
+\newpage
+\section{Efficient tests and counterexamples}
+
+\paragraph{Why the supremum is legitimate.}
+Fix an efficient Boolean test and let $\Delta_t$ be its gap under
+the assumed indistinguishable law, after the extra flips.
+Coupling the flips coordinate by coordinate shows that $\Delta_t$
+is $2m$-Lipschitz. If its absolute supremum is at least $m^{-a}$
+infinitely often, take a uniform grid of $2^\ell$ points
+$j/2^{\ell+1}$ for $0\le j<2^\ell$, with $\ell$ the least integer
+such that $2^\ell\ge4m^{a+1}$, increasing $a$ to an integer.
+At least one grid point has gap in modulus at least $m^{-a}/2$.
+
+Draw a grid point uniformly. Test the challenge and independent
+fresh samples from sides 0 and 1, using the same $t$ and fresh
+flips and coins each time. Call the three bits $B,B_0,B_1$.
+Accept with probability
+\[
+                  \frac{1+B(B_0-B_1)}2 .
+\]
+At fixed $t$ the new gap is $\Delta_t^2/2$ by independence.
+Averaging over the grid gives an inverse polynomial gap on the
+same subsequence, a contradiction. This uniform algorithm
+requires neither a maximizing rate nor its sign. Applying the two
+implications on page 8 proves Theorem 2.
+
+\paragraph{Why odd words matter.}
+For the even-weight hyperplane and zero offset, $Y$ has fixed
+parity under $Q$. Under $P$ its distance from uniform is
+$|1-2\eps|^m/2$, since it is uniform conditional on parity.
+This violates both comparisons. Conversely a direct sum of
+length-three repetition codes meets the hypothesis without a
+single unit vector.
+
+\paragraph{A warning specific to c/0042.}
+Against uniform labels, accept when rows one and two agree
+and their labels agree. The rows coincide with probability
+$1/{n\choose k}$. Conditional on coincidence, twice the gap is
+$(1-2\eps)^2$ under $P$ and
+$((m-2w)^2-m)/(m(m-1))$ under $Q$, by sampling two signs
+without replacement in the latter case. Thus both unconditional
+gaps are inverse polynomial for fixed $k$. A negligible-gap
+decision assumption here would fail. This observation neither
+solves search nor contradicts a constant-advantage conjecture.
+
+\newpage
+\section{Relation to earlier work}
+
+Jain, Krenn, Pietrzak and Tentes [3, Definition 2.2,
+Proposition 2.3 and footnote 5] introduced exact LPN. They
+compare decision with exact noise to search with independent
+noise for a uniform dense matrix. Their search task is recovery
+of the planted secret. Conditioning on a central weight gives an
+elementary polynomial loss in one direction.
+
+For the sparse matrix in c/0042 the output may be \emph{any}
+assignment of the required value. Indeed many variables may
+be absent entirely. Theorem 1 compares the very same success
+event in both directions, for each solver. Theorem 2 compares
+two experiments directly, without a search-to-decision step.
+The disjoint-word hypothesis need not hold in the dense setting.
+
+Hair and Sahai [4, Conjectures 4.1 and 4.2 and Theorem 4.4]
+use both a planting assumption and a superlinear-density
+decision assumption with a constant advantage bound. Geier
+and Vasudevan [5, Theorem 4.3 and Corollary 4.5] study
+worst-case decoding or syndrome distinguishing in LPN
+reductions. Neither comparison produces a trapdoor.
+A substantive formulation of the encryption question could ask
+for a reduction to search with a quantitative guarantee in a
+specified regime with evidence of hardness.
+
+\medskip
+{\footnotesize
+\noindent [1] B. Barak.
+\href{https://eprint.iacr.org/2017/365}{The Complexity of Public-Key Cryptography}.
+2017, pp. 6--7 and 20.\par
+\noindent [2] A. Coja-Oghlan and M. Rolvien.
+\href{https://arxiv.org/abs/2610.26300}{The rank of the random $k$-XORSAT matrix beyond satisfiability}.
+2026, Section 1 and references therein.\par
+\noindent [3] A. Jain, S. Krenn, K. Pietrzak and A. Tentes.
+\href{https://eprint.iacr.org/2012/513}{Commitments and Efficient Zero-Knowledge Proofs from Learning Parity with Noise}.
+2012, Section 2.2.\par
+\noindent [4] I. M. Hair and A. Sahai.
+\href{https://arxiv.org/abs/2604.10479v3}{Expanding Codes with Polynomial Stretch}.
+November 30, 2026 revision.\par
+\noindent [5] N. Geier and P. N. Vasudevan.
+\href{https://arxiv.org/abs/2612.04023}{Computational Bernoulli Smoothing and Worst-Case Errors in LPN Reductions}.
+December 2026.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+this note. Independent proof and priority review remain open.}
+\end{document}

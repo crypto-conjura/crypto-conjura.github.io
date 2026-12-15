@@ -240,17 +240,25 @@ def update_page_chips(path, fm):
     return changed
 
 
+def topic_counts(statements):
+    # Match the browsable statements in build_index.py. Archived pages
+    # retain their chips, but their successors count only once.
+    counts = {}
+    for fm in statements:
+        if fm.get("category") == "withdrawn":
+            continue
+        for tp in fm.get("topics") or []:
+            counts[tp] = counts.get(tp, 0) + 1
+    return counts
+
+
 def run(check):
     leaves = {}
     for path in sorted(STATEMENTS_DIR.glob("*/index.qmd")):
         fm = load_frontmatter(path)
         leaves[path] = fm
 
-    counts = {}
-    for fm in leaves.values():
-        for tp in fm.get("topics") or []:
-            counts[tp] = counts.get(tp, 0) + 1
-
+    counts = topic_counts(leaves.values())
     unknown = set(counts) - TOPIC_SLUGS
     if unknown:
         print(f"ERROR: topics in use but not in TOPIC_SLUGS: {sorted(unknown)}", file=sys.stderr)

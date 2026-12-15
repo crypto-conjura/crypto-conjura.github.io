@@ -1,0 +1,456 @@
+\documentclass{aicr-solution}
+\runninghead{HOW MANY KEYS MUST VOLE READ?}
+\hypersetup{pdftitle={How many keys must a VOLE evaluator read?}}
+\begin{document}
+\cjkicker{AICR 0057 AND 0058 \textperiodcentered{} RESEARCH NOTE}
+\cjtitle{How many keys must a VOLE\\evaluator read?}
+
+\noindent In vector oblivious linear evaluation (VOLE), a receiver holds
+a secret multiplier with $q$ possible values.
+In Roy's construction [1], as formulated by Ishai, Krawczyk and
+Rabin [2], the sender uses $q$ independent function keys and the
+receiver all but one. Could an evaluator read fewer by deciding
+which key to try next from the values it has already seen?
+
+\paragraph{Main bound.}
+For independent keys distributed by giving the receiver a subset,
+we obtain sharp expected read counts even with adaptive access and
+nonlinear evaluation. For a single multiplier the sender reads
+at least $q$ distinct keys and the receiver at least $q-1$.
+With $M$ independent multipliers, the bounds grow to $Mq$ and
+$M(q-1)$. The computational bounds allow negligible slack.
+Pages 4--7 give the model, proof and scope. Pages 8--9 separate
+the number of projected blocks from the cost of replicating keys,
+a question raised in [2, Section 6].
+
+\paragraph{Application to the two questions.}
+Both statements allow a small field. Pages 2--3 specialize the
+known four-key construction over $\mathbb F_4/\mathbb F_2$ to
+regular sparse LPN. It gives the proposed query bounds with one
+multiplier per key pair. If the intended distribution refreshes
+the multiplier at each label, the independent-key method hits the
+linear cost above. That version remains open outside this model.
+
+\paragraph{Experiment.}
+Let $K$ be a subfield of $E$, $X\subseteq E$, $q=|X|\ge2$ and $d\ge1$.
+Sample $\Delta$ uniformly in $X$ once. For each new label sample
+independent uniform $u\in K^d$, $v\in E^d$. Give the sender $(u,v)$
+and the receiver $(\Delta,w)$, where $w=v+\Delta u$.
+The joint test compares both outputs to this process.
+With one key exposed, keep its evaluations. Given the sender key use
+one independent uniform $\Delta$ to form all receiver answers.
+Given the receiver key take fresh uniform $u$ per label and return
+$(u,w-\Delta u)$. Cache repeats in every game.
+\newpage
+\section*{Four keys from one sparse LPN distribution}
+
+Boyle et al. [4] explicitly discuss a common VOLE multiplier before
+Remark 4.2. Braun et al. [3, Definitions 9--10, Remark 1 and Section 3]
+distinguish fixed and random multipliers and use a single draw in their
+construction and proof. See also [2, p.~9] on random access. We specify the games on page 1 because the words
+\emph{fresh samples} alone leave this choice unclear. In the receiver game we use
+the multiplier in its exposed key to reverse sample.
+
+If the reverse oracle in [3, Figure 1] draws a new $u$ even on a repeat,
+querying a label twice with the receiver key distinguishes any deterministic
+evaluation with gap $1-|K|^{-d}$. Use distinct labels or cache answers.
+If instead the ideal process refreshes $\Delta$ at every distinct label,
+comparing two scalars rejects the common-scalar construction with gap
+$1-1/q$. Page 7 gives a more general obstruction.
+
+\paragraph{The generator.}
+Take $n=d=4\lambda$, $m=16\lambda$, $t=\lambda$ and, for example,
+$k=\max(3,\lceil\sqrt n\rceil)$. The sole computational assumption is
+the stated hardness for these parameters over $\mathbb F_2$.
+Let $A$ have $m$ independent uniform rows of weight $k$.
+For $s,z$ of $4\lambda$ bits each set
+\[
+ G_A(s,z)=As+e(z).
+\]
+Each successive four bits of $z$ index the single one in a fresh
+length-16 block of $e$. Thus for a uniform seed the public pair
+$(A,G_A(s,z))$ has exactly the regular sparse LPN law.
+This doubles length from $8\lambda$ to $16\lambda$.
+
+\paragraph{The functions.}
+Sample $A$ inside key generation and include it in both keys.
+Use the same $A$ for four independent uniform root seeds, indexed by
+$a\in E=\mathbb F_2[\omega]/(\omega^2+\omega+1)$. In each tree follow
+the $\lambda$ bits of a label, using the indicated half of $G_A$ at
+each step [5]. Output the first $d$ bits of the leaf as $R_a$.
+The sender gets all four roots. The receiver gets a uniform independent
+$\Delta\in E$ and precisely the three roots indexed by $a\ne\Delta$.
+
+All keys have polynomial size and each evaluation traverses at most
+four paths of length $\lambda$. The matrix is genuine public randomness
+generated alongside the keys. There is no external setup assumption.
+The proof assumes hardness at the indicated parameters and makes no
+estimate of their concrete security.
+
+\newpage
+\section*{Security and the two parameter regimes}
+
+\noindent Use $K=\mathbb F_2$. At a label return
+\[
+ u=\sum_a R_a,\qquad v=\sum_a a R_a,\qquad
+ w=\sum_{a\ne\Delta}(a+\Delta)R_a=v+\Delta u .
+\]
+This is [2, Corollary B.1]. For joint security replace all four
+functions by independent random functions. Per coordinate the columns
+$(1,0),(1,1),(1,\omega)$ have binary rank three, giving exactly the
+required uniform $(u,v)$. With the sender key exposed the simulation
+is exact, by independence of $\Delta$. With the receiver key exposed
+replace only $R_\Delta$. The other terms are known and $u$ is now
+uniform per new label, with $v=w-\Delta u$.
+
+\paragraph{Loss.}
+For $Q$ distinct queries and adversary size $B$, replace hidden trees
+level by level from the top. At each level replace child pairs in
+order of first visits to distinct parent prefixes, caching both
+children. A hybrid step embeds one challenge at a fixed visit number.
+That parent has an unused uniform seed independent of $A$ and the
+transcript because earlier levels already use uniform child pairs
+(or it is a hidden root). Defer sampling that seed entirely. Use the
+challenge vector as its two children and the same challenge matrix
+everywhere, including in exposed trees. If the visit never occurs the
+step costs zero. No seed comparison is needed. Simulation, including
+any independent lazy random oracle, has size $\poly(B+Q+\lambda)$.
+
+For strict bounded time, unrank each row modulo $\binom nk$ using
+$\lceil\log_2\binom nk\rceil+2\lambda$ random bits. Changing from
+exact sampling costs at most $16\lambda 2^{-2\lambda}$ per game.
+Thus for sparse LPN advantage $\eta$ at the simulation size the gap is
+at most $4\lambda Q\eta+32\lambda 2^{-2\lambda}$.
+
+For 0057 take $0<\delta<\min(1,\delta')$. At $B=Q=2^{\lambda^\delta}$
+the reduction fits $2^{\lambda^{\delta'}}$, and $\eta\le2^{-\lambda^{\delta'}}$
+gives gap at most $2^{-\lambda^\delta}$ eventually.
+For 0058 take $N=2^{\lfloor\lambda/3\rfloor}$. Polynomial-size
+adversaries issue only polynomially many calls, so ordinary hardness
+suffices even on chosen inputs. For random labels even $N$ calls have
+collision probability at most $N^2/2^{\lambda+1}$.
+This last argument gives no superpolynomial running-time guarantee.
+No hardness assumption on a pseudorandomly generated matrix is used.
+
+\newpage
+\section*{The cost of reading replicated keys}
+
+Fix $M$ distinct public labels in advance. For this theorem give the
+labels \emph{independent} uniform multipliers. Taking $M=1$ covers
+one evaluation with a common multiplier. We count the union of the
+keys read across the batch, so caching is allowed.
+
+\paragraph{Access model.}
+Conditional on public data, the sender has $h$ independent roots
+that can be sampled efficiently from their respective laws.
+A root is one original key, with its entire value returned by a
+read. The receiver has private state independent of the roots
+given the public data, specifying a subset, and copies of those
+roots. There is no further root-dependent information. Both parties
+can identify the public list of root indices. The output types are
+fixed as on page 1. Each
+evaluator may choose reads adaptively. Computing on a root at any
+stage, including preprocessing for the batch, counts as reading it.
+A party knows which roots its algorithm reads. Both evaluation
+algorithms are deterministic given their views. Let $A,B$ be the sets
+read by the sender and receiver, respectively.
+
+\paragraph{Theorem.}
+Set $s=|K|^d$, $D=1-1/s$. Let $\epsilon_0,\epsilon_1$ bound the
+advantages with the sender or receiver key exposed in the reverse
+games of page 1, with independent multipliers across these labels.
+Let $\delta$ bound the real probability of any invalid equation in
+the batch. For an integer $R\ge2$ set $\rho=\epsilon_0+R\delta$.
+There exists $a\le\mathbb E|A|$ such that
+\[
+\begin{split}
+ M(1-1/R)(D-\epsilon_1)&\le Da/q+hM\rho,\\
+ \mathbb E|A\cap B|&\ge(1-1/q)a-h\rho .
+\end{split}
+\]
+The tests use $M$ queries and polynomial work in the parameters
+and $R$. In the perfect case let $R$ tend to infinity. This gives
+$\mathbb E|A|\ge Mq$ and $\mathbb E|A\cap B|\ge M(q-1)$.
+In particular the latter counts roots read by \emph{both} parties.
+
+The result concerns independent roots. A correlated compressed
+key, a punctured key with internal nodes, or a cache supplied as
+additional information may fall outside the model.
+
+\newpage
+\section*{Why unread keys must matter}
+
+\paragraph{Receiver test.}
+Run the receiver for all labels, recording its state and the sequence
+of addresses and answers read. Condition on the public data, state
+and this transcript. The unread roots retain their independent laws.
+Indeed any completion matching the answers follows exactly the same
+path. This also holds when the exposed receiver key contains unused
+root copies, since the test deliberately ignores those values.
+
+Keep the read roots, redraw every other root independently and
+run the sender. For label $\ell$, compare this new $u_\ell$ to
+the corresponding vector in the answer to the receiver's reverse
+game. In the ideal game they agree with probability $1/s$.
+In the real game the two completions therefore disagree with
+probability at least $D-\epsilon_1$.
+
+\paragraph{One root at a time.}
+Interpolate by replacing the unread roots in index order. A change
+between the endpoints requires a change at some step. Conditional
+on the same transcript, the starting vector of roots at each step
+has the original conditional law. No assumption on the sender's
+read order is needed. If $p_{i\ell}$ is the unconditional probability
+that $i\notin B$ and redrawing root $i$ alone changes $u_\ell$, then
+\[
+            \sum_i p_{i\ell}\ge D-\epsilon_1 .
+\]
+
+\paragraph{An observable score.}
+For a fixed $i$, form $R$ variants of the sender roots, keeping the
+original and drawing $R-1$ independent replacements of root $i$.
+For label $\ell$ let $z_{i\ell}$ be the fraction of the $R^2$
+ordered pairs, including the diagonal, with different $u_\ell$.
+Write $z_i=\sum_\ell z_{i\ell}$. For each off-diagonal pair the
+redraw law is the same, since reading $i$ for the first time
+cannot depend on its value. Consequently
+\[
+ \sum_i\mathbb E[1_{i\notin B}z_i]
+   =(1-1/R)\sum_{i,\ell}p_{i\ell}
+   \ge M(1-1/R)(D-\epsilon_1).
+\]
+
+\newpage
+\section*{What a change reveals}
+
+Let $J_i$ consist of the labels where $u_\ell$ varies across the
+$R$ variants. Call $i$ active if $J_i$ is nonempty. Put
+$a_i=\Pr[i\text{ active}]$ and $a=\sum_i a_i$.
+Activity implies $i\in A$, since skipping that root on the original
+input leaves the entire sender computation unchanged on all variants.
+
+\paragraph{Sender tests.}
+For each $\ell\in J_i$ take the first two variants differing in
+$u_\ell$ and the first differing coordinate $j$. Predict
+\[
+    \widehat\Delta_\ell=(v_{\ell j}-v'_{\ell j})/
+                                       (u'_{\ell j}-u_{\ell j}).
+\]
+Accept if active and all predictions are correct. Also consider
+the same test weighted by $z_i/M$. Its gap is bounded by
+$\epsilon_0$ since this score averages Boolean tests over a label
+and an ordered pair of variants.
+
+In the ideal game the predictions are fixed before seeing the
+independent uniform scalars. For $k=|J_i|>0$, simultaneous success
+has probability $q^{-k}$. For each label the score is one minus
+the sum of squared empirical frequencies, hence at most $D$.
+Therefore $z_i q^{-k}\le D k q^{-k}\le D/q$ since
+$k\le2^{k-1}\le q^{k-1}$.
+
+In the real game, if $i\notin B$, all receiver answers stay fixed
+when that root changes. Every active prediction is forced by the
+two correctness equations, except if a variant fails. Each variant
+has the correct marginal law when receiver copies are changed
+consistently. Their total failure probability is at most $R\delta$.
+The two test bounds give
+\[
+\begin{split}
+  a_i-\Pr[i\in A\cap B]&\le a_i/q+\rho,\\
+  \mathbb E[1_{i\notin B}z_i]&\le D a_i/q+M\rho .
+\end{split}
+\]
+Sum over $i$ and use page 5 to prove the theorem. \hfill$\square$
+
+\newpage
+\section*{Consequences and limits}
+
+\paragraph{Polynomial security.}
+For polynomial $h,M,q$ and negligible advantages and correctness
+error for every polynomial-size test, $D\ge1/2$ gives
+\[
+  \mathbb E|A|\ge Mq-\operatorname{negl}(\lambda),\qquad
+  \mathbb E|B|\ge M(q-1)-\operatorname{negl}(\lambda).
+\]
+Indeed for any desired inverse polynomial precision first take
+$R$ to be a sufficiently large polynomial so that $Mq/R$ is
+smaller than half that precision. Then the remaining terms are
+negligible for that particular test. For superpolynomial $q$,
+already $M=1$, $R=2$ excludes polynomial $h$.
+
+\paragraph{One multiplier or many.}
+For one scalar, the formula on page 3 works over $E=\mathbb F_{2^r}$
+and $K=\mathbb F_2$ with $q=|E|$ roots. The binary vectors
+$(1,a)$ span $\mathbb F_2\times E$, by using $0$ and a basis.
+For a single slot, independent uniform root values give perfect
+privacy and correctness by the same rank and hidden-root arguments.
+They attain both counts. For many labels sharing a multiplier,
+independent pseudorandom functions give computational security. For $M$ specified slots with independent
+scalars use $M$ independent copies.
+
+In contrast, independent scalars on every fresh label are impossible
+with polynomially many independent roots and security for all polynomial
+query counts. Choose $M=h+1$. For public random labels, run the
+same tests on the sampled batch. Average the argument over distinct
+batches. Aborting on repeats costs at most
+$\binom M2 2^{-\lambda}$ per game for uniform $\lambda$-bit labels.
+The inequalities then hold up to negligible errors for polynomial $M$.
+
+\paragraph{Several lines sharing a slope.}
+If the sender gives the same $u$ with $b$ masks and the receiver
+gets $b$ equations with independent multipliers, a single change
+of $u$ predicts all $b$ multipliers. With the corresponding reverse
+games, replace $q$ by $q^b$ throughout. This explains the
+exponential cost for a block retaining all individual line values
+as in [2, Section 4.2]. It leaves open what is possible if only a
+sum of product shares must be delivered.
+\newpage
+\section*{Few coordinates can still cost many keys}
+
+Consider a perfect projection reduction as in [2, Definitions 2.3, 2.6
+and Section 3]. Sample subsets $(S,T)$ of the source parties independently
+of a uniform codeword $c$ from a finite linear space $C$.
+Each party sees a specified block of coordinates, possibly overlapping.
+The two views are $(S,c_S)$ and $(T,c_T)$, where subscripts collect
+the indicated blocks. Arbitrary deterministic local functions produce
+the two VOLE outputs on page 1 for a single vector of length $d$.
+Perfect simulation implies that $\Delta$ is uniform given the first
+view and $u$ is uniform given the second. Indeed each is independent
+of the opposite target share, from which that view can be simulated.
+
+
+\paragraph{An antichain.}
+For fixed $S$, fix any possible sender view. For each scalar $x$
+choose a compatible word $c_x$ and receiver subset $T_x$ giving $x$.
+If $T_x\subseteq T_y$ for distinct $x,y$, take any word $b$ agreeing
+with $c_y$ on $T_y$. Then $b+c_x-c_y$ agrees with $c_x$ on $T_x$
+and has the same sender view as $b$. The two fixed receiver outputs
+would determine $u$ by subtraction throughout the $T_y$ fiber,
+contradicting receiver privacy. Hence these sets form an antichain.
+A random permutation of $n$ source positions has at most one as a
+prefix set, so $q\le\binom n{\lfloor n/2\rfloor}$.  Indeed the prefix probability for a
+set of size $k$ is $1/\binom nk$, minimized at the middle layer.
+
+\paragraph{Equality in the block count.}
+For $E=\mathbb F_{2^r}$, $X=E$, $K=\mathbb F_2$ the minimum
+number of blocks is the least $n$ with
+$\binom{n}{\lfloor n/2\rfloor}\ge q$. Choose $q$ distinct middle
+layer sets $T_a$ and one independent uniform $R_a\in K^d$ per scalar.
+Block $j$ contains the $R_a$ for which $j\notin T_a$.
+These are projections of the full product space.
+The sender gets all blocks. The receiver taking $T_x$ gets exactly
+the roots other than $R_x$, since no other $T_a$ contains $T_x$.
+Apply page 3. To simulate either view, sample roots uniformly subject
+to the corresponding linear output equations and repeat entries at
+their prescribed locations. This works by the uniformity and
+independence proved on pages 3 and 7.
+
+For $q=256$ this takes eleven blocks, since
+$\binom{10}5=252$ and $\binom{11}5=462$. Blocks can be large.
+The sender still reads 256 independent roots and the receiver 255.
+This illustrates why counting only the projected blocks gives a
+different answer from counting the independent keys.
+
+\newpage
+\section*{When the sender projection is random}
+
+Let $V_i\le C$ be a finite family of nonzero subspaces. For each
+possible $T$ suppose the $V_i$ vanishing on $T$ span the kernel of
+the receiver projection. Count in $h(S)$ the subspaces with nonzero
+projection on $S$. Let $L$ count the possible sender subsets. Then
+\[
+       \boxed{\quad (1-1/s)\,\mathbb E h(S)\ \ge\ q(1-L/s).\quad}
+\]
+Thus a fixed sender needs at least $q$ visible directions, including
+when $d=1$. For variable $S$ the \emph{total} is at least $q$ by
+integrality if $s-1>q(L-1)$. With $n$ source parties, $L\le2^n$.
+
+\paragraph{One direction.}
+For each $i$ add an independent uniform element of $V_i$ to $c$.
+If the sender output changes from $(u,v)$ to $(u',v')$ with $u'\ne u$,
+predict $\Delta$ by $(v_j-v'_j)/(u'_j-u_j)$ at the first differing
+coordinate. If $i$ is invisible on $T$, correctness forces this
+prediction to be right since the receiver view stays fixed.
+
+The prediction uses only the sender view and fresh coins. Its chance of
+being made and correct is at most $1/q$ times its chance of being made.
+Given $S$ and the coset of $V_i$, the old and new codewords are
+independent uniform points of the coset. Two draws of an $s$-valued
+variable agree with probability at least $1/s$. Invisible changes on
+$S$ never make a prediction. Hence the expected number of changes in
+$u$ along directions invisible on $T$ is at most
+$(1-1/s)\mathbb E h(S)/q$.
+
+\paragraph{All invisible directions.}
+Add these independent shifts successively. Given $S,T,c_T$, the final
+word is an independent uniform completion by spanning. Indeed the
+addition map from the product of invisible subspaces onto the kernel
+is linear with equal-size fibers. Its uniform output erases the starting
+point inside the fiber. Every step
+starts with a uniform completion, so the union bound charges at most
+the expected count just bounded. Conversely fix the receiver view.
+For any possible $S$ of conditional mass $a>0$, no value of $u$
+has conditional probability above $1/(sa)$ given also $S$, by receiver
+privacy. Two independent completions with this $S$ therefore agree
+on $u$ with probability at most $1/(sa)$. Averaging gives at most
+$L/s$, proving the claim.
+
+This applies to the minimal-support construction [2, Corollary 2.1]
+and its block version under [2, Theorem B.1]. There each visible
+direction contributes one independent PRF key to the sender. For
+ordinary coordinates, minimal words avoiding $T$ span the kernel
+by repeatedly canceling a supported coordinate using a minimal word
+inside the remaining support. For blocks the required spanning is an
+explicit hypothesis in [2].
+
+\newpage
+\section*{Scope and references}
+
+\noindent The sparse LPN specialization gives existence under the
+common-multiplier convention. The construction belongs to [1,2].
+The quantitative reduction does not improve the speed of [3].
+Our proposed contribution to the cost question in [2] concerns
+distinct independent keys read. It applies even when evaluations
+branch on earlier answers. The compressed setup in [2, Remark 4.3]
+can give the sender a single root and the receiver a punctured key.
+Such correlated information lies outside the read model on page 4.
+
+The block count on page 8 uses perfect simulation with a fixed
+sender projection. Page 9 allows correlated choices of sender and
+receiver projections and counts visible generating subspaces.
+It makes no computational claim for arbitrary key distributions.
+
+\paragraph{Verification.}
+The accompanying Lean file checks the antichain obstruction, the
+finite replacement count under permutation hypotheses, the empirical
+inequality and the arithmetic of the prediction and summation bounds.
+The model, oracle games and security reductions are written proofs.
+
+\medskip
+{\small
+\noindent [1] L. Roy.
+\href{https://eprint.iacr.org/2022/192}{SoftSpokenOT}.
+CRYPTO 2022. See also the attribution in [2, Section 4.1].\par
+\smallskip
+\noindent [2] Y. Ishai, H. Krawczyk and T. Rabin.
+\href{https://eprint.iacr.org/2026/1355}{Compressing Correlations via
+Secret Replication}. ITC 2026. Numbering follows the full version of
+1 July 2026, especially Corollaries 4.1 and B.1 and Section 6.\par
+\smallskip
+\noindent [3] L. Braun, G. Couteau, K. Melissaris, M. Riahinia and
+E. Sadeghi. \href{https://eprint.iacr.org/2025/1644}{Fast Pseudorandom
+Correlation Functions from Sparse LPN}. ASIACRYPT 2025.
+See the two questions on p. 10 of the 12 January 2026 revision.\par
+\smallskip
+\noindent [4] E. Boyle, G. Couteau, N. Gilboa, Y. Ishai, L. Kohl and
+P. Scholl. \href{https://eprint.iacr.org/2020/1417}{Correlated Pseudorandom
+Functions from Variable-Density LPN}. FOCS 2020.\par
+\smallskip
+\noindent [5] O. Goldreich, S. Goldwasser and S. Micali.
+\href{https://doi.org/10.1145/6490.6503}{How to Construct Random
+Functions}. JACM 33(4), 1986.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the investigation. OpenAI Codex
+developed the specialization and lower bound arguments. Independent
+review and a full priority check remain open.}
+\end{document}

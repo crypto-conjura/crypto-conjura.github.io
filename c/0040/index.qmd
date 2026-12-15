@@ -22,16 +22,16 @@ difficulty:
   note: "The source paper itself reports that existing proofs of work built from fine-grained hardness assumptions fall short of the subexponential soundness this needs, and that the standard workaround -- complexity leveraging, raising the security parameter to compensate -- fails structurally here because it raises the honest solving cost by the same factor. So this is not a gap current techniques are close to closing; it asks for a function family and a fine-grained hypothesis nobody has proposed together, with a lossless (no loss in the exponent) multi-instance hardness guarantee that standard amplification arguments do not generally deliver."
   by: ai
 status_summary: >-
-  Open: whether there exists a function family, and a standard fine-grained hardness
-  hypothesis (the paper suggests NSETH as an example), for which solving $t$ independent
-  instances requires resources within a subexponentially small factor of solving them one at
-  a time, with no loss in the exponent. The source reduces its permissionless consensus
-  protocol to exactly this statement and leaves it unconstructed.
-status_updated: 2026-08-19
+  Open. A proposed necessary condition relates the target error
+  to the cost and success of single-instance strategies. For
+  independent Boolean decision trees it gives the success exponent
+  under a shared query budget.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Ben-David and Blais, Direct Product Theorems for Randomized Query Complexity, FOCS 2025, Lemma 5", url: "https://arxiv.org/abs/2512.08268"}
   - {cite: "Abram, Ball, Garay, Kiayias, Permissionless Consensus from a Common Random String, Cryptology ePrint Archive, Report 2026/1179; abridged version to appear in Proc. CRYPTO 2026", url: "https://eprint.iacr.org/2026/1179"}
 tags: [iog]
 revision: 1
@@ -69,9 +69,19 @@ The source names NSETH only as an example — "assuming, say, NSETH" — rather 
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean lemmas](lean/Crossing.lean) · [Finite checks](check.py)
 
-Open. The source supplies no candidate function or partial construction anywhere — its remaining sections and appendices are proofs of its own theorems (background definitions and the security proofs of Theorems 1, 2 and 6), not attempts at this statement. Its only remark toward feasibility is that the ad hoc puzzles already deployed in practice are "likely to satisfy" the requirement, offered without argument.
+**The conjecture remains open.** The note gives a necessary test for any proposed family. A fast strategy on some inputs can leave time for a slower one on others. Section 5 gives a menu where sharing the budget changes the all-correct probability from $2^{-10t}$ to $2^{-5t}$ for even $t$.
+
+**Fixed budget.** For a finite menu of independent single-instance strategies let $p_i(c)$ be the probability that strategy $i$ succeeds at cost $c$. Suppose one choice succeeds with probability at least $p>0$ at zero extra cost. For a mean budget $b$ define
+$$H(b)=\inf_{u\ge0}2^{ub}\max_i\sum_c p_i(c)2^{-uc}.$$
+Every fixed schedule has probability at most $H(b)^t$ of getting all $t$ answers right within cost $tb$. For some pair of strategies, choosing the number of initial copies of the first strategy uniformly from $0,\ldots,t-1$ and using the second strategy on the rest achieves at least $pH(b)^t/(4t)$. The factor $p/t$ is sharp up to constants for general menus.
+
+**Application to c/0040.** A uniform solver can also sample the two strategies. Section 4 obtains a necessary condition averaged over the shared preprocessing data, provided the menu and timer can be implemented within the stated budget. The calculation charges for scheduling, input, output and interruption. It needs no resolution oracle.
+
+**Independent decision trees.** [Ben-David and Blais, Lemma 5](https://arxiv.org/pdf/2512.08268#page=8) prove that maximum discounted success multiplies across independent Boolean query problems. In this model their theorem supplies the upper bound even under interleaving. The proposed converse gives the matching exponential rate under a hard budget. This argument gives no such upper bound for arbitrary running time.
+
+Lean checks the closed-cover step, the crossing event, the weighted union bound and the conditional estimate. The discount calculation, construction of the closed sets and model comparison are informal.
 
 **Why the easy fixes don't work.** Complexity leveraging — raising the puzzle's security parameter in proportion to the number of reused instances $t$ — fails because it raises the *honest* solving cost by the same factor, defeating the purpose of a puzzle whose whole point is to be cheap to generate once and reused. The source states plainly that existing proofs of work from fine-grained hardness assumptions do not reach the subexponential soundness this needs.
 
@@ -85,6 +95,7 @@ This is a hardness-amplification question dressed as a consensus-protocol requir
 
 ## Open obligations
 
+- [ ] Check the common discount argument and the timing assumptions in Section 4 of the note.
 - [ ] Construct a function family and challenge sampler that is $(d_0,d_1,\beta,\epsilon)$-moderately hard with $\epsilon(t,\lambda) = 2^{-t\cdot n(\lambda)^\gamma}$, under NSETH or another standard fine-grained hardness hypothesis.
 - [ ] Determine whether any of the ad hoc puzzles already deployed in practice (as the source suggests) can be proved to satisfy this property under a stated hypothesis, rather than merely conjectured to.
 - [ ] Settle whether a *tight* version — the per-instance bound $2^{-n(\lambda)^\gamma}$ itself achievable, not just an upper bound on multi-instance success — is also obtainable.

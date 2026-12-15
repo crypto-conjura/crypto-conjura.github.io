@@ -1,0 +1,215 @@
+\documentclass{aicr-solution}
+\runninghead{WHICH FIRST REPLIES CAN BE COMPLETED?}
+\hypersetup{pdftitle={Which first replies can be completed?}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\FS}{Fiat--Shamir}
+\begin{document}
+\cjkicker{AICR 0092 \textperiodcentered{} FOUR-MESSAGE CASE}
+\cjtitle{Which first replies can be completed?}
+
+\noindent Can a prover benefit from seeing a public challenge before
+choosing its first reply? In four messages, a useful quantity is the
+fraction of replies for which \emph{some} final answer would work on
+the hidden challenge. Finding such an answer can be arbitrarily hard.
+
+\paragraph{Setting.}
+Take a public-coin argument with independent uniform verifier
+messages $b,y$ and deterministic verification. The order is
+$b,z,y,w$. For a fixed false instance $x$, let $z$ denote the first
+prover reply. Allow arbitrary polynomial lengths. Assume perfect
+completeness. Use the polynomial security regime in Kalai,
+Vaikuntanathan and Zhang [1]. We use two consequences of their
+Definition 4.2, with a residual error strictly below one.
+\begin{itemize}[leftmargin=1.2em,nosep,label=$\bullet$]
+\item For any efficient first stage $z=S(b)$, the probability
+over $b$ and its coins that \emph{any} $w$ is accepted at
+$(b,z,T(b))$ is negligible. Only the last prover message remains,
+so one accepting answer gives conditional error one.
+\item The pairs $(b,T(b))$ and $(b,y)$ are computationally
+indistinguishable. We never compute $T$ given $b$.
+\end{itemize}
+The source further requires straight-line reductions. The first
+condition by itself does not imply the second. See the separate
+definition check for 0092. In particular, mere existence of a
+special pair gives no reason to replace the actual pair by it.
+
+\paragraph{Proposed sufficient condition.}
+For each $b$ form the set
+\[
+ R_b=\{z\in\bits^n:\exists w,\ V(x,b,z,T(b),w)=1\}.
+\]
+Suppose, except with negligible probability over $b$, the Boolean
+indicator of $R_b$ has degree $O(\log\kappa)$ over $\mathbb F_2$.
+Then the protocol admits a sound \FS{} instantiation in the
+existential sense of [1, Section 1.2.2]. Independent random constant
+functions suffice. The criterion must hold uniformly for every
+false instance for nonadaptive soundness. Page 2 gives the
+adaptive version. Page 4 gives the limitation even for sound
+arguments satisfying the full definition.
+
+\paragraph{A necessary feature of a counterexample.}
+Suppose no hash family works. Then even revealing two independent
+uniform challenges must allow non-negligible false acceptance.
+On a noticeable fraction of hidden pairs, an efficient prover
+given the pair must be able to complete a first reply, although
+any efficient algorithm given $b$ alone has negligible probability
+of selecting even a completable reply. The estimate on page 2
+quantifies how sparse those replies must be.
+
+\newpage
+\section*{The probability bound}
+
+Let $\epsilon$ be the probability that a uniformly sampled $z$
+belongs to $R_b$, averaging over $b$. Reject malformed encodings.
+For any efficient non-interactive prover let $\delta$ be the
+distinguishing advantage of the test below. Suppose that outside
+an event of probability $\eta$ each nonempty $R_b$ occupies
+at least a fraction $\rho>0$ of all replies. Then
+\[
+ \Pr[\text{false acceptance with public constants}]
+            \ \le\ \delta+\eta+\epsilon/\rho .
+\]
+
+\paragraph{Proof.}
+Use the two uniform constants $b,y$ themselves as the descriptions
+of the hash functions for the two verifier turns. The test on a
+pair runs the non-interactive prover with exactly these descriptions
+and verifies its transcript, including consistency with the pair.
+Changing the second value to $T(b)$ costs at most $\delta$.
+On this distribution success requires $R_b\ne\varnothing$.
+Off the exceptional event,
+\[
+     \mathrm{1}_{R_b\ne\varnothing}
+           \ \le\ |R_b|/(2^n\rho).
+\]
+Average over $b$. Uniform guessing before seeing $T(b)$ is an
+efficient first stage, so $\epsilon$ is negligible. No search for
+$w$ and no test of membership in $R_b$ occurs in the reduction.
+Perfect completeness is preserved by the uniform constants.
+
+\paragraph{Conversely.}
+Let $p$ be ordinary false acceptance with constant functions.
+For \emph{any} $\rho>0$, the probability that the test succeeds on
+the hidden pair \emph{and} $0<|R_b|/2^n<\rho$ is at least
+\[
+                     p-\delta-\epsilon/\rho .
+\]
+Indeed the probability of density at least $\rho$ is bounded by
+$\epsilon/\rho$. This applies for every inverse-polynomial threshold
+even without a degree assumption. The bound uses the same test
+for all thresholds.
+
+\paragraph{Quantifiers.}
+For nonadaptive soundness fix any sequence of false instances
+of allowed length and hardwire them into the circuits, as permitted
+by the size bounds in [1]. For adaptive soundness include $x$ in
+the fixed-width first reply $z$. Define membership in $R_b$ to
+require $x\notin L$ and existence of an accepting answer. Require
+the density bound on this joint set. The test must also recognize
+false instances efficiently, for example if $L$ is in P. The
+nonadaptive proof does not require this recognition.
+
+\paragraph{Other samplers.}
+The same argument works if an efficient sampler on input $b$
+replaces the uniform choice. Replace the density by that sampler's
+probability of hitting the set whenever it is nonempty, outside
+the exceptional event. A polynomial list meeting every such set
+is one example, if efficiently produced from $b$ alone.
+
+\newpage
+\section*{What makes the criterion usable?}
+
+\paragraph{Low degree after projection.}
+A nonzero Boolean multilinear polynomial of degree $d$ has
+relative weight at least $2^{-d}$. This is the classical minimum
+distance bound for Reed--Muller codes [2]. Fix a degree-$d$
+monomial. Under every assignment outside it, the coefficient of
+that monomial stays one by maximality. The parity of the values on
+this $d$-dimensional subcube is therefore one. Each such subcube
+contains a one. Page 2 now applies with $\rho=2^{-d}$.
+
+It suffices even that each nonempty set contain the support of
+some nonzero polynomial of degree at most $d$. No efficient way
+to obtain the polynomial is needed. For instance, a nonempty
+affine subspace of codimension at most $d$ inside the set suffices,
+by multiplying the indicators of its defining equations.
+
+\paragraph{An algebraic check.}
+Suppose that after fixing $b$, the hidden challenge and an auxiliary
+part $s$ of the final reply, eligibility of $z$ reduces to
+\[
+             \exists r,\quad A z+B r=c
+\]
+over $\mathbb F_2$, possibly with an additional check on $s$ alone.
+The image of $A$ modulo the image of $B$ has dimension
+$\operatorname{rank}[A\ B]-\operatorname{rank}B$.
+If this is at most $d$ for every allowed $s$, any one successful
+$s$ contributes an affine subspace of codimension at most $d$.
+There may be exponentially many choices of $s$.
+
+Bounding degree separately for each answer is unsafe. If answer
+zero requires $z_1=1$ and answer one requires $z_2z_3=1$, the
+union has polynomial $z_1+z_2z_3+z_1z_2z_3$, of degree three.
+
+\paragraph{Public tables.}
+For the second hash, even $m$ independent uniform public values
+and any efficient choice among them work for polynomial $m$.
+Embed a given uniform constant in a random slot, sample the rest,
+run the table prover and keep a successful transcript when its
+selected slot is the embedded one. The slot is independent of the
+whole displayed table. Success is divided by $m$. This permits
+transcript-dependent selection. Use a uniform constant for the
+first turn, or give it a separate independent table with a fixed
+first index.
+
+\newpage
+\section*{A limitation of the choice of hash}
+
+Assume two efficiently samplable distributions $(b,T(b))$ and
+$(b,y)$ are indistinguishable to polynomial-size circuits, with
+$b,y$ independent uniform $\kappa$-bit strings in the latter and
+$T$ a deterministic map. This is a decisional assumption as in [1].
+Let $\log\kappa\ll d\le\kappa$, with $d/\log\kappa\to\infty$
+and $d$ efficiently specified. Write $u_{[d]}$ for the first $d$ bits.
+
+Take $L$ to be strings beginning in one. After $b$ the prover
+sends $(x,z)$ with $z$ of length $d$. After $y$ it sends an empty
+answer. Accept a well-formed transcript if $x\in L$ or $z=y_{[d]}$.
+Completeness is perfect. Interactive error is at most $2^{-d}$.
+
+\paragraph{Full SSS.}
+On the special pair, a bad first stage must choose a false $x$
+and predict $T(b)_{[d]}$. Given either pair, send its messages in
+order in a single interaction. Test falsity and equality. The
+ordinary probability is at most $2^{-d}$, so non-negligible hidden
+success distinguishes the pair. The last reply is empty. For the
+second property simply pass the input pair directly to the distinguisher.
+Both reductions are straight-line with the same assumption.
+For fixed false $x$, $R_b$ is a singleton of degree $d$ and weight
+exactly $2^{-d}$.
+
+\paragraph{Tables can fail.}
+Fix $x=0$. Suppose that, given $b$ and independent public
+parameters, the index $I(z)$ is fixed before sampling the $m$ table
+entries $Y_j$. A prover can try $z=(Y_j)_{[d]}$ for each $j$.
+Writing $p_j=\Pr_{z}[I(z)=j]$ for uniform $z$, its success is
+\[
+ 1-\prod_{j=1}^m(1-p_j)\ \ge\ 1-e^{-1}.
+\]
+Indeed these events use independent entries and $\sum_jp_j=1$.
+Constants fail with probability one. Yet the hash
+$h_r(z)=r\oplus(z\,\|\,0^{\kappa-d})$ for uniform $r$ has error
+$2^{-d}$ since success requires $r_{[d]}=0$. Use the
+constant rule for first queries and the masked rule for second
+queries in the same family, with independent keys. This limits
+the table method and leaves Conjecture 1.3 open.
+
+{\scriptsize
+[1] Y. T. Kalai, V. Vaikuntanathan and R. Y. Zhang.
+\href{https://eprint.iacr.org/2021/788}{Somewhere Statistical Soundness,
+Post-Quantum Security, and SNARGs}, 2021, Sections 1.2.2 and 4.1.\par
+[2] P. Hatami and M. Tulsiani.
+\href{https://home.ttic.edu/~madhurt/Papers/rm-decoding.pdf\#page=2}{Approximate Local Decoding of Cubic Reed--Muller Codes Beyond the List Decoding Radius}, 2017, p.~2.\par
+Local research draft. Sarvesh Kapre directed the research.
+OpenAI Codex developed the argument. Review and priority checks remain open.}
+\end{document}

@@ -1,0 +1,189 @@
+\documentclass{aicr-solution}
+\runninghead{THREE MOVES FROM DISCRETE LOG}
+\hypersetup{pdftitle={Three moves from discrete log and the correctness clause}}
+\newcommand{\Zp}{\mathbb Z_p}
+\newcommand{\GG}{\mathbb G}
+\newcommand{\Adv}{\mathrm{Adv}}
+\begin{document}
+\cjkicker{AICR 0014 \textperiodcentered{} SOURCE COMPARISON}
+\cjtitle{Three moves from discrete log\\and the correctness clause}
+
+\noindent Chairattana-Apirom, Reichle and Tessaro [1] give the
+three-move blind signature sought in 0014. Their Theorems 5.3--5.5
+give negligible correctness error, one-more strong unforgeability
+under discrete log (DL) and statistical blindness in the random
+oracle model. This is the prior construction for the web statement
+under the group-input convention below.
+
+The linked statement PDF requires success with probability one for
+every honestly generated parameter and key pair. We apply the
+witness fallback of Bobolz et al. [2, p.~38] to that stronger
+reading. Pages 2--3 check the proof system, including adaptive
+requests. Page 4 compares the security games. This is a proposed
+adaptation. The fallback can disclose a witness on a rare event.
+
+\paragraph{What a hash query can contain.}
+As in [3, Definition 2.2], allow opaque group elements as fields
+of a hash input, alongside bits. Use an injective canonical encoding
+of this tuple at the interface. The algorithms can pass group
+elements through without inspecting their representations. The
+adversary sees the actual representations. No generic or algebraic
+restriction on the adversary is used. If the bit-string syntax of
+0014 forbids even passing group fields into the hash interface,
+this comparison leaves that interpretation open.
+
+\paragraph{One scheme for all generators.}
+Fix a single public value $a$ of the common information in [1].
+Use the same Figures 9--10 for every prime-order group in 0014,
+with $n=\lceil\log_2 p\rceil=\Theta(\lambda)$. Replace the only
+needed value $H_{\rm pb}(a)$ by $n+1$ independent uniform group
+elements sampled at setup. In both security games the reduction
+simply queries that public value and includes it in the parameters.
+The original setup and key generation ignore this vector. Its law
+is exact. Thus no hash needs group-valued output. The three
+messages remain signer, user, signer.
+
+\newpage
+\section*{Where perfect correctness enters}
+
+In [1, Section 6] the group equations and all three blinded
+transcripts verify identically. Only the non-interactive proof
+$\Pi_{\rm sle}$ can fail. Write $R=R_{\rm sle}$ and
+$\widehat R=R\cup R_{\rm zero}$ as in [1, Section 5.1].
+Equations (11)--(13) give the check for $R$ using a witness of
+six scalars. Use the given generator $G$ throughout and reject
+ill-formed statements. In particular $G$ is nonzero.
+
+\paragraph{Fixing the trial budget.}
+Use the verifier of [1, Lemma 5.2] with challenge space $\Zp$,
+one hash bit per trial and $r=n$ repetitions. We specify a cap
+\[
+                  L=2^{1+\lceil\log_2 n\rceil}
+\]
+\emph{per repetition}. Thus $2n\le L\le 4n$. For small orders
+where $L>p$ or $p<16$, allow only the witness form below.
+This affects finitely many parameters in each family.
+
+Form the $r$ independent commitments $A=(A_1,\ldots,A_r)$
+first. In coordinate $i$, try up to $L$ different challenges $c$
+in uniform random order. For response $z$, accept the first with
+hash bit zero at $(x,A,i,c,z)$, using the entire vector $A$ as
+in [4, Appendix C]. Fail if any coordinate runs out of trials.
+Under a fresh oracle each coordinate fails with probability
+$2^{-L}$, since the tested inputs are distinct.
+
+\paragraph{The fallback of [2].}
+Run the prover on a valid pair $(x,w)$. If the resulting proof
+$\pi$ passes its deterministic check, return $(0,\pi)$. Otherwise
+return $(1,w)$. Verify a canonical first form by the original
+verifier, a second form by checking $R(x,w)$, and reject other
+forms. Include the entire tagged proof in the outer challenge
+hash. The second form always verifies for honest witnesses, even
+for a fixed oracle on which every trial fails.
+
+\paragraph{Extraction.}
+In [1, Definition 3.24], forward first-form queries to the original
+verification or extraction oracle. The verifier is unchanged, so
+Lemma 5.2 applies. On a valid second form the extractor reads $w$,
+which satisfies $\widehat R$. This branch has identical answers
+in both games even for proofs supplied by an arbitrary prover.
+
+\newpage
+\section*{The adaptive simulation bound}
+
+For the real and simulated proof oracles of [1, Definition 3.23],
+reject invalid requests in both games. With at most $m$ requests
+and $q$ direct proof-hash queries, the following upper bound on
+distinguishing advantage suffices in the uniform sampling model:
+\[
+ \frac{mq+\binom m2}{p^r}
+       +mr\left(2^{-L}+\frac{1}{2\sqrt p}\right).
+\]
+
+\paragraph{Reuse of a prefix.}
+Fix the history and the next valid request $(x,w)$. In Figure 8
+and (13) of [1], the first group component of each commitment is
+$uG+vV$ for fresh independent uniform $u,v\in\Zp$. Thus any
+fixed vector $A$ has probability at most $p^{-r}$.
+Every proof query and local verification for one request uses
+a single prefix $(x,A)$. Before request $j$ at most $q+j-1$
+prefixes have been touched. Charge a collision in full and sum
+over $j$. No separate salt is needed. The same estimate applies
+to simulated commitments by honest-verifier zero knowledge.
+
+\paragraph{One fresh coordinate.}
+Fix $A$ and the honest commitment coins. Each $c\in\Zp$ has one
+honest response $z(c)$. Of the $p$ associated hash bits let $S$
+count the zeros. In a fresh table $S$ is binomial with parameters
+$p,1/2$. Couple the capped search to a full random ordering of
+all challenges, using the same first $L$ entries. A disagreement
+costs at most $2^{-L}$. Given the table, the full search chooses
+a uniform zero if one exists and otherwise fails.
+
+Instead choose $c$ uniformly and set its bit to zero. Conditional
+on the resulting table, $c$ is again uniform among its zeros.
+The table now has density $2S/p$ relative to a fresh table, by
+counting the possible forced positions. Hence the joint distance,
+including the all-ones event, is
+\[
+ \tfrac12\,\mathbb E|2S/p-1|\le 1/(2\sqrt p).
+\]
+The simulated proof uses independent honest-verifier simulators
+for the uniform challenges and programs these fresh bits. Its joint
+transcript law before programming is the honest one by [1, Lemma
+5.1]. It needs no witness. All other bits retain their independent
+law. Summing the costs over coordinates and requests gives the
+bound, even when later requests depend on earlier answers.
+
+\newpage
+\section*{Transfer to the two games}
+
+\paragraph{Blindness.}
+Figure 2 of [1] permits a malicious key and either interleaving.
+Fix the information field to $a$. If either user fails, both outputs
+are hidden. Otherwise they appear in message order, exactly as
+in 0014. Theorem 5.5 uses the simulation property checked on
+page 3. For polynomial query counts both terms of the bound are
+negligible, as is the theorem's remaining term $(2Q_H+4)/p$.
+
+\paragraph{One-more unforgeability.}
+In Figure 1 of [1] count starts to recover session indices. Each
+first valid closing request is counted at $a$, even if the signer
+rejects its contents. All sessions may interleave. Distinct messages
+give distinct message--signature pairs. Thus winning the game in
+0014 implies winning the strong game of Theorem 5.4. Page 2 supplies
+the required relaxed extraction guarantee. The query budget used
+in the proof's trapdoor sampling in Section 7.2 does not enter
+real setup.
+
+\paragraph{One binary random oracle.}
+Tag proof queries separately. For the outer hash use two independent
+blocks of $2n$ bits, indexed by field and position. Reduce modulo
+$M=p$ and $M=p-1$ respectively, adding one in the second field.
+To simulate raw bits from a uniform target residue $v$, sample
+$j$ uniformly below $\lfloor 2^{2n}/M\rfloor$ and cache the bits
+of $jM+v$. The resulting block is uniform on a prefix missing
+fewer than $M$ strings. Its statistical cost is at most $2^{-n}$
+per distinct block, even with adaptive bit queries. Use disjoint,
+unambiguously parsed domains and answer unused inputs independently.
+
+Ordinary samples from a set of size $D$ can likewise use
+$\lceil\log_2 D\rceil+n$ bits modulo $D$ with cost at most
+$2^{-n}$ apiece. Sample without replacement by indexing the
+remaining challenges using a sparse permutation table. These
+polynomially many changes preserve support and hence perfect
+correctness. The argument makes no claim about two moves in 0013.
+
+\smallskip
+{\scriptsize
+[1] R. Chairattana-Apirom, M. Reichle and S. Tessaro.
+\href{https://eprint.iacr.org/2026/2309}{Three-Move Blind Signatures from DL}, 2026.\par
+[2] J. Bobolz et al.
+\href{https://opencryptology.org/2025/2156/versions/20260428T172000Z.pdf\#page=38}{Multi-Verifier Keyed-Verification Anonymous Credentials}, April 2026 version, p.~38.\par
+[3] M. Dietz, J. Kastner and S. Tessaro.
+\href{https://eprint.iacr.org/2026/090}{On the Impossibility of Round-Optimal Pairing-Free Blind Signatures in the ROM}, 2026.\par
+[4] M. Kloo\ss, M. Reichle and B. Wagner.
+\href{https://eprint.iacr.org/2024/1378}{Practical Blind Signatures in Pairing-Free Groups}, Appendix C.\par
+Sarvesh Kapre directed the inquiry. OpenAI Codex prepared the comparison
+and adaptation. Independent review is open. No originality claim is made.}
+\end{document}

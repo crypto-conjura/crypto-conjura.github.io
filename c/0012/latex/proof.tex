@@ -1,0 +1,315 @@
+\documentclass{aicr-solution}
+\runninghead{PAIRWISE MIXING WITH UNEQUAL RUNS}
+\hypersetup{pdftitle={Pairwise mixing with unequal runs}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bin}[2]{\tbinom{#1}{#2}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\begin{document}
+\cjkicker{AICR 0012 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Pairwise mixing\\with unequal runs}
+
+\noindent Two upper bounds need not order two errors. We give a
+lower bound for the censored process by finding a direction in
+which every retained mixing step leaves a detectable residual.
+The same direction works for different spacings and different
+maximal-branch maps.
+
+\paragraph{Model.}
+Count $r$ parallel substitution layers on $n=16$ bytes. Each byte
+uses patched inversion over $\F_{256}$, optionally followed by a
+fixed invertible binary affine map. Use independent uniform XOR
+keys before every layer and after the last, shared by the two
+inputs. In the full process each substitution layer is followed
+by a binary-linear map of byte branch number 17 (full MDS).
+Thus a nonzero vector and its image have at least 17 active
+bytes in total. The map may vary with the round. In the censored
+process some of these maps are replaced by the identity.
+
+Let $d$ and $d_C$ be the respective maximum total variation
+errors over distinct input pairs, relative to the uniform ordered
+distinct pair. Count only retained maps at positions
+$1,\ldots,r-1$, since the final map just relabels outputs.
+Write $m$ for their number.
+
+\paragraph{Proposed theorem.}
+If consecutive retained positions differ by at least four, then
+for every $r\ge24$,
+\[
+ \boxed{\ d\le 2^{15-36(\lfloor r/2\rfloor-1)}
+        <2^{-65-50m}\le d_C .\ }
+\]
+The first and last runs may be short. The interior runs can
+have unequal lengths. The implication therefore holds for
+every accuracy at once in this pairwise case.
+
+\paragraph{Why the gaps can vary.}
+A single transition matrix raised to a power would cover equal
+runs. Instead, a common support matrix has one dominant line,
+and each step preserves a cone around it. Section 5 also shows
+that $d_C^{1/m}$ has a universal limit when the number of retained
+maps and their minimum separation both grow.
+
+\paragraph{Scope.}
+We use the maximal branch number in the displayed statement
+of c/0012. Standard AES ShiftRows and MixColumns have byte
+branch number five. They are outside this theorem. So are
+higher orders and the ordinary key schedule. Section 6 explains
+how the schedule hypothesis relates to the source papers.
+
+\newpage
+\section*{1. Differences and the common support matrix}
+
+\noindent Use row transition matrices, acting on column functions.
+Conditional on the current difference, a fresh key makes the
+first state uniform. Thus each substitution acts by $P^{\otimes n}$
+on differences, with $P$ the transition on one byte. The final
+key makes the pair error exactly the error of its nonzero
+difference. Each transition is doubly stochastic and fixes
+zero, since fixing the first byte induces a permutation of the
+differences. Let $U$ fix zero and average nonzero differences.
+Every transition $T$ satisfies $TU=UT=U$. Denote the full
+product for the censored process by $T_C$.
+
+Put $q=256$, $b=q-1$, and let $Q$ be the byte counterpart
+of $U$. For nonzero $a,c$ the inversion transition is
+\[
+ P_{ac}=\frac{1+(-1)^{\mathrm{Tr}(1/(ac))}}{q}
+           +\frac{[ac=1]}{128}.
+\]
+Indeed, outside $0,a$ the scaled input $v$ solves
+$v^2+v=1/(ac)$. The image is the trace-zero subspace,
+with two solutions there. The exceptions both give $1/a$.
+The character matrix is a permuted submatrix of a Fourier
+matrix of norm 16. On the kernel of $Q$, the constant
+term vanishes. Affine output permutes columns. Hence
+\[
+ \max_{a,c\ne0}P_{ac}\le p=1/64,\qquad
+ \norm{P-Q}_2\le \sigma=9/128 .
+\]
+
+\paragraph{Compression.}
+Let $V$ be the range of $Q^{\otimes n}$, the functions of the
+support mask. For every allowed diffusion $L$, its permutation
+matrix $\Pi_L$ has the same compression to $V$. Indeed,
+the graph $(z,Lz)$ has $q^n$ words and distance $n+1$.
+Projection onto any $n$ positions is bijective. For a given
+nonempty support of size $w$ the word count is therefore
+\[
+ N(w)=\sum_{j=0}^{w-n-1}(-1)^j\bin wj(q^{w-n-j}-1).
+\]
+Impose the outside zeros, exclude the zero word and use
+inclusion-exclusion. Empty sums are zero.
+
+Use normalized support indicators. Between nonempty masks of
+sizes $i,j$ the residual compression $A$ of $\Pi_L-U$ has entry
+\[
+ \frac{N(i+j)}{b^{(i+j)/2}}-\frac{b^{(i+j)/2}}{q^n-1}.
+\]
+The zero mask gives a zero row and column. In particular
+$A$ is symmetric, independently of the choice of $L$.
+
+\newpage
+\section*{2. One separated direction}
+
+\noindent All nonzero eigenvalues of $A$ occur on functions of
+support size. In the unnormalized weight basis $2^{50}A$ acts
+on the nonempty sizes by the rational matrix
+\[
+ M_{ij}=2^{50}\bin nj\left(\frac{N(i+j)}{b^i}
+                              -\frac{b^j}{q^n-1}\right),
+ \qquad 1\le i,j\le16 .
+\]
+This is diagonally similar to the corresponding symmetric
+block. The accompanying script uses integer squaring after
+clearing denominators. For $u=\tr M^8$ and $v=\tr M^{16}$ it
+checks
+\[
+ 54.19<u<54.20,\qquad 2777.88<v<2777.89
+\]
+and the following comparisons using the exact rationals.
+
+Order the eighth powers $x_i$ of the eigenvalues by decreasing
+size. Since $u=\sum x_i$ and $v=\sum x_i^2$,
+\[
+ (8/5)^8<v/u\le x_1\le u<(33/20)^8 .
+\]
+For any $j>1$, $2x_1x_j\le u^2-v$. Consequently
+\[
+  x_j\le \frac{u(u^2-v)}{2v}<(11/10)^8.
+\]
+Write $B=x_1^{1/8}$. On the orthogonal complement of the two
+stationary modes we have a common unit eigenvector $e$ of
+$2^{50}A$ with eigenvalue of modulus $B$. On its orthogonal
+complement within the support space the norm is at most $11/10$.
+
+\section*{3. Controlling the other blocks}
+
+\noindent We adapt the support decomposition and frame argument
+of Beyne, Leander and Sch\"utt [3, Sections 5--6]. The change
+in the counting step below uses the injectivity of the marked
+projection before applying the squared norm bound.
+
+Let $W_i$ be the orthogonal sum of tensor spaces with $i$ byte
+factors in $\ker Q$ and all other factors in $\operatorname{im} Q$.
+Thus $W_0=V$. Write $D_a=(P^a)^{\otimes n}$. On $W_i$ it
+has norm at most $s^i$ for $s=\sigma^a$, and on $V$ it acts
+as the identity. The same statements hold for its transpose.
+In particular the $V,V$ block of $D_a\Pi_L D_a-U$ is $A$.
+
+\newpage
+\section*{4. A finite norm estimate}
+
+\noindent For $i+j=k>0$ consider the $W_i,W_j$ block of
+$\Pi_L$. At the $k$ residual positions use orthonormal bases of
+$\ker Q$. Elsewhere use $\delta_0$ and the normalized constant
+vector. Their Gram matrix has smallest eigenvalue $15/16$.
+Different residual position sets are orthogonal. Hence passing
+from these matrix coefficients to orthonormal ones costs at
+most $(16/15)^{2n-k}$ in squared Frobenius norm, by taking
+inverse square roots of the two tensor Gram matrices.
+
+Fix the $k$ positions, and choose $t$ of the other positions
+to carry $\delta_0$. With $t\ge n$ only the zero word survives
+and all residual functions vanish there. For $t<n$ there are
+$h=n-t$ free symbols. If $h\ge k$ the $k$ marked coordinates
+are jointly uniform and the coefficient vanishes by centering.
+In particular the $k=1$ blocks vanish.
+
+For $1\le h<k$, projection of the constrained words onto the
+marked positions is injective, since these and the fixed zeros
+contain at least $n$ positions. The resulting incidence vector
+has $q^h$ ones. Summing squared inner products against the
+orthonormal residual tensors costs at most $q^h$ by Bessel's
+inequality. The $2n-k-t$ normalized constants supply a squared
+factor $q^{-(2n-k-t)}$. The product is $q^{k-n}$.
+
+After applying $D_a$ on each side, sum over the choices of
+residual and zero positions. For $k>10$ simply bound each
+block norm by $s^k$. The sum of squared operator norms of
+all blocks except $V,V$ is at most
+\begin{align*}
+ E(s)^2={}&\sum_{k=2}^{10}\bin{2n}k s^{2k}
+ (16/15)^{2n-k} q^{k-n}
+ \sum_{h=1}^{k-1}\bin{2n-k}{n-h}\\
+ &+\sum_{k=11}^{2n}(k+1)s^{2k}.
+\end{align*}
+Indeed $\sum_{i+j=k}\bin ni\bin nj=\bin{2n}k$, and there are
+at most $k+1$ blocks at level $k$. By Cauchy--Schwarz the
+sum of squared block norms bounds the squared norm of the
+assembled operator. Exact arithmetic gives
+\[
+  2^{50} E(\sigma^2)<3/10,\qquad
+  E(\sigma)^2+(33/20)^2\,2^{-100}<2^{-72}.
+\]
+The latter bounds the squared residual norm for two full
+substitution layers separated by one MDS map.
+
+\newpage
+\section*{5. Products with unequal runs}
+
+\noindent Restrict to $\ker U$. Fix $a\ge2$ and suppose consecutive
+retained positions are at least $2a$ apart. Write
+\[
+ g=2^{50}E(\sigma^a)\le3/10,\qquad
+ H_L=2^{50}D_a\Pi_LD_a .
+\]
+Each $H_L$ has the same support block $2^{50}A$. Its other
+blocks together have norm at most $g$.
+
+Record the norms $(x,y,z)$ of a vector along $e$, in the rest
+of $V\cap\ker U$, and in $V^\perp$, respectively. In the cone
+$y\le x$, $2z\le x$, application of any $H_L$ gives
+\begin{align*}
+ x'&\ge Bx-gz\ge (B-g/2)x\ge 1.45x,\\
+ y'&\le 1.1y+gz\le1.25x,\\
+ z'&\le g\sqrt{x^2+y^2+z^2}\le0.45x.
+\end{align*}
+Thus the cone is invariant under each $H_L$ and under every
+$D_j$, since $D_j$ preserves $x,y$ and cannot increase $z$. The sign of
+the first eigenvalue plays no role.
+
+\paragraph{Endpoints.}
+Project the censored product onto $V$ at both ends. We can
+pad its two outside substitution runs to length at least $a$
+without changing this compression. Reserve $a$ substitutions
+on each side of every retained map. This leaves only extra
+$D_j$ factors. Starting with $e$ and applying the factors
+from right to left, the terminal projection preserves the
+component along $e$. Undoing the scaling gives
+\[
+ \norm{T_C-U}_2\ge \big(2^{-50}(B-g/2)\big)^m .
+\]
+For $m=0$ the compression is the identity on $V\cap\ker U$.
+As $\norm{R}_2\le 2^{64}\norm{R}_{\infty\to\infty}$ on this
+state space and $\norm{T_C-U}_{\infty\to\infty}=2d_C$, this
+proves the asserted lower bound at $a=2$.
+
+\paragraph{A limiting rate.}
+The reverse estimate uses the interior $m-2$ blocks without
+padding. Each has unscaled norm on $\ker U$ at most $2^{-50}(B+g)$.
+All other factors contract. Each row norm is bounded by the
+operator norm. Thus for $m\ge2$,
+\[
+ d_C\le 2^{63}\big(2^{-50}(B+g)\big)^{m-2}.
+\]
+As both $m$ and the minimum interior spacing tend to infinity,
+we can take $a$ tending to infinity. The bounds squeeze
+$d_C^{1/m}$ to $2^{-50}B$, even for varying MDS maps.
+
+\newpage
+\section*{6. The full process and the comparison}
+
+\noindent The first two substitutions separated by an MDS map
+give a difference distribution with maximum point mass at
+most $p^n$. To see this, fix the initial and target nonzero
+differences. Write $I,J$ for their respective supports. Between
+the substitutions, the graph word $(z,Lz)$ must have support
+$I$ on the left and $J$ on the right. If feasible, there are
+$h=|I|+|J|-n>0$ free symbols. Choose any $h$ active positions.
+Together with the outside zeros they determine the word.
+
+The probability is a sum of products of $|I|+|J|$ byte
+transition entries. Bound the $n$ factors outside the free
+positions by $p^n$. The products on the free positions sum to
+at most one, since each is a row or a column of $P$ summed
+over its free symbol. This gives the claimed point bound.
+
+Removing the uniform component leaves Euclidean norm at most
+$p^{n/2}=2^{-48}$ by orthogonal projection. Group the remaining
+substitutions in pairs. The intervening permutations preserve
+norm, and each pair has residual operator norm
+at most $2^{-36}$ by Section 4. An unpaired
+layer is a contraction. Conversion to variation costs at most
+$2^{63}$. Thus
+\[
+ d\le 2^{15-36(\lfloor r/2\rfloor-1)} .
+\]
+Since $4m\le r+2$, we have $36(\lfloor r/2\rfloor-1)>80+50m$
+for $r\ge24$. Check $r=24,\ldots,27$ and increase by four.
+
+\paragraph{The schedule in context.}
+Liu et al. [2, Section 6.2] replace four random layers by
+eight substitutions each, then amplify six times. Keeping diffusion at
+the five joins gives 23 interior maps. Omitting it there gives
+18, with some runs of length 16. Both patterns meet our spacing
+condition if used with full MDS diffusion. Their concrete AES
+diffusion is different. Jain et al. [1] ask for every order.
+Beyond pairs the differences share the same key and the
+single-difference argument does not suffice.
+
+\smallskip
+{\small
+\noindent [1] Jain, Liu, Mizgerd, Pelecanos, Tessaro and Vaikuntanathan.
+\href{https://eprint.iacr.org/2024/1795}{How Fast Does the Inverse Walk Approximate a Random Permutation?}
+Conjecture 1.4.\par\noindent
+[2] Liu, Pelecanos, Tessaro and Vaikuntanathan.
+\href{https://eprint.iacr.org/2024/083}{Layout Graphs, Random Walks and the $t$-wise Independence of SPN Block Ciphers}. Theorem 7.\par\noindent
+[3] Beyne, Leander and Sch\"utt.
+\href{https://opencryptology.org/2025/1495/versions/20260928T162336Z.pdf}{Pairwise Independence of AES-like Block Ciphers}.
+Corrected September 2026 version, Sections 5--6 and Appendix A.\par
+\noindent Sarvesh Kapre directed the inquiry. OpenAI Codex developed the
+argument and checks. Independent proof and priority review remain open.}
+\end{document}

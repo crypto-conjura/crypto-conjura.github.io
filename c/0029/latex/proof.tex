@@ -1,0 +1,241 @@
+\documentclass{aicr-solution}
+\runninghead{POST-QUANTUM MINIMALITY WITH ADVICE}
+\hypersetup{pdftitle={Post-quantum minimality and classical advice}}
+\newcommand{\PS}{\mathrm{PSPACE}}
+\newcommand{\BQ}{\mathrm{BQP}}
+\newcommand{\PPo}{\mathrm{P/poly}}
+\newcommand{\E}{\mathcal E}
+\begin{document}
+\cjkicker{AICR 0029 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Post-quantum minimality\\and classical advice}
+
+\noindent Fix either quantum adversary class $\E$ in c/0029.
+Write $C$ for the existence of a classically secure one-way
+function and $P$ for the existence of an $\E$-secure one.
+Under the two unrestricted clauses of Buxbaum and Mahmoody
+[1, Definition 8], the universal transfer in c/0029 is equivalent to
+\[
+                               C\ \Longrightarrow\ P .
+\]
+We give a classical oracle where this fails. There is a permutation
+secure against classical polynomial-size circuits, yet a uniform
+quantum polynomial-time algorithm can invert any fixed efficient
+classical function.
+The ordinary question remains open.
+
+\paragraph{The quantifiers.}
+For each efficient implementation $f$ of the given primitive $Q$,
+Definition 8 requires an efficient function $g_f$ such that existence
+of an efficient classical adversary breaking $g_f$ implies existence
+of one breaking $f$. If $f$ is post-quantum secure, it is classically
+secure by simulation. Thus $g_f$ witnesses $C$, so $C\Rightarrow P$
+suffices. Conversely, given $C$, the same secure function can
+serve as $g_f$ for every $f$ of every $Q$.
+
+To invoke universal transfer in this converse, take a primitive
+with only the identity as implementation, as in [1, Section 1.3],
+but use a different game. The challenger
+samples a fair hidden bit and sends an independent fair bit.
+The player guesses the hidden bit. With threshold $1/2$ this fits
+[1, Definitions 4, 6, 7] and is secure even with quantum advice
+independent of the fresh coins. Transfer gives $P$.
+
+\paragraph{The black-box theorem.}
+An unbounded player can always invert by enumeration, but
+cannot beat the guessing threshold. Thus this implication does
+not supply the black-box reduction of Corollary 1. The unary
+accuracy input of Definition 5 concerns that separate reduction.
+The two base clauses of Definition 8 do not require a
+transformation of adversary code.
+
+\newpage
+\section*{1. The oracle and the quantum algorithm}
+
+\noindent Use a classical bit oracle $O$. Classical algorithms have
+ordinary access, quantum algorithms have coherent access to the
+same bits, and all game messages stay classical. Use disjoint
+tags and unambiguous encodings. The level $m$ appears in unary,
+so every level-$m$ address has length at least $m$.
+
+At every positive level $m$ sample an independent uniform
+permutation $\pi_m$ on $m$-bit strings. For every pair
+$(m,w)$ with $|w|\le m$ independently sample a uniform
+nonzero $m^2$-bit period $a_{m,w}$ and a Simon function
+$F_{m,w}$ on $m^2$-bit inputs. Give each pair $\{x,x\oplus a_{m,w}\}$ a distinct
+uniform $m^2$-bit label without replacement. These choices are
+independent of all permutations.
+
+\paragraph{Oracle answers.}
+The first two tags return forward bits of $\pi_m$ and $F_{m,w}$.
+A third tag on $(m,w,z)$ returns
+\[
+                 \mathbb I[z=a_{m,w}]\, b_{m,w}.
+\]
+Here $b_{m,w}$ says whether the deterministic oracle machine
+and input encoded by $w$ accept within $2^m$ steps using at most
+$m$ work and query cells and only queries of length below $m$.
+A violation or malformed encoding gives zero. Define these bits
+in order of increasing level. In particular all answers below
+level $n$ are independent of $\pi_n$ and the Simon tables at
+levels at least $n$.
+
+\paragraph{Quantum evaluation.}
+Each Simon sample [2] is uniform on the binary hyperplane
+orthogonal to the period. With $2m^2$ samples the probability of
+missing full rank in this hyperplane is at most $2^{-m^2}$ by a
+union bound over vectors outside the span of the period. Rank
+is checkable. On full rank the unique nonzero null vector gives
+the period and one classical query returns $b_{m,w}$. Bit access
+costs only polynomial overhead.
+
+For a fixed polynomial-space decider take $m$ polynomially
+large enough for its description, input, space, query lengths
+and logarithm of its configuration count. This gives
+$\PS^O\subseteq\BQ^O$ with a detectable failure event.
+The reverse inclusion follows by polynomial-space summation
+over circuit paths, including deterministic oracle gates.
+
+\newpage
+\section*{2. What a classical algorithm can learn}
+
+\paragraph{Consequences.}
+A polynomial-space oracle machine can enumerate preimages of
+length $n$ under any fixed efficient classical $g^O$. Asking
+whether the first such preimage has bit $i$ set, for all $i$,
+therefore gives a uniform quantum inverter. Take $m\ge n+1$
+and union bound the failure probabilities. This rules out both
+quantum security classes in [1, Definition 10].
+
+The function sending each nonempty $x$ to $\pi_{|x|}(x)$
+(and fixing the empty string) is nevertheless one-way for
+$\PPo$ with access to $O$. One period per \emph{level} would
+fail: advice could supply it. The construction uses a separate
+period per \emph{decision}, and learning that period unlocks only
+one bit.
+
+\paragraph{Simulation with fixed answers.}
+Put $N=2^n$. Call levels $m\ge n$ high. Consider a sequence of
+classical runs making at most $U\le N$ queries in total.
+For each fixed string $\sigma\in\{0,1\}^s$, keep all permutations,
+all Simon tables and all low answers. At high levels return zero
+on a wrong period. On the first correct period query to each
+distinct third-tag table $(m,w)$, use the next bit of $\sigma$
+in place of $b_{m,w}$. Cache the answer and stop if a further
+bit is needed. No high decision is evaluated.
+
+Until this stopping rule applies, some string reproduces the
+real transcript, by listing the actual decision bits in order.
+In particular if $s$ distinct correct periods are used, some
+string reproduces the run through the $s$th. This is a union
+over fixed strings. Conditioning on the true decision bits could
+leak information about $\pi_n$ or other periods.
+
+\paragraph{Two possibilities.}
+For $s$ runs, if all real predictions are correct, then for some
+fixed string either the simulation finishes with every prediction
+correct or it uses $s$ distinct correct periods. For fixed $\sigma$
+the simulated high answer rule has no dependence on $\pi_n$
+except through the queries the algorithm chooses. The two
+events can now be bounded separately.
+
+\newpage
+\section*{3. Two bounds for a fixed string}
+
+\paragraph{Finding periods.}
+For analysis reveal a whole Simon label on each bit query and
+record whether each proposed period is correct. Mark a high
+table the first time either a guess is correct or two distinct
+queried inputs have equal labels. Until marked, its period is
+uniform over the nonzero strings excluding wrong guesses and
+differences between earlier distinct inputs.
+
+Indeed, all surviving periods give the same likelihood to the
+distinct fresh labels, sampled without replacement. Conditional
+on a simulator transcript prefix, the choices of addresses are
+already prescribed by the past and the coins. The transcript
+imposes only these local constraints on each unmarked table:
+low answers use no high tables and the fixed string replaces
+every high decision bit. This argument also allows adaptive
+switching between tables.
+
+With $U\le 2^n$, for all sufficiently large $n$ there are at least
+$2^{n^2-1}$ survivors. One further query to an unmarked table
+tests at most $U$ candidates. Thus at any step the conditional
+probability of marking a new table is at most $2U/2^{n^2}$.
+Union bounding over $s$ specified steps and multiplying
+conditional bounds gives
+\[
+ \Pr[\text{at least }s\text{ tables marked}]
+ \le (2U^2/2^{n^2})^s\le (2U/N)^s .
+\]
+
+\paragraph{Predicting multiple preimages.}
+Take $s$ distinct targets chosen independently of the oracle.
+Suppose $U$ also counts one final check per prediction, and
+$s\le U$. Expose the full image whenever a new input to
+$\pi_n$ is queried, including the final guesses. For a fixed
+string all remaining resources are independent of $\pi_n$.
+Even under adaptive choice, the fresh images form a sample
+without replacement. Pad to $U$ distinct inputs if necessary.
+All correct predictions require the sample to contain every
+target, with probability at most
+\[
+         \prod_{j=0}^{s-1}\frac{U-j}{N-j}
+           \le (U/N)^s .
+\]
+This bound applies to completed runs. The event on the left
+in the first display covers the case of running out of bits.
+
+\newpage
+\section*{4. Choosing advice after seeing the oracle}
+
+\noindent Use any fixed encoding of randomized classical oracle
+circuits. Fix $s\ge n$, query cap $q\ge0$, $U=s(q+1)$, and
+$\eta=128U/N$. Assume $\eta<1$, the only nontrivial case.
+Consider one fixed $s$-bit description, including any advice.
+Use a cap even on simulated replies. Run it separately on $s$ uniform distinct targets with fresh
+coins, using the same oracle.
+
+\paragraph{Lower bound from a good description.}
+For a fixed oracle let $p$ be success on a uniform target. If
+$p\ge\eta$, after $j<s$ targets the conditional success on the
+next one is at least
+\[
+                   \frac{Np-j}{N-j}\ge\eta/2 .
+\]
+Only $j$ units of success mass can have been removed. Thus the
+probability over oracles of $p\ge\eta$, times $(\eta/2)^s$, is
+at most the joint probability of all successes.
+
+\paragraph{Upper bound and union.}
+Sections 2 and 3 bound that joint probability by
+$2^s\cdot 2(2U/N)^s$. Union bounding over descriptions gives
+\[
+  \Pr_O[\exists\text{ description with }p\ge\eta]
+     \le \frac{2^s\cdot 2^s\cdot 2(2U/N)^s}{(64U/N)^s}
+     =2\cdot 8^{-s}.
+\]
+Sum over $s\ge n$, at most $2^n$ nontrivial query caps and
+then $n$. The series converges. Almost surely, for all large
+$n$ every such circuit has success at most $128s(q+1)/2^n$.
+This is negligible for polynomial descriptions and query counts.
+Together with Section 1 this gives one oracle with both properties.
+
+\paragraph{Scope and credit.}
+The ingredients include Simon's separation [2], direct products
+for nonuniform security [3] and recursive encodings of complexity
+classes [4,5]. The proposed combination preserves classical
+permutation hardness. The oracle in [5] has $\mathrm P=\mathrm{NP}$
+instead. We claim no priority for these techniques.
+
+{\scriptsize [1] Buxbaum and Mahmoody.
+\href{https://eprint.iacr.org/2024/2095}{A Note on the Minimality of One-Way Functions in Post-Quantum Cryptography}.\par
+[2] Simon. \href{https://doi.org/10.1137/S0097539796298637}{On the Power of Quantum Computation}.\par
+[3] Gravin, Guo, Kwok and Lu.
+\href{https://ngravin.github.io/assets/pdf/SODA/soda21.pdf}{Concentration bounds for almost $k$-wise independence with applications to non-uniform security}.\par
+[4] Aaronson, Ingram and Kretschmer.
+\href{https://arxiv.org/abs/2111.10409}{The Acrobatics of BQP}.\par
+[5] Goldin, Lombardi and Morimae.
+\href{https://arxiv.org/abs/2611.05303}{Quantum Advantage has Few Complexity Implications}.\par
+Sarvesh Kapre directed this inquiry. OpenAI Codex developed the argument and checks. Independent review is open.}
+\end{document}

@@ -15,27 +15,28 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "The whole circular-security counterexample literature has the opposite quantifier shape -- it exhibits particular schemes, or particular pairs, whose cycle is insecure -- and none of it constrains a partner chosen after the fact to cooperate. Refuting this needs a single scheme poisoned against every possible partner, which no known technique produces: the standard constructions embed an obfuscated or LWE-based trigger that fires on a ciphertext of a specific shape, and the partner is free to avoid that shape. Proving it needs a generic construction of a cooperating partner from an arbitrary scheme, and the only handle the hypothesis offers is IND-CPA security, from which circular security is not known to follow."
-status_summary: "Open in both directions, and the source paper says why the existing separations miss it: the counterexamples fix both schemes, whereas here the second is chosen after the first. Two hypotheses left implicit in the printed statement have to be added before it is even non-vacuous."
-status_updated: 2026-08-23
+  note: "Check the intended secret-key domain and the role of efficient decoding in bootstrapping. Injectivity alone permits the public encoding in the proof tab."
+status_summary: "A proposed partner has a public injective encoding on generated keys. The case requiring efficient recovery of the partner secret remains open."
+status_updated: 2026-12-15
 lean:
   mode: none
 sources:
   - {cite: "Micciancio, Fully Composable Homomorphic Encryption, IACR ePrint 2024/1545; IACR Communications in Cryptology 2(1), 2025", url: "https://eprint.iacr.org/2024/1545"}
+  - {cite: "Lombardi and Schaeffer, A Note on Key Agreement and Non-Interactive Commitments, 2019, p. 2", url: "https://eprint.iacr.org/2019/279"}
 statement_sha: "18d8161bc85b178cfa65c86cf4e99d1a6a956caff03b7fbe0d18ba9e6cece1fc"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -70,36 +71,44 @@ with $(sk,pk) \gets \mathsf{Gen}(\kappa)$ and $(sk',pk') \gets \mathsf{Gen}'(\ka
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proposed answer](/c/0054/pdf/proof.pdf) · [LaTeX](/c/0054/latex/proof.tex) · [Standalone Lean lemmas](/c/0054/lean/Labels.lean) · [Finite checks](/c/0054/check.py)
 
-Open in both directions, and the source offers no partial result.
+**Which keys count?** Use the set of all secret keys that honest generation can output. Require the encoding to be an efficient deterministic injection on this set. Assume two efficiently specified distinct equal-length messages. The construction does not require a test for membership in the key space.
 
-**What the literature has, and why it is the wrong shape.** Koppula–Ramchen–Waters (TCC 2015), Koppula–Waters (CRYPTO 2016), Alamati–Peikert (CRYPTO 2016), Goyal–Koppula–Waters (PKC and EUROCRYPT 2017) and Hajiabadi–Kapron (EUROCRYPT 2017) construct IND-CPA secure schemes for which publishing a key cycle is fatal, at cycle length $1$, at length $2$, and at arbitrary length, from LWE and ring-LWE. Every one of them is an existential statement about a scheme, or about a pair of schemes both of which the construction chooses. This conjecture is $\forall\mathsf{E}\,\exists\mathsf{E}'$, and nothing in that literature bears on it: the counterexamples show only that *some* pairs are bad, not that some scheme is bad with *every* partner.
+**A public encoding.** Given an ordinary key pair $(s,p)$, make a perfectly binding, hiding commitment $T$ to $s$ with fresh independent randomness. Discard the opening. The new keys are $(s,T)$ and $(p,T)$. The encoding $(s,T)\mapsto T$ is injective on the stated domain by perfect binding. It fails on arbitrary parsed pairs.
 
-**Why the distributional point matters.** The source's reason for expecting the separations not to extend is specific rather than a general appeal to quantifiers. Bootstrapping across a $2$-cycle turns $(\mathsf{Enc}_{pk}(sk'), \mathsf{Enc}'_{pk'}(sk))$ into an evaluated ciphertext encrypting $\mathsf{Dec}_{sk'}(c') = sk$ under $\mathsf{Enc}_{pk}$ — so morally a $1$-cycle appears, but "this is different from computing a simple cycle $\mathsf{Enc}_{pk}(sk)$ directly, because the evaluated ciphertext follows a different distribution". A counterexample keyed to the distribution of freshly encrypted key material therefore need not fire.
+The commitment uses a fresh encryption key as in [Lombardi and Schaeffer, p. 2](https://eprint.iacr.org/2019/279). Replacing its encrypted bits by zeros proves privacy of the new scheme by ordinary IND-CPA.
 
-**What a refutation would need.** A single scheme $\mathsf{E}$ that is poisoned against *every* valid partner: for every $\mathsf{E}'$ and every pair of encodings, publishing the cycle breaks $\mathsf{E}$. The known constructions all embed a trigger that fires when a decrypted value has a particular form, and the partner scheme is free to encode $sk$ in a way that trigger never sees, so the technique does not obviously scale to a universal quantifier over partners.
+**Two keys.** Leave the given scheme unchanged. Independently generate the partner above. Encrypt the first secret in its usual bit representation under the partner. Encrypt the partner's public label under the first key. In the reduction to the partner's privacy, sample the first key pair locally. The label is available in the partner's public key, so one can produce the return edge and replace the encrypted first secret by encryptions of zeros. The remaining view is simulatable given the first public key alone.
 
-**What a proof would need.** A generic construction of the partner from $\mathsf{E}$. The hypothesis supplies only IND-CPA security, which is not known to imply circular security in any form, so a proof would either have to extract more structure from an arbitrary scheme than seems available or find a partner whose own security is what carries the argument.
+**Limit.** The partner is itself valid and IND-CPA secure. The return edge does not provide an efficient way to recover its secret. The source's bootstrapping application needs more than this proposed answer to the displayed encoding formulation.
+
+The standalone Lean file checks finite facts including injectivity on generated keys. The computational reductions remain informal.
+
+**Scope of previous separations.** Section 6 of [Micciancio](https://eprint.iacr.org/2024/1545) distinguishes a cycle in a fixed scheme from the choice of a partner. The [Hajiabadi–Kapron separations](https://eprint.iacr.org/2017/146) concern specified black-box constructions and distinguish seeds, keys and bitwise encryption. A counterexample for one pair of schemes would still leave other partners to consider.
+
+**A decodable cycle.** In the application in Section 6, the encrypted partner key would let the first scheme evaluate a decryption circuit on its own encrypted key. The resulting ciphertext can have a different distribution from a fresh self-encryption. The proposed public encoding lacks the efficient decryption operation required in this argument.
 
 ## Discussion
 
-**Why it matters.** It is the smallest question standing between the source paper's reformulation of bootstrapping and a generic route to composable homomorphic encryption. The source is careful about the limits: "Note that this Conjecture does not by itself imply the existence of composable FHE schemes", because the partner might make the bootstrapping computation $sk' \mapsto \mathsf{Dec}_{\mathsf{Dec}_{sk'}(c')}(c'')$ fall outside the function set $\mathcal{F}$ the scheme can evaluate. But it also says what a proof would give: "if the starting scheme $\mathsf{Enc}$ is (non-composable) fully homomorphic (i.e., $\mathcal{F}$ is the set of all possible functions), this would be enough to achieve full composability". For an FHE scheme, in other words, this conjecture closes the gap.
+**Why it matters.** A two-scheme cycle could support bootstrapping if the first scheme can evaluate the required circuit. Even support for all efficient circuits would leave the problem of computing decryption from the encoded partner key.
 
 **Independently of bootstrapping, it is a clean question about circular security.** After fifteen years of counterexamples the field knows a great deal about which cycles are unsafe and almost nothing about whether *any* scheme can be made safe to cycle with a chosen accomplice. A proof would be, as the source puts it, "interesting information about the feasibility of achieving circular security in a generic way".
 
-**What a reviewer should be suspicious of, in order.** The validity requirement on $\mathsf{E}'$, which this page adds and the source does not state — if a reader disagrees that the printed statement is vacuous without it, the disagreement is about what "encryption scheme" means in the source's Definition 1, and should be settled by reading that definition. Then the IND-CPA hypothesis on $\mathsf{E}$, added here on the same grounds. Then the claim that the known separations have the opposite shape, which is a reading of that literature made from its abstracts and from the source's own summary, not from a line-by-line audit of five papers.
+**What to check.** Definition 1 distinguishes encryption syntax from perfect correctness. The proposal satisfies both, and gives an IND-CPA partner. The main scope question is whether a deterministic injection on generated keys is enough or both edges must support efficient decryption of the underlying keys.
 
 **Checked against the literature, 2026-08-23.** Searched for work resolving either of the source's conjectures, and for any construction of a scheme circular-insecure with respect to all partners. Nothing found. Adjacent items checked far enough to rule out: Wu, *Circular Insecure Encryption: from Long Cycles to Short Cycles* (IACR Communications in Cryptology 2(2), July 2025), which converts insecurity at one cycle length into insecurity at shorter ones and constructs no universally poisoned scheme; and Hopkins–Jain–Lin, *Counterexamples to New Circular Security Assumptions Underlying iO* (CRYPTO 2021), which refutes specific structured assumptions rather than this one. **This is a targeted check, not an exhaustive sweep.**
 
 ## Open obligations
 
-- [ ] Confirm against the source's Definition 1 that an "encryption scheme" there need not be correct, and hence that the validity requirement added here is a repair rather than a strengthening.
+- [ ] Decide whether both directions of the cycle must allow efficient key recovery. Review the simulation on page 3 under that requirement.
+- [ ] Check that the key space may be restricted to generated keys, with no efficient membership test.
+- [x] Check Definition 1. It defines the algorithms first and states perfect correctness separately as validity.
 - [ ] Audit the five separation papers directly for anything that constrains a partner chosen after the fact. This page's claim that none of them does is read off abstracts and the source's summary.
 - [ ] Decide whether $\mathsf{E}'$ should additionally be required to be IND-CPA secure. It changes the statement and the source does not say.
 - [ ] State the three variants the source lists — longer cycles, private-key partner, bitwise encryption — as their own pages, or record a decision not to.
 - [ ] Prove or refute the statement.
 - [ ] Re-run the forward literature check against work citing ePrint 2024/1545.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Formalize the complete games and reductions in Lean.
 
 :::

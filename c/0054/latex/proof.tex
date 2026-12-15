@@ -1,0 +1,297 @@
+\documentclass{aicr-solution}
+\runninghead{WHAT DOES AN ENCODED KEY REVEAL?}
+\hypersetup{pdftitle={What does an encoded key reveal?}}
+\newcommand{\Gen}{\mathrm{Gen}}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\Dec}{\mathrm{Dec}}
+\newcommand{\Eval}{\mathrm{Eval}}
+\newcommand{\Tag}{\mathrm{Tag}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\EE}{\mathbb E}
+\begin{document}
+\cjkicker{AICR 0054 AND 0055 \textperiodcentered{} PROPOSED FORMALIZATION RESULTS}
+\cjtitle{What does an encoded key reveal?}
+
+\noindent Suppose an encryption scheme can safely publish an
+encryption of its own secret key. Does this help with bootstrapping?
+The answer depends on what counts as an encoding. Consider the
+following key pair, where $T$ is a perfectly binding, hiding
+commitment to the ordinary secret $s$.
+\[
+ \text{secret } (s,T) \qquad
+ \text{public } (p,T) \qquad
+ \text{encoding } \psi(s,T)=T .
+\]
+Discard the opening coins. Among all secret keys the generator
+can output, the tag $T$ determines the pair $(s,T)$ uniquely.
+Yet anyone can read the encoding directly from the public key.
+
+\paragraph{Consequences.}
+Under the conventions below, this gives affirmative answers to the
+two displayed AICR formalizations of Micciancio's questions [1].
+\begin{itemize}[leftmargin=1.2em,nosep,label=$\bullet$]
+\item For 0054 the scheme keeps all existing homomorphic operations.
+It remains secure with any polynomial number of encryptions of
+its encoded key.
+\item For 0055 the first scheme stays unchanged. Its actual secret
+key is encrypted under an independently generated partner.
+Only the return edge uses the public tag.
+\end{itemize}
+
+\paragraph{Conventions.}
+Take the secret-key space to be the support of honest key generation.
+An encoding is a deterministic, efficiently computable injection
+on that space. No efficient inverse or recognition of the support
+is assumed. Use perfectly correct IND-CPA public-key encryption
+with two efficiently specified distinct equal-length messages.
+Keys and tuples have polynomial bounds and unambiguous fixed-length
+serializations, using length fields and padding as needed.
+
+\paragraph{Limit.}
+The encoded key cannot even support efficient decryption of
+fresh challenges. These results leave open the questions with
+efficient key recovery required for the intended application.
+
+In [1], Definition 3 allows randomized encodings. Definition 10
+uses injectivity to specify a function on encoded keys. Our maps
+are deterministic. Whether the associated function is efficient
+is a separate question.
+
+\newpage
+\section*{A public encoding for one key}
+
+Let $A$ denote the given scheme. A bit is represented by one of
+its two specified messages. A star denotes coordinatewise
+encryption with independent coins. We suppress serialization
+and the security parameter. In all constructions the auxiliary
+randomness is independent of the original key generation.
+
+\paragraph{Commitment.}
+Use the familiar construction recorded by Lombardi and Schaeffer
+[2, p.~2]. For a fixed-length string $s$ take a fresh key pair
+$(d,u)\gets\Gen_A$ and form
+\[
+               T=\Tag(s)=(u,\Enc_A^*(u,s)).
+\]
+Erase $d$ and all coins. For perfect binding, suppose this same
+pair of strings could be obtained from $s$ and $s'$. Take any
+secret $d$ paired with $u$ by key generation. Each ciphertext
+coordinate decrypts to both corresponding messages by perfect
+correctness, hence $s=s'$. This works even if many seeds or
+secrets give the same public key. The hiding property follows by
+replacing the encrypted bits by zeros, one coordinate at a time.
+
+\paragraph{New scheme $B$.}
+Sample $(s,p)\gets\Gen_A$, set $T=\Tag(s)$, and output
+$((s,T),(p,T))$. Encryption and decryption ignore $T$.
+The key space is exactly
+\[
+ \mathcal K_B=\{(s,T):s\in\operatorname{supp}(sk_A),\
+                       T\in\operatorname{supp}(\Tag(s))\}.
+\]
+Perfect binding proves that projection onto $T$ is injective on
+$\mathcal K_B$. Opening randomness is absent from the secret key.
+The projection need not be injective on the larger set of
+arbitrarily parsed pairs.
+
+\paragraph{Privacy.}
+In the IND-CPA game for $B$, replace $T$ by $\Tag(0^{|s|})$.
+The reduction to the auxiliary key generates $(s,p)$ itself,
+knows the two strings and simulates the whole outer game,
+including its independent challenge bit. Once the tag is independent,
+a reduction given $p$ can sample it locally and relay the real
+challenge under $A$. This proves IND-CPA for $B$.
+
+For clarity, each vector replacement in this note uses a single
+uniformly chosen coordinate. Encrypt the preceding coordinates
+from the second string and the following ones from the first.
+Use the challenge for the chosen coordinate and the simulated
+outer success event as the test. Its gap is the endpoint gap
+divided by the length, by telescoping. Polynomial lengths give
+only polynomial loss.
+
+\newpage
+\section*{One key, two keys and graphs}
+
+\paragraph{0054.}
+Encode $T$ as a vector of messages of $B$. Every required
+encryption of $\psi(s,T)$ can be sampled from $(p,T)$ by public
+encryption, with the exact conditional law. Privacy follows
+immediately from page 2. If $A$ has fully composable evaluation,
+define $\Eval_B((p,T),f,c)=\Eval_A(p,f,c)$. Since the ciphertext
+space and decryption map are unchanged, the equation still holds
+on every decryptable tuple, including tuples outside the output
+of honest encryption.
+
+\paragraph{0055.}
+Keep the given scheme $A$. Independently generate the partner
+$B$ on page 2. Write $s,p$ for the first pair and $(t,T),Q=(q,T)$
+for the second pair. Encode $s$ by its ordinary bit representation
+and $(t,T)$ by the tag. Both maps are injective. The view is
+\[
+       \big(p,Q,\Enc_A^*(p,T),\Enc_B^*(Q,s)\big).
+\]
+Replace the final vector with encryptions of zeros. The reduction
+to $B$ receives $Q$, samples $(s,p)$ itself, and constructs the
+return edge from the public field $T$. It can answer the challenge
+under $p$ locally. In the resulting game both vectors and $Q$ can
+be sampled given $p$ alone. Relay the challenge to $A$. Thus this
+independently generated partner works for every first scheme
+in the stated class. It is itself perfectly correct and IND-CPA
+secure.
+
+\paragraph{More edges.}
+For a fixed finite public graph, direct an edge from the key being encoded
+to the key used for encryption. Use independent keys. Let some
+edges carry public tags and others ordinary serialized secret
+keys. If the latter edges form a directed acyclic graph, privacy
+at any designated vertex follows. Sample all tag edges publicly.
+In reverse topological order replace the ordinary incoming
+encryptions at each vertex by encryptions of zeros. Its outgoing
+ordinary edges have already been replaced. A reduction given
+only this vertex's public key can therefore simulate everything
+else, including a fresh challenge at the designated vertex.
+At the end only public information is encrypted. This is the
+usual acyclic hybrid [3] applied to the remaining dependencies.
+
+\newpage
+\section*{Why the construction stops here}
+
+\paragraph{Decryption from an encoding.}
+Suppose an efficient procedure could use the public key and
+$\psi(s,T)$ to decrypt a fresh encryption of either of the two
+known messages with a noticeable advantage over guessing.
+The label is public, so the same procedure would contradict
+IND-CPA. In particular it cannot implement even the identity
+case of the functions in [1, Definition 10] on valid encodings
+and fresh ciphertexts. If an evaluator for these functions were
+available under arbitrary fresh independent keys, generate such a
+key pair, encrypt the known label under that public key, evaluate
+the function indexed by the challenge ciphertext and decrypt the
+result with the fresh secret. This gives the same contradiction.
+Preserving the original gates supplies no such evaluator.
+
+\paragraph{Even rare correct inversions.}
+An attempted inverse might output a correct secret occasionally,
+with no efficient way to recognize success. Fix the public key
+and the candidate, and call the expected signed score of its
+decryption on a fresh random challenge $g$. Score $+1$ for a
+correct bit and $-1$ otherwise. Replace invalid answers by a
+fair coin. Use a polynomial time limit and the same rule on
+every input. The two messages are fixed in advance.
+
+Run the predictor twice on independent challenges, one with
+publicly sampled coins and known challenge bit, the other the
+real challenge. Keep the real guess if the local guess was correct
+and flip it otherwise. Conditional independence gives expected
+score $g^2$. If the candidate is the true secret then $g=1$.
+Consequently the resulting signed advantage satisfies
+\[
+       \EE[g^2]\ \ge\ \Pr[\text{inverse returns the true key}].
+\]
+This rules out even inverse-polynomial recovery probability.
+It also covers an independently generated first key and simulated
+encryptions of its secret in the two-scheme view. The reduction
+generates that first pair itself.
+
+For [1, Definition 2], abstentions may be replaced by fair guesses
+when analyzing signed bias. If the signed bias is $a$ and the
+original answer probability is $b>0$, then
+$a^2\le a^2/b\le |a|$. Thus the asymptotic claims agree.
+
+\newpage
+\section*{What if every bit string is a valid key?}
+
+Assume perfectly correct IND-CPA bit encryption exists. Consider
+the additional requirement that the secret key be uniform on a
+whole Boolean cube, and that a deterministic injective encoding of
+it be publicly computable from the public key. The existence of
+such a secure scheme is equivalent to the existence of injective
+one-way functions, with both families indexed by the security
+parameter and polynomial input lengths.
+
+\paragraph{Necessity.}
+The encoding itself is an efficiently computable injection on the
+cube. Given the public key one can supply an inverter with its
+exact input distribution. By page 4 any efficient inverter succeeds
+only negligibly. This argument uses uniformity. The pairs on
+page 2 have a different distribution and a restricted domain.
+
+\paragraph{Sufficiency.}
+Take an injective one-way function $f$ on $n$ bits. Let $\ell$
+be the number of random bits used by bit-encryption key
+generation, padding to a fixed bound. The new uniform secret
+$t$ consists of $\ell$ independent pairs of uniform $n$-bit
+strings $(x_i,r_i)$. Compute
+\[
+ H(t)=\big(f(x_i),r_i\big)_{i=1}^{\ell}, \qquad
+ z=\big(\langle x_i,r_i\rangle\bmod 2\big)_{i=1}^{\ell}.
+\]
+Run base key generation on tape $z$. Publish its public key
+together with $H(t)$. Encrypt with the base scheme. For decryption
+recompute its secret from $t$. Correctness holds on every tape
+and $H$ is injective on the full cube.
+
+By the hard-core predicate theorem of Goldreich and Levin [4],
+no efficient test distinguishes $(H(t),z)$ from $(H(t),U_\ell)$
+with noticeable advantage, where $U_\ell$ is an independent
+uniform string. Replace one bit at a time, using independent samples
+for every other position. A distinguisher given the pair can run
+the entire challenge experiment, including key generation on
+the supplied tape. In the final game the independent $H(t)$ can
+be sampled locally in a reduction to ordinary privacy.
+
+\paragraph{Scope.}
+Only schemes with a publicly computable encoding and a uniform
+secret on the entire cube are covered by this equivalence. The
+argument gives no necessity claim for general circular security.
+
+\newpage
+\section*{A decodable variant and the remaining question}
+
+Under the additional one-way assumption on page 5, one can also
+encrypt the full secret as a single message with identity encoding.
+Use the same keys. For each message $x$ as long as $t$, return a
+fixed marker when $H(x)=H(t)$, and otherwise return a tagged
+vector of ordinary bit encryptions. Decrypt the marker as $t$.
+Injectivity on the entire cube gives perfect correctness for every
+message. The published self-encryption is always the marker.
+
+An adversary supplying a challenge pair containing $t$ would give
+an inverter with the public key as auxiliary input. This event is
+efficiently recognized by the two comparisons and has negligible
+probability by page 4. Always using ordinary bit encryptions for
+the challenge thus changes the game negligibly. Ordinary privacy
+follows by switching one bit at a time.
+
+This is the full-length idea recorded by Hajiabadi and Kapron
+[5, footnote 3], with a test that handles all possible messages.
+Checking only the generated public key can conflate two seeds
+when key generation ignores a coin. The public tag in the support
+construction on page 2 cannot simply replace $H$ in this test.
+An arbitrary bit-string message can pair a different secret with
+the same tag. The uniform construction uses an extra assumption
+and the marker concerns one full-length ciphertext.
+
+\paragraph{Review question.}
+Should 0054 and 0055 require an efficient inverse, or an explicit
+algorithm for the decryption function on encoded inputs? The
+public labels answer neither strengthened question in general.
+In particular, the return edge on page 3 cannot serve as a
+decodable encryption of the partner secret.
+
+\smallskip
+{\small
+\noindent [1] D. Micciancio. \href{https://eprint.iacr.org/2024/1545}{Fully Composable Homomorphic Encryption}.
+Definitions 1--3, 6, 10, Theorem 6 and Section 6. CiC 2025.\par
+\noindent [2] A. Lombardi and L. Schaeffer.
+\href{https://eprint.iacr.org/2019/279}{A Note on Key Agreement and Non-Interactive Commitments}. 2019.\par
+\noindent [3] C. Gentry. \href{https://doi.org/10.1145/1536414.1536440}{Fully Homomorphic Encryption Using Ideal Lattices}. STOC 2009. See the acyclic chain.\par
+\noindent [4] O. Goldreich and L. Levin.
+\href{https://www.cs.bu.edu/fac/lnd/pdf/hard.pdf}{A Hard-Core Predicate for All One-Way Functions}. STOC 1989.\par
+\noindent [5] M. Hajiabadi and B. Kapron.
+\href{https://eprint.iacr.org/2017/146}{Toward Fine-Grained Blackbox Separations Between Semantic and Circular-Security Notions}. EUROCRYPT 2017.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the research. OpenAI Codex developed
+the arguments and checks. Independent review and priority checks remain open.}
+\end{document}

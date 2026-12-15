@@ -1,0 +1,350 @@
+\documentclass{aicr-solution}
+\usepackage{tikz}
+\runninghead{TWO CLASSICAL BITS FROM ONE QUANTUM SYSTEM}
+\hypersetup{pdftitle={Reading two classical bits from one quantum system}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ketv}[1]{\lvert #1\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Id}{I}
+\begin{document}
+\cjkicker{AICR 0039 \textperiodcentered{} PROPOSED BOUND AND DEFINITION CHECK}
+\cjtitle{Reading two classical bits\\from one quantum system}
+\medskip
+
+\noindent A committee has five members. Three are enough to decrypt.
+The one-shot experiment in the AICR statement permits the same
+party to hold two keys initially and then receive one more
+unused key. This brings two reliable decoding procedures into
+one laboratory. Can a \emph{single} measurement recover both bits?
+
+Yes, with a sharp quantitative guarantee. Write $p$ for the
+average success probability of the two separate bit measurements,
+and $G$ for the largest probability of reading the whole pair
+from one copy. We give explicit measurements attaining the
+following lower boundary in the worst case, with no dimension
+bound. For example, $p=0.95$ gives $G\ge 0.82928$.
+
+\begin{center}
+\begin{tikzpicture}[x=8.0cm,y=3.8cm,font=\footnotesize]
+\draw[gray!60] (0,.25)--(0,1.04) (0,.25)--(1.04,.25);
+\foreach \y/\l in {.25/{1/4},.5/{1/2},1/{1}} {
+  \draw[gray!30] (0,\y)--(1,\y);
+  \node[left] at (0,\y) {$\l$};}
+\draw[gray!55,dashed] (.333333,.25)--(.333333,.333333)
+  (.707107,.25)--(.707107,.5) (1,.25)--(1,1);
+\draw[cjAccent!90!black,very thick] (0,.25)--(.333333,.333333)
+  --(.707107,.5)--(1,1);
+\foreach \x/\y/\l in {0/.25/{1/2},.333333/.333333/{2/3},.707107/.5/{(1+1/\sqrt{2})/2},1/1/{1}} {
+  \fill (\x,\y) circle (1.6pt);
+  \node[below] at (\x,.24) {$\l$};}
+\node[anchor=west] at (.055,.88) {minimum pair success $G$};
+\node at (.52,-.015) {average bit success $p$};
+\end{tikzpicture}
+\end{center}
+
+Tavakoli, Zambrini Cruzeiro, Woodhead and Pironio [2, Eq.~(87)
+and following] already identify the optimal bit score at
+$G\le 1/2$ for uniform inputs. We give the full curve with
+operator inequalities and a circuit implementation.
+
+\paragraph{Scope.}
+The AICR remark already flags the batch count. Cojocaru,
+Kiayias, Shen and Wallden [1, pp.~5, 16] give the single-receiver
+obstruction. Section 1 combines these observations. With a
+cumulative cap the argument no longer applies. Removing
+extractability there remains open.
+
+\newpage
+\section{When the correctness quorum is available}
+
+Let $b=\lfloor fn\rfloor$, $0<f<1/2$. Correctness applies to any
+fixed set of $n-b$ members. In the one-shot game the initial
+set has size at most $b$. The AICR transcription of Experiment 2
+allows $|J'|+1\le fn$ at a new phase. For $b\ge1$, each phase
+therefore allows up to $b-1$ further unused members.
+With $r$ phases and no prior use the largest attainable size is
+\[
+ \min\{n,b+r(b-1)\}.
+\]
+The bound is attained by starting at $b$ and taking disjoint
+batches until the cap or the population is reached. Thus
+a quorum is possible exactly when $n-2b\le r(b-1)$.
+For one phase this is $n<3b$. At $b=0$ no transfer is possible.
+Only one phase is needed in the example $n=5t$, $f=2/5$,
+where $2t$ initial members and $t$ more suffice for $t\ge1$.
+
+\paragraph{From correctness to two bit measurements.}
+Assume two efficiently selectable, distinct, equal-length
+messages, each with correctness error at most $\eps$.
+Generate the initial keys honestly and retain their states.
+Fix the remaining quorum positions in advance. Before any use
+the assembled keys have their honest joint law. Use the same
+message pair in both challenges. The final step of the AICR
+experiment supplies both ciphertexts. For each one, ordinary
+quorum computation followed by comparison with the messages
+is a bit decoder of marginal error at most $\eps$.
+
+Assume the usual quantum circuit model with coherent access
+to these local computations and their inverses. No external
+irreversible resource is needed. Sections 2--5 give a single
+efficient joint measurement with success at least
+\[
+       1-(2+\sqrt2)\eps-\operatorname{negl}(\lambda).
+\]
+Indeed $p\ge1-\eps$ in Theorem 1, and its last line applies
+without estimating $p$. This exceeds $1/2$ by a constant for negligible
+error, even for error bounded strictly below $(1-1/\sqrt2)/2$
+by a fixed margin. Sharpness is for general quantum encodings.
+It need not hold for these specific challenge distributions.
+
+\paragraph{Which reading?}
+The prose on p.~17 of [1] describes a cumulative cap. Its
+Experiment 2, p.~19, line 14 uses the batch test, and line 9
+omits the ciphertexts from the displayed arguments. Our conclusion
+concerns the AICR game. It identifies incompatible requirements
+in the conclusion of an implication and does not prove its premises.
+
+\newpage
+\section{The joint decoding theorem}
+
+Let an arbitrary pair of signs $(a,b)\in\{-1,1\}^2$ be encoded
+in a finite-dimensional quantum state $\rho_{ab}$. Classical
+side information can be included. Let $p$ be the success probability
+when an independent fair coin selects one of two prescribed
+binary decoders, each asked to read its own sign. Let $G$ be
+the optimal probability of recovering the pair by one measurement.
+We take $p\ge 1/2$ since random guessing is available. Set
+\[
+ u=1/\sqrt2,\qquad c=\sqrt2-1,\qquad
+ K=1+u,\qquad D=1+3c,\qquad q=2p-1.
+\]
+\begin{theorem}
+For any prior and any two decoders,
+\[
+ G\ \ge\ \max\left\{
+ \frac{1+q}{4},\quad\frac{q+c}{D},\quad Kq-u
+ \right\}.
+\]
+Each line has a fixed measurement constructed from the decoders
+alone. For every $p\in[1/2,1]$ equality is possible with a
+uniform prior, even with equal success for every bit and input.
+\end{theorem}
+
+\paragraph{Common space.}
+Dilate both measurements on the same enlarged system with
+clean work registers. Each circuit can retain its random coins
+and intermediate outcomes coherently, measure a final bit and
+be viewed as a reflection $A$ or $B$ by conjugating the output
+sign observable back through the circuit. Thus $A^2=B^2=\Id$,
+both are self-adjoint and no commutation is assumed. Write
+\[
+ X_{ab}=(aA+bB)/2,\qquad X=X_{++},\qquad Y=X_{+-}.
+\]
+The four operators are $X,-X,Y,-Y$, self-adjoint contractions
+satisfying $X^2+Y^2=\Id$. Moreover
+$\mathbb E_{a,b}\tr(\rho_{ab}X_{ab})=q$, with the clean
+ancillas included in $\rho_{ab}$.
+
+For a line $mx+d$, it suffices to give positive operators
+$M_{ab}$ summing to $\Id$ with $M_{ab}\ge mX_{ab}+d\Id$.
+Taking expectations proves the bound, even with correlated
+errors. A known lower bound on $p$ suffices to select the best
+guarantee at that bound. We do not assume an efficient procedure
+for learning $p$ from the single input.
+
+\newpage
+\section{Three measurements}
+
+For each line we use $M_{ab}=f(X_{ab})$. A useful normalization
+test is
+\[
+ f(x)+f(-x)=g(x^2),\qquad g(t)+g(1-t)=1.
+\]
+Indeed the four effects sum to $g(X^2)+g(\Id-X^2)=\Id$.
+It remains to check $f(x)\ge0$ and $f(x)\ge mx+d$ on $[-1,1]$.
+For the first line use $f(x)=(1+x)/4$ and $g=1/2$.
+
+\paragraph{The high-success line.}
+Use the degree-six polynomial
+\[
+ F(x)=c\,x^2(x+u)^2(1+x)(\sqrt2-x).
+\]
+This is nonnegative on the interval. Its normalization test uses
+$W(t)=t+c\,t(1-t)(2t-1)$. Both identities follow by expansion.
+The key factorization is
+\[
+ F(x)-(Kx-u)=(1-x)(x-u)^2 R(x),
+\]
+where
+\begin{align*}
+ R(x)&=\sqrt2+2x+\sqrt2\,x^2+c\,x^3\\
+     &=(u-c)+\sqrt2(x+u)^2+c(1+x)((x-1/2)^2+3/4).
+\end{align*}
+Every term in the second expression is nonnegative on the
+interval. Thus $F$ dominates the last line.
+
+\paragraph{The middle line.}
+Reflect the preceding remainder. Since $K(1-c)=1$ and
+$u(1-c)=c$, put
+\[
+ H(x)=\frac{x+c+(1-c)F(-x)}D
+     =\frac{1-c}D (1+x)(x+u)^2R(-x).
+\]
+The second expression proves positivity, while the first gives
+the middle line. The normalization test now uses
+$g(t)=(2c+(1-c)W(t))/D$. This proves the three lower bounds.
+
+\paragraph{How the degree arises.}
+For any single polynomial rule $f$ for the high line, normalization
+at $A=B$ forces $f(1)=1$ and $f(0)=f(-1)=0$. Anticommuting
+Pauli reflections give $f(u)=1/2$ and $f(-u)=0$ by the bound
+and normalization. Both interior zeros must be double or higher.
+Degree at most five would force a multiple of
+$x^2(x+u)^2(1+x)$, whose ratio at $1$ and $u$ is $2(1+u)$
+instead of $2$. Thus six is minimal within this polynomial form.
+
+\newpage
+\section{Implementing the measurement}
+
+An arbitrary existence proof for a measurement need not give
+an efficient decoder for c/0039. Here each line uses a constant
+number of coherent calls to the two decoder circuits and their
+inverses, with arbitrarily small synthesis error.
+
+\paragraph{Factorization into operations.}
+Fix an output label and put $T=X_{ab}$. For a positive operator
+$E$ we seek a list of operations $L_i$ with $\sum_i L_i^*L_i=E$.
+For $\Id\pm T$ take the two projections
+\[
+             (\Id\pm aA)/2,\qquad(\Id\pm bB)/2 .
+\]
+For $\sqrt2\Id-T$ add $\sqrt c\,\Id$ to the list for $\Id-T$.
+A real polynomial square has a one-element list. Positive
+linear combinations use concatenation and square roots of
+the coefficients. For a product of two such functions
+of $T$, one cannot in general multiply lists term by term,
+since individual operations need not commute with $T$.
+
+Instead expand the formulas into sums of terms
+\[
+     h(T)^2,\qquad h(T)^2(\Id\pm T),\qquad h(T)^2(\Id-T^2).
+\]
+For $F$ use $(1+x)(\sqrt2-x)=1-x^2+c(1+x)$.
+For $H$ use the second expression for $R(-x)$ on page 4,
+where $(1+x)(1-x)=1-x^2$. The last factor $\Id-T^2$
+is the square of $(aA-bB)/2$. For each term put $h(T)$
+on the \emph{right} of every operation in the list for its last
+factor. Now the sum of squares gives the desired operator.
+All operations are constant linear combinations of bounded
+length words in $A,B$.
+
+\paragraph{Combining the outcomes.}
+Keep orthogonal flags for every label and list entry. The map
+$V\psi=\sum_i\ketv{i}L_i\psi$ over all four lists is an isometry
+because the effects sum to $\Id$. Measuring the label portion
+of its flag realizes the measurement.
+
+For example, the operations for $F(T)$ may be written with
+$J=T(T+u\Id)$, $S=(aA-bB)/2$ and projections
+$P=(\Id+aA)/2$, $Q=(\Id+bB)/2$ as
+\[
+                 \sqrt c\, S J,\qquad c\, P J,\qquad c\, Q J .
+\]
+Their squared norms on a vector sum to its quadratic form
+under $F(T)$, since $S^2=\Id-T^2$ and $P+Q=\Id+T$.
+This list is the one needed for the quorum example.
+
+\newpage
+\section{A constant overhead and sharp examples}
+
+\paragraph{Making the isometry deterministic.}
+Write $V=\sum_j d_j U_j$ with $d_j>0$, absorbing phases into
+the maps $U_j$ that append a basis flag and apply one word.
+Each $U_j$ extends to a unitary on an input with clean flags.
+With $S=\sum_j d_j\ge1$, prepare amplitudes $\sqrt{d_j/S}$,
+apply the controlled unitaries and undo the preparation.
+Projection of the selection register onto zero yields $V/S$.
+The success amplitude $1/S$ is a positive constant for
+\emph{every} input. By one extra independent rotation, decrease
+it to $\sin\theta$ where $\theta=\pi/(4k+2)$ for some fixed
+integer $k\ge1$.
+
+Here is the isometry version of oblivious amplitude amplification
+[3, Lemma 3.6]. Write $U$ for the resulting circuit, $P$ for the
+clean-input projection, and $Q$ for the success projection.
+Then $P U^*Q U P=\sin^2\theta\,P$. For any clean unit input
+$v$, put $w=Uv$ and $g=Qw/\sin\theta$. We have
+$UPU^*g=\sin\theta\,w$ and $Qw=\sin\theta\,g$.
+In their plane the projections therefore restrict to the lines
+of $w$ and $g$. Repeating $(2UPU^*-\Id)(\Id-2Q)$ exactly
+$k$ times sends $w$ to $g$, since $(2k+1)\theta=\pi/2$.
+The reflections use only the circuit and flag tests. Standard
+gate synthesis to negligible error costs polynomial time.
+
+\paragraph{Attaining the boundary.}
+The three lines meet successively at $q=1/3$ and $q=u$.
+The following four encodings of uniform bit pairs give equality.
+\begin{enumerate}
+\item Send no information. Then $(q,G)=(0,1/4)$.
+\item Send a uniformly chosen \emph{wrong} pair. The posterior
+is uniform on the other three. Each bit is guessed with
+probability $2/3$, so $(q,G)=(1/3,1/3)$.
+\item For Pauli matrices $A=Z$, $B=X$, send the qubit state
+$\rho_{ab}=(\Id+u(aA+bB))/2$. Then $q=u$. Any four effects
+give $G\le\sum_{a,b}\tr(M_{ab})/4=1/2$. Taking
+$M_{ab}=\rho_{ab}/2$ attains it.
+\item Send the actual pair. Then $(q,G)=(1,1)$.
+\end{enumerate}
+Mix adjacent encodings with an independent visible flag.
+Conditioning on it proves optimality of the interpolated scores.
+All examples can use identical marginal success on every input.
+
+\newpage
+\section{What remains open}
+
+The statement's noncumulative count and its explicit delivery
+of both ciphertexts suffice for the incompatibility in Section 1.
+A cumulative cap on unused keys precludes the assembled quorum.
+A revised experiment should also specify when residual states
+become available. Theorem 2 of [1] uses extractable witness
+encryption. Our argument does not replace its extractor or
+exclude a different construction for the intended question.
+
+\paragraph{Connection to random access codes.}
+In the notation of [2], the random access score in Eq.~(87)
+is $q$, and for uniform input a one-bit information cap means
+$G\le 1/2$. Their result gives $q\le 1/\sqrt2$ there. Our
+proof yields three explicit measurements for all scores,
+including the efficient high-success guarantee used here.
+Manna, Chaturvedi and Saha [4, Theorem 1] bound classical
+communication by distinguishability. Manna, Pandit, Chaturvedi
+and Saha [5, Section on random access codes] discuss the qubit
+point. Lin and de Wolf [6] study approximate recovery in
+Hamming distance for strings of arbitrary length.
+
+\paragraph{Verification scope.}
+The accompanying Lean file verifies the interval certificates,
+the four-effect construction for two reflections in a unital
+C*-algebra, the affine bound for a positive normalized linear
+functional, the threshold inequality and the quorum arithmetic.
+The quantum-game interpretation, dilation, efficient realization,
+degree minimality and sharp examples are informal.
+
+\medskip
+{\footnotesize
+\noindent [1] A. Cojocaru, A. Kiayias, Y. Shen and P. Wallden.
+\href{https://eprint.iacr.org/2026/1072}{Proactive Secret Sharing without Erasures}. 2026, pp.~5--7, 16--20.\par
+\noindent [2] A. Tavakoli, E. Zambrini Cruzeiro, E. Woodhead and S. Pironio.
+\href{https://arxiv.org/abs/2007.16145}{Informationally restricted correlations}. Quantum 6, 620 (2022).\par
+\noindent [3] D. W. Berry, A. M. Childs, R. Cleve, R. Kothari and R. D. Somma.
+\href{https://arxiv.org/abs/1312.1414}{Exponential improvement in precision for simulating sparse Hamiltonians}.\par
+\noindent [4] S. Manna, A. Chaturvedi and D. Saha.
+\href{https://arxiv.org/abs/2401.12903}{Unbounded quantum advantage in communication complexity measured by distinguishability}. 2024.\par
+\noindent [5] S. Manna, A. Pandit, A. Chaturvedi and D. Saha.
+\href{https://arxiv.org/abs/2603.19105}{Entanglement assisted communication complexity measured by distinguishability}. 2026.\par
+\noindent [6] H.-H. Lin and R. de Wolf.
+\href{https://arxiv.org/abs/2506.01903}{Getting almost all the bits from a quantum random access code}. 2025.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+the argument and checks. Independent proof and priority review remain open.}
+\end{document}

@@ -1,0 +1,240 @@
+\documentclass{aicr-solution}
+\runninghead{QUERY COSTS FOR GROUP REFRESH}
+\hypersetup{pdftitle={Who has to read the shifts?}}
+\newcommand{\negl}{\mathrm{negl}}
+\newcommand{\F}{\mathbb F}
+\begin{document}
+\cjkicker{AICR 0065 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Who has to read the shifts?}
+
+\noindent In Construction 5.10 of Bartusek, Bitansky, Dodis, Garg
+and Wu [1], refreshing a group takes a short message but a long
+local computation. Could one defer the membership updates and
+compute only the short keys? We give two lower bounds, even
+allowing an implicit membership list.
+
+\paragraph{The model.}
+Take a group $S$ of $N\ge 1$ members. Generate the old state, including the current public keys $t_i$,
+efficiently before the refresh. Use a classical random oracle
+with $d$-bit answers. For a $\lambda$-bit seed $\delta$ set
+\[
+  a_i=H(\delta,i)\in\{0,1\}^d,\quad
+  t'_i=t_i+Ba_i,\quad
+  C=\sum_{i\in S} C_i(t'_i).
+\]
+Here $B\in\F_q^{n\times d}$, $d=4m^5$, and $C_i(t)$ commits to
+a matrix with column $t$ at $i$ and all other columns zero.
+$C$ is the exact refreshed public key. The assumptions are on page 2.
+
+\paragraph{Sender.}
+An efficient algorithm that outputs $C$ while missing even
+one address $(\delta,i)$ succeeds with negligible joint
+probability. This counts preparation and allows seed choice.
+For a fresh uniform seed, polynomial preparation saves no
+online query except with negligible joint probability.
+
+\paragraph{Recipients.}
+With a fresh seed, suppose all recipients correctly compute
+their own aggregate opening with overwhelming probability from
+their old states and the published refresh message. Write $k_j$
+for recipient $j$'s number of distinct member addresses queried
+online, counting its own address once even if skipped. With
+overwhelming probability,
+\[
+  \sum_{j\in S}\frac1{k_j}\le r,\qquad
+  \sum_{j\in S} k_j\ge N^2/r,\qquad
+  r=\dim\operatorname{span}\{v_j:j\in S\}\le m .
+\]
+Here $v_j$ are the verification vectors of [1]. For exact
+private keys the self queries are necessary too. This is an
+average bound, meaningful when $N$ exceeds $r$.
+
+\newpage
+\section*{1. Changing one shift}
+
+\paragraph{Assumptions throughout.}
+Use the matrix security of [1, Fact 3.5] with prime $q$,
+polynomial $N,n,m,\log q$ and Gaussian widths, and
+superpolynomial $q$. Require $d-n\log_2 q=\omega(\log\lambda)$.
+These sizes are consistent with the large-modulus regime in
+Theorems 5.11 and 5.15. All algorithms, including state
+generation, are classical probabilistic polynomial time in
+$\lambda$. Preparation can use the oracle. Include every such
+query in its transcript.
+
+\paragraph{A more general rule.}
+Let $Z_j$ be the sum of the single-column openings at $j$ in
+the refreshed roster. By summing equation (3.2) of [1],
+\[
+                 Cv_j=t_j+ B(a_j-Z_j).
+\]
+The bounds extend to any $C,Z_j$ efficiently and deterministically
+computed from the shifts and old state, satisfying this identity
+with polynomially bounded integer representatives of $Z_j$.
+Require that given the old state and refreshed public roster,
+each $Z_j$ has at most $2^h$ possible values, with
+$d-n\log_2 q-h=\omega(\log\lambda)$. For instance, $h$ extra
+bits per opening suffice to describe that many choices. No extra
+bits are sent to recipients. In [1], $h=0$, and summing at most
+$N$ bounds from Fact 3.5 gives the norm bound.
+
+\paragraph{Diagonal change.}
+Hold all but shift $i$ fixed. Write $C(a),Z_i(a)$ for the
+outputs with shift $a$ at $i$. For independent uniform $a,b$,
+\[
+             \Pr[(C(a)-C(b))v_i=0]\le\negl(\lambda).
+\]
+Here the parameters come from setup, and the index and remaining
+data can be generated efficiently before $a,b$. The bound is over
+the entire experiment.
+
+Indeed, equality would give $Bw=0\bmod q$ for
+\[
+            w=(a-Z_i(a))-(b-Z_i(b)).
+\]
+Fix $b$ and the other data. For each of at most $q^n$ values
+of $Ba$, there are at most $2^h$ openings for $i$. Given both
+values, $w=0$ determines $a$. Its probability is at most
+$q^n2^{h-d}$. The next page handles $w\ne0$.
+
+The restriction matters. Keeping the old matrix and adding $a_j$
+to each old opening preserves the identity but leaves every matrix
+evaluation unchanged. This is only an algebraic example.
+
+\newpage
+\section*{2. The sender's bound}
+
+\paragraph{Nonzero short differences.}
+Given the commitment parameters in Fact 3.5, run the experiment
+of Section 1 independently of the challenge row $y$. Return zero
+unless equality holds with $w\ne0$. In that case test whether
+the centered residue of $yw$ has magnitude below $q/8$.
+
+The vector $w$ has polynomial norm, so it is nonzero modulo $q$
+for sufficiently large $\lambda$. For a uniform row, $yw$ is uniform
+by primality. The test passes with probability at most $1/4+1/q$.
+For $y=s^\top B+e^\top$ we have $yw=e^\top w\bmod q$. By
+[1, Lemma 3.2] and a union bound, all $d$ noise coordinates
+are polynomially bounded except with negligible probability.
+The test then passes. Thus a nonnegligible probability of equality
+with $w\ne0$ contradicts Fact 3.5.
+
+\paragraph{Complete a transcript twice.}
+Run the sender with a lazily sampled oracle. Fix the coins and
+full transcript. If some required address is missing, select the
+least such $i$ and fill the other missing member answers.
+The seed, output and all other shifts are now fixed. The last
+shift remains independent and uniform since selection used only
+the transcript.
+
+Let $p$ be the conditional probability of a correct output over
+that last shift, or zero if none is missing. Sample two
+independent completions. The probability of a missing
+address and two correct predictions is $\mathbb E[p^2]$. This forces the
+two matrices to agree, hence also their evaluations at $v_i$.
+The experiment runs the sender once and makes at most $N+1$
+additional draws. Section 1 gives
+\[
+                 (\mathbb E p)^2\le\mathbb E[p^2]\le\negl(\lambda).
+\]
+
+\paragraph{Preparation.}
+For a fresh independent uniform $\lambda$-bit seed and at most $P$
+earlier queries, the expected number of required addresses
+already read is at most $P/2^\lambda$. For fixed $N$ and $u<N$,
+Markov's inequality therefore bounds the joint probability of
+correctness and at most $u$ online queries by
+$P/(2^\lambda(N-u))+\negl(\lambda)$.
+
+\newpage
+\section*{3. A constraint on recipients}
+
+\paragraph{What the message reveals.}
+Give each recipient its own old state, the old roster, the
+refresh ciphertext and even the seed. The ciphertext in
+Construction 5.10 encrypts the seed under the old key.
+Once the seed and encryption coins are fixed, it is independent
+of the fresh shifts. Run separate local copies of $\mathrm{UpdSK}$ without an extra
+broadcast of $C$ or access to anyone else's online answers,
+including the sender's.
+
+\paragraph{Coupling.}
+The chance of any preparatory hit across the group is at most
+$P/2^\lambda$. Condition on no such hit.
+Run all recipients. Let $Q_j$ contain $j$ and the
+indices whose required addresses recipient $j$ queried, so
+$k_j=|Q_j|$. For each $i$ separately, resample just $a_i$ and
+replay with the same coins. Write $C^{(i)}$ for the recomputed
+aggregate and $D_i=C-C^{(i)}$.
+
+Each replay has the same conditional law as the original run.
+By correctness and a union bound all openings in all runs are
+correct with overwhelming probability. Also $D_i v_i\ne0$
+for every $i$ with overwhelming probability. Otherwise choosing
+a uniform member would contradict Section 1, losing only a
+factor $N$. Work on these events.
+
+When $i\notin Q_j$, the transcript at $j$ cannot change. The
+opening $Z_j$ is therefore unchanged. Since $i\ne j$, so is
+$t'_j$. Subtracting the two opening identities gives
+\[
+                   i\notin Q_j\quad\Longrightarrow\quad D_i v_j=0 .
+\]
+For the full private output, the component $r_j+a_j$ in [1]
+changes under self-resampling since $D_jv_j\ne0$. Thus a correct replay also
+forces an actual query at $j$.
+
+\paragraph{From queries to rank.}
+Select a row $d_i$ of $D_i$ with $d_i v_i\ne0$. The matrix
+$M_{ji}=d_i v_j$ has nonzero diagonal, rank at most $r$,
+and every nonzero in row $j$ lies in $Q_j$. This conversion is
+the point of using the opening identities. It does not assume
+that any recipient computes $C$.
+
+\newpage
+\section*{4. What rank implies}
+
+\paragraph{A short proof.}
+Start with all indices active and all the row functionals $d_i$
+restricted to the span of the verification vectors. Choose an
+active $j$ of smallest original $k_j$. Remove every active index
+in $Q_j$, including $j$. The total weight removed, using
+weights $1/k_i$, is at most $k_j/k_j=1$.
+All remaining functionals vanish on $v_j$, while $d_j$ does not.
+Their span has therefore lost at least one dimension. At most
+$r$ steps suffice. Cauchy--Schwarz gives the second inequality
+on page 1.
+
+\paragraph{Local consequences.}
+The proof applies to every nonempty subset $T\subseteq S$, giving
+\[
+   \sum_{j\in T}\frac1{|Q_j\cap T|}
+   \le\dim\operatorname{span}\{v_j:j\in T\}.
+\]
+At most $rt$ recipients can have $k_j\le t$. Both page 1
+inequalities are tight for the rank argument alone when $r$
+divides $N$. Take $r$ equal blocks, one basis vector per block,
+the matching dual rows and all within-block queries.
+This example makes no claim of cryptographic security.
+
+\paragraph{Prior work and scope.}
+The rank step also follows from known results. Put an arc
+$j\to i$ for $i\in Q_j$ with $i\ne j$. An acyclic induced
+set gives a triangular principal submatrix, as in the index
+coding bound [2]. The out-neighbor part of [3, Theorem 2]
+gives the reciprocal sum by taking a random order. The proposed
+application here is the change matrix on page 4. A different
+shift law, additional messages or a different key representation
+may evade it. Remark 5.7 of [1] remains open.
+
+\smallskip
+{\scriptsize [1] J. Bartusek, N. Bitansky, Y. Dodis, R. Garg and D. J. Wu.
+\href{https://opencryptology.org/2026/1677/versions/20261112T213510Z.pdf}{Fair-Weather No More}, 12 November 2026 revision,
+Fact 3.5 and Construction 5.10.\par
+[2] Z. Bar-Yossef, Y. Birk, T. S. Jayram and T. Kol.
+\href{https://webee.technion.ac.il/people/zivby/papers/indexing/indexing.focs.pdf}{Index Coding with Side Information}, Theorem 6.\par
+[3] S. Akbari, A. H. Ghodrati, A. Jabalameli and M. Saghafian.
+\href{https://arxiv.org/pdf/1711.06293}{Chromatic Number and Dichromatic Polynomial of Digraphs}, Theorem 2.\par
+Sarvesh Kapre directed the research. OpenAI Codex developed the
+argument and checks. Independent review is open.}
+\end{document}

@@ -1,0 +1,439 @@
+\documentclass{aicr-solution}
+\runninghead{THE COST OF A PUBLIC HELPER}
+\hypersetup{pdftitle={The cost of a public helper in the garbling compiler}}
+\newcommand{\ev}{\mathrm{eval}}
+\newcommand{\gc}{\mathrm{gc}}
+\newcommand{\gi}{\mathrm{gi}}
+\newcommand{\rv}{\mathrm{rev}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\EE}{\mathbb E}
+\begin{document}
+\cjkicker{AICR 0017 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{The cost of a public helper\\in the garbling compiler}
+
+\noindent Alice prepares a public hint before Bob makes a private
+choice. How accurately can the hint replace a call to the
+garbling evaluation oracle? The answer depends on whether an
+observer of the original messages can reproduce the hint.
+
+We study the one-step comparison in Appendix A of Garg,
+Hajiabadi, Mahmoody and Mohammed [1]. There are two results.
+
+\paragraph{The printed sampling rule.}
+With two equally likely choices, the message changes with
+probability $(1-2^{-t})/t$ for the uniform stopping rule
+with budget $t$. Even taking every trial gives inverse-polynomial
+loss on a different fixed family. Section 1 explains the scope of
+this objection to Lemma A.4, equation (19).
+
+\paragraph{Beyond sampling.}
+We give a family with $r$ evaluations in one message. Allow
+any public helper and any replacement for Bob that uses only
+$f,\gc,\gi$. Write $\delta$ for the probability that Bob's message
+changes on the same private tape. Ask also that a simulator
+with the original transcript can reproduce the helper in the
+same oracle. Let $\Delta$ measure the difference in acceptance
+probability for one explicit public test.
+
+For polynomial $Q\ge r^2$, the optimal order of $\delta+\Delta$
+on this family is
+\[
+ \begin{array}{ll}
+  \Theta(r^2/(Q\log\kappa)) &\text{with at most $Q$ simulator queries},\\
+  \Theta(r^2/(Q\log^2\kappa)) &\text{with at most $Q$ in expectation}.
+ \end{array}
+\]
+Here $\kappa$ is the security parameter. Constants may depend
+on a polynomial growth bound. The same family works for all
+budgets. Sections 2--8 give the model, proof and matching policies.
+
+\paragraph{Scope.}
+Public simulation is an extra requirement. The result does
+not exclude a security reduction that avoids it. Theorem 4.1 of [1] on
+public-key encryption is unaffected. The polynomial-round
+key-agreement question remains open.
+
+\newpage
+\section{What the sampling rule misses}
+
+Use the ideal oracle of [1, Definition 4.3]. Begin with fixed
+messages, no queries, and a private index $I$ stored by Bob
+with probabilities $p_i$. Alice uses distinct seeds for $k$
+copies of a one-input circuit returning one. She sends each
+garbled circuit and one valid input label, keeping the seeds.
+Bob evaluates pair $I$ and sends one on success, zero otherwise.
+The original message is always one.
+
+Bob has no previous queries. Thus the learned set is empty
+and the minimal previous oracle in Definition A.3 is empty.
+All previous tapes remain consistent with the public prefix and
+the growing record. The $s$ simulated indices in Section A.2
+are therefore independent draws from $p$, independent of $I$.
+
+Each simulated evaluation succeeds since Alice holds the
+generating tuples. Step 3 feeds the simulated query records
+to $\mathrm{ConstHelp}$, with Alice's tuples as auxiliary input.
+By Definitions 4.13--4.15 only sampled indices get hints.
+There is never a second input for a circuit. This reads the
+record as including the simulated evaluation calls. Omitting
+such calls can only increase the error here.
+
+For fixed $s$ the error is $\sum_i p_i(1-p_i)^s$. For two fair
+indices and $s$ uniform on $1,\ldots,t$ this gives
+\[
+ \frac1t\sum_{s=1}^t 2^{-s}=\frac{1-2^{-t}}t .
+\]
+The first trial count alone contributes $1/(2t)$. This is
+incompatible with a negligible upper bound for a fixed
+polynomial budget in the local comparison. The example uses normal form
+[1, Definition 4.12]. The steps can also be prepended with
+fresh coins to a candidate protocol while leaving its outputs
+unchanged. For each fixed oracle the original extra messages
+are publicly samplable using that oracle. No secure candidate
+is assumed to exist.
+
+Taking $s=t$ fixes the fair binary example. Instead choose
+$I$ by the position of the first one in $\kappa$ fair bits with a
+separate all-zero choice. Alice sends $\kappa+1$ pairs. For any
+polynomial $t$ and all large $\kappa$, some $p_i=2^{-i}$ lies
+in $(1/(4t),1/(2t)]$. A union bound gives at most probability
+$1/2$ of sampling it, so the loss exceeds $1/(8t)$.
+
+An active rule can send all pairs in these examples. Indeed,
+any observer can evaluate them. We next remove access to the
+complete input label, which changes this conclusion.
+
+\newpage
+\section{A public test with fresh private choices}
+
+Fix a circuit description length $n$ admitting a one-input
+constant-one circuit $F$. Work at this fixed size in Definition
+4.3, with independent random injections $\gc,\gi$. For any
+positive polynomially bounded $r$ choose $r$ distinct seeds
+$s_i$ by adding distinct public offsets to one uniform
+$\kappa$-bit string modulo $2^\kappa$. Put
+\[
+ C_i=\gc(s_i,F),\quad L_i=\gi(s_i,1,0),\quad L'_i=\gi(s_i,1,1).
+\]
+The label length is $2(\kappa+\log_2 n)$, taking $n$ a power of
+two. Fix $1\le k\le\kappa$, or draw it as in Section 7.
+Alice sends $k$, the $C_i$, and each $L_i$ without its last
+$k$ bits. Write $N=2^k$. These data form a public prefix $A$.
+
+Bob completes each label with an independent uniform $k$-bit
+suffix. He forms the vector of validity bits by calling $\ev$
+on these pairs and sends its exclusive-or with a private uniform
+$r$-bit mask. His tape can be stored before Alice speaks, using
+the first $k$ bits of each of $r$ independent $\kappa$-bit strings.
+Earlier messages are fixed. The reply is uniform even given
+$A$ and the oracle. Its purpose is to allow the simulator to
+see the entire original transcript.
+
+\paragraph{Comparison.}
+A compiler appends an arbitrary public $H$ to $A$, without
+access to Bob's tape. The replacement $B'$ sees $A,H$ and
+Bob's tape. It may use $f,\gc,\gi$ and fresh independent coins.
+Let $\delta$ be the probability that its reply differs from
+the original reply on the same tape.
+
+A classical simulator gets the original transcript and read-only
+access to all five oracles, including $\ev,\rv$. It outputs a
+candidate $H$. The test uses $A,H$ and a fresh independent
+Bob tape. It accepts if $B'$ disagrees with the original Bob
+on this tape. Hence real acceptance is $\delta$. Let $\Delta$
+be the absolute gap in acceptance probabilities. Simulated
+acceptance is at most $\delta+\Delta$. The test is efficient
+whenever $B'$ is. All oracle algorithms here have polynomial
+query caps, independent coins and no advice about the tables.
+Only the simulator's calls count toward $Q$. These caps apply
+to every answer sequence. A real helper and $B'$ share no
+private state.
+
+\newpage
+\section{From the oracle to independent hidden positions}
+
+Fix $k$. We compare simulated acceptance with a finite prediction
+problem. Independently mark one uniform position in each
+of $r$ lists of length $N$. Before the test draws its fresh positions,
+the simulator can ask whether a chosen position is marked.
+Afterwards it must predict all $r$ fresh membership bits, with
+no more membership queries.
+
+\paragraph{Coupling.}
+Draw reference tables as in Definition 4.3 and choose $r$ distinct
+$C_i$ uniformly outside the reference $\gc$ image. Draw $r$
+independent uniform full labels $L_i$. The simulator sees the
+public prefix and an independent uniform original reply.
+Use the reference oracles except that on $C_i$ a one-label
+$\ev$ call returns one exactly for $L_i$, otherwise $\bot$.
+Here $\rv$ returns $\bot$. The simulator uses at most one
+membership question per call. Prefix mismatches need none.
+The test runs $B'$ with the reference tables and compares
+its unmasked prediction to the fresh membership bits. The
+simulator has finished before those positions are drawn.
+
+To get genuine tables, overwrite $\gc(s_i,F)$ with $C_i$
+and $\gi(s_i,1,0)$ with $L_i$. Exclude collisions among the
+new labels or with the old label image. Their total probability
+is at most
+\[
+ (r^2+2nr\,2^\kappa)/2^{2(\kappa+\log_2 n)}.
+\]
+Conditional on no collision and fixed seeds, the two overwritten
+tables are independent uniform injections by symmetry under
+all permutations of their respective output alphabets.
+The exclusion probability is independent of the seeds.
+
+\paragraph{When can the two executions differ?}
+In the reference execution the common seed offset stays
+uniform even given all tables and queries used there. A direct
+$\gc$ or $\gi$ call might name a selected seed. An $\ev$ or
+$\rv$ call outside the $C_i$ might name a reference circuit
+from such a seed. At $C_i$ a supplied label might equal $L'_i$.
+Include the final test calls. By injectivity each candidate
+string singles out at most one reference preimage. Each call
+therefore has probability at most $O(r/2^\kappa)$ of these
+exceptions. Until the first one, all answers agree. A union
+bound gives negligible discrepancy, uniform in $k$. A polynomial
+cap also makes the difference in expected costs negligible.
+
+\newpage
+\section{Adaptive prediction}
+
+Fix the reference tables, prefixes, original uniform reply and
+simulator coins. Leave the marks and the fresh test tape random. Given any transcript of membership questions and
+answers, the hidden positions remain independent and uniform
+on their remaining sets. Indeed, after the coins are fixed,
+each answer restricts just one coordinate and the transcript
+already determines the choice of questions.
+
+If $u$ lists have at least two possible positions left, optimal
+success on the full fresh vector is $(1-1/N)^u$, averaged over
+its fresh positions. On an unresolved list any particular
+position has posterior probability at most half. Predicting
+zero is optimal, and the unconditional chance of a fresh hit
+on that list is $1/N$. Independence gives the product even
+for joint predictions. In particular, conditional error is at least
+\[
+  1-(1-1/N)^u\ \ge\ \frac{u}{N+u}\ \ge\ \frac{u}{N+r}.
+\]
+
+\paragraph{Accounting for the questions.}
+For a list with $m$ remaining positions set
+\[
+ \phi(m)=\frac{(m-1)(m+2)}{2m}.
+\]
+It increases from $\phi(1)=0$, and $\phi(N)\ge N/2$.
+One informative question at $m\ge2$ reduces its expected
+value by exactly one, since
+\[
+ \phi(m)=1+(1-1/m)\phi(m-1).
+\]
+Uninformative questions leave it unchanged. Starting with
+$r\phi(N)$, expected potential after an expected $b$ questions
+is at least $r\phi(N)-b$. At a leaf the potential is at most
+$u\phi(N)$. Thus the error $e$ in this experiment satisfies
+\[
+ e\ge\frac{r-b/\phi(N)}{N+r}\ge\frac{r-2b/N}{N+r}.
+\]
+This holds for arbitrary adaptive allocation and stopping.
+If $b\le q$, $q\ge r^2$ and $4q/r\le N\le 8q/r$, it gives
+$e\ge r^2/(18q)$.
+
+For one list and at most $q\le N-2$ queries, exact optimal
+error is $(N-q)/N^2$. Along the all-miss path at least $N-q$
+positions remain, and querying distinct positions attains the
+bound. At $N-1$ questions the last position can be inferred.
+
+\newpage
+\section{Exact cost with a hard cap}
+
+Fix $N$ and $r$ in the finite prediction problem of Section 3.
+Write $a=1-1/N$. If $J$ lists have been resolved, the optimal
+conditional error averaged over the fresh positions is $1-a^{r-J}$.
+We can compute its exact minimum with $q$ questions.
+
+\paragraph{Service time.}
+With $m\ge2$ possibilities in one list, its resolution time
+$T_m$ is uniform on positions $1,\ldots,m$ with the last
+position moved to $m-1$. Indeed the last candidate is known
+after $m-1$ misses. Equivalently,
+\[
+ T_m=\min(U_m,m-1),\qquad U_m\ \text{uniform on }1,\ldots,m .
+\]
+For independent copies $T_N^{(i)}$, let
+\[
+ J_q=\max\big\{0\le j\le r:\ \textstyle\sum_{i=1}^j T_N^{(i)}\le q\big\}.
+\]
+The minimum error is $\EE[1-a^{r-J_q}]$. Finish each list
+before beginning the next one.
+
+This is an instance of the classical scheduling principle that
+first-in, first-out maximizes departures for independent,
+identically distributed service times with increasing hazard
+in a single queue [2]. Here all lists start together and the
+conditional chance of resolution rises at each miss. We give
+the discrete argument to specify the terminal inference.
+
+\paragraph{Proof.}
+At any state, sort the unresolved sizes $m_1\le\cdots\le m_s$.
+For a target of $j$ more resolutions, the maximal probability
+of reaching it in $q$ steps is
+$\Pr[\sum_{i=1}^j T_{m_i}\le q]$ with independent summands.
+Induct on $q$ with the immediate cases $q=0$ and $j=0$.
+
+Serving one of the first $j$ lists preserves the formula. For example,
+a hit removes it, and a miss leaves it among the first $j$
+with one fewer candidate, resolving it at size one. This is
+the recursion for its service time. Ties can be reordered.
+Serving a strictly larger list gives a weakly smaller chance
+of immediate resolution. After success the same $j-1$ smallest
+lists remain. After failure the first $j$ sizes are unchanged,
+whereas serving list $j$ would reduce one size or resolve it.
+The displayed law increases stochastically with size. Needing
+one fewer resolution can only help. This proves the claim
+for every target simultaneously, hence also for the error.
+
+\newpage
+\section{Exact cost in expectation}
+
+In the same finite problem, suppose the expected number of
+questions is at most $b$. The minimum error is
+\[
+ \left(1-\frac{b}{r\phi(N)}\right)_+\big(1-a^r\big),
+ \qquad x_+=\max(x,0).
+\]
+Indeed $1-a^u$ is concave as a function of $u\in[0,r]$.
+It lies above the chord joining the endpoint values. Hence
+by the potential calculation in Section 4,
+\[
+ \EE[1-a^u]\ \ge\ \frac{\EE[u]}r(1-a^r)
+ \ \ge\ \left(1-\frac{b}{r\phi(N)}\right)(1-a^r).
+\]
+Resolve all lists with probability
+$\min\{1,b/(r\phi(N))\}$ and ask nothing otherwise.
+Resolving all costs $r\phi(N)$ on average, by the recursion
+or by summing the service times. Both branches attain the
+chord. This uses unrestricted randomization in the finite
+problem. Dyadic probabilities suffice for arbitrary precision.
+
+\paragraph{An example.}
+Take two lists with four candidates each and budget three.
+Each resolution requires one, two or three questions with
+probabilities $1/4,1/4,1/2$. A hard cap allows at least one
+resolution and gives two with probability $3/16$. The optimal
+error is therefore $13/64$. The mean cost of resolving both
+is $9/2$. With a budget of three in expectation, resolving
+both with probability $2/3$ gives error $7/48$.
+
+\paragraph{Which results are exact?}
+These formulas describe the independent lists. The ideal
+oracle adds exceptional events, and the public test fixes
+a particular simulation criterion. We use the simpler bound
+of Section 4 for the asymptotic comparison below. Its finite
+decision-tree calculation is checked in Lean. The scheduling
+proof and oracle coupling are informal. The accompanying
+script compares the formulas with finite adaptive decisions.
+
+\medskip
+{\footnotesize
+\noindent [2] R. Righter and J. G. Shanthikumar.
+\href{https://doi.org/10.2307/3214728}{Extremal properties of the FIFO discipline in queueing networks}.
+Journal of Applied Probability 29 (1992), 967--978. See the
+single-server comparison in the abstract.\par}
+
+\newpage
+\section{One family for every polynomial budget}
+
+The scale $k$ cannot be chosen after seeing the simulator.
+Instead let $\ell$ be the smallest power of two at least
+$\log_2\kappa$, for $\kappa\ge2$. Use $\lfloor\kappa/\ell\rfloor$
+consecutive blocks of $\ell$ values of $k$, starting at one.
+Draw a block by the first head in fair coin tosses, stopping
+at the final block if needed. Draw $k$ uniformly in the block.
+Its probability $\pi_k$ is at most $1/\ell$.
+
+For each fixed $d$ there is an $a_d>0$ such that for all large
+$\kappa$, every $1\le k\le d\log_2\kappa$ has $\pi_k\ge a_d/\ell$.
+Indeed these indices are in the first $\lceil d\rceil$ blocks.
+All sampling uses bounded polynomially many coins.
+
+\paragraph{Worst-case cost.}
+Let $Q\ge r^2$ be a polynomial budget. Choose for analysis the
+smallest power of two $N\ge 4Q/r$. Its index has mass at least
+$a_d/\ell$ for a suitable fixed $d$. Section 4 with $q=Q$
+and the oracle comparison give
+\[
+ \delta+\Delta\ \ge\ \frac{a_d r^2}{18 Q\ell}-\negl(\kappa).
+\]
+Costs here and below include questions on all lists together.
+
+\paragraph{Expected cost.}
+Suppose the simulator has expected cost at most $Q$ over the
+original experiment. Retain a polynomial worst-case cap,
+which can be much larger. Its reference expected cost is at
+most $2Q$ for large $\kappa$. At any scale with probability
+at least $a_d/\ell$, the conditional expected cost is then at
+most $q=2Q\ell/a_d$. Take the smallest power $N\ge4q/r$.
+Choose $d$ in advance larger than a growth exponent for $Q$
+by at least two. The constant $1/a_d$ and factor $\ell$ are
+then absorbed for all sufficiently large $\kappa$, so the chosen
+scale has the required mass. This proves
+\[
+ \delta+\Delta\ \ge\ \frac{a_d^2 r^2}{36 Q\ell^2}-\negl(\kappa).
+\]
+The same public test works for both budgets. It needs no
+information about the cost or the choice of scale.
+
+\newpage
+\section{Matching policies and limitations}
+
+For a threshold $T$ use this helper. If $N\le T$, Alice lists
+the valid completions of each published prefix. She knows the
+seeds and can obtain both possible labels. The simulator gets
+the identical list with $rN$ evaluation queries by enumerating
+the completions. Bob uses the lists and his mask. If $N>T$,
+the helper is empty and Bob uses an all-zero validity vector.
+The test sees identically distributed helpers, so $\Delta=0$.
+Even in the original oracle the error for $N>T$ is at most
+$2r/N$ by a union bound over the two labels per circuit.
+
+Using the dyadic scales and $\pi_k\le 1/\ell$ gives
+\[
+ \delta\le \frac{2r}{\ell}\sum_{2^k>T}2^{-k}
+          \le\frac{4r}{\ell T},\qquad
+ \EE[\text{cost}]\le\frac{r}{\ell}\sum_{2^k\le T}2^k
+          \le\frac{2rT}{\ell}.
+\]
+Take $T=Q/r$ for a worst-case budget, or $T=Q\ell/(2r)$
+for an expected budget. These match Section 7 up to constants
+for prescribed computable polynomial budgets. For smaller
+budgets the impossibility of negligible loss follows already
+by comparison with the larger budget $r^2$.
+
+\paragraph{What follows for [1]?}
+Definition A.1 allows inverse-polynomial disagreement.
+Lemmas A.7--A.9, if used as stated, bound one step by
+$2^{-\kappa/2}+2^{-\kappa/4}+2q_0/t+3\varepsilon\nu t$ with
+the paper's size bound $q_0$. For any prescribed inverse-polynomial
+target $\eta$, choosing $t\ge8q_0/\eta$ and
+$0<\varepsilon\le\eta/(12\nu t)$ suffices for large $\kappa$.
+The examples concern the stronger negligible message error.
+The masked message alone has an easy distribution to imitate.
+The test demands agreement on the same tape and a publicly
+simulable helper. The examples carry no secret key.
+
+The public test is motivated by the comparison using simulated
+hints in [1, Section 4.1]. Section A.3 defers the security
+argument. We do not assume that it needs negligible simulation
+error or that every reduction must simulate a helper.
+
+\smallskip
+{\footnotesize
+\noindent [1] S. Garg, M. Hajiabadi, M. Mahmoody and A. Mohammed.
+\href{https://eprint.iacr.org/2018/555}{Limits on the Power of Garbling Techniques for Public-Key Encryption}.
+CRYPTO 2018, full version, pp. 14, 18--19, 24 and 47--50.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+the analysis and checks. Independent review and priority checks remain open.}
+\end{document}
